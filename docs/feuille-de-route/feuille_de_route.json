@@ -44,10 +44,10 @@
      "description": "Rattacher les 9 stations sans commune et géocoder les 69 sans coordonnées. Après la démo, sauf besoin du pilote."}
   ],
   "stories": [
-    {"id": "US-01", "epic": "E00", "titre": "Mettre le projet sous Git et le publier sur GitHub", "points": 2, "sprint": "S0", "jalon": "J0", "statut": "À faire", "depend": [],
+    {"id": "US-01", "epic": "E00", "titre": "Mettre le projet sous Git et le publier sur GitHub", "points": 2, "sprint": "S0", "jalon": "J0", "statut": "En revue", "depend": [],
      "histoire": "En tant que membre de l'équipe, je veux un dépôt GitHub unique pour partager le code et le faire relire.",
      "criteres": ["Le dépôt `plein-carbu` existe dans l'organisation, avec les branches `main` et `production`", "Le premier commit ne contient ni `.env`, ni CSV de données, ni sauvegarde (vérifié par `git ls-files`)", "`gitleaks git .` ne signale aucun secret sur l'historique", "La décision public / GitHub Team / Education est notée dans ADR-010"]},
-    {"id": "US-02", "epic": "E00", "titre": "Protéger main et production, activer la détection de secrets", "points": 2, "sprint": "S0", "jalon": "J0", "statut": "À faire", "depend": ["US-01"],
+    {"id": "US-02", "epic": "E00", "titre": "Protéger main et production, activer la détection de secrets", "points": 2, "sprint": "S0", "jalon": "J0", "statut": "En revue", "depend": ["US-01"],
      "histoire": "En tant qu'équipe, je veux qu'aucun changement n'arrive sur main sans relecture, pour éviter les erreurs et les fuites.",
      "criteres": ["Un `git push` direct sur `main` est refusé", "Une PR ne peut être fusionnée qu'avec 1 approbation d'un autre membre et le contrôle `gitleaks` au vert", "Les professeurs ont un accès en lecture et peuvent commenter les PR", "`configurer_github.sh` a été exécuté et sa sortie jointe à l'issue"]},
     {"id": "US-03", "epic": "E00", "titre": "Intégration continue : tests web et secrets à chaque PR", "points": 2, "sprint": "S0", "jalon": "J0", "statut": "À faire", "depend": ["US-01"],
