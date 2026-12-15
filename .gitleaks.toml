@@ -6,8 +6,10 @@ useDefault = true
 id = "chaine-connexion-postgres"
 description = "Chaîne de connexion PostgreSQL avec mot de passe"
 regex = '''postgres(ql)?://[^:@/\s]+:[^@/\s]+@'''
-[rules.allowlist]
-regexes = ['''://UTILISATEUR:MOT_DE_PASSE@''', '''://[A-Z_]+:[A-Z_]+@''']
+[[rules.allowlists]]
+description = "Valeurs fictives des exemples (MAJUSCULES ou <emplacement>)"
+regexTarget = "match"
+regexes = ['''://[A-Z_]+:[A-Z_]+@''', '''://[a-z_]+:[A-Z_]+@''', '''://[a-z_]+:<[^>]+>@''']
 
 [[rules]]
 id = "cle-groq"
@@ -18,6 +20,8 @@ regex = '''gsk_[A-Za-z0-9]{40,}'''
 id = "adresse-ipv4-publique"
 description = "Adresse IPv4 (aucune adresse de serveur dans le dépôt)"
 regex = '''\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b'''
-[rules.allowlist]
-regexes = ['''^127\.''', '''^0\.0\.0\.0$''', '''^10\.''', '''^172\.(1[6-9]|2\d|3[01])\.''', '''^192\.168\.''', '''^1\.1\.1\.1$''']
-paths = ['''(^|/)etl/notebooks/''', '''\.ipynb$''']
+[[rules.allowlists]]
+description = "Adresses privées, locales et résolveurs DNS publics"
+regexTarget = "match"
+regexes = ['''^127\.''', '''^0\.0\.0\.0$''', '''^10\.''', '''^172\.(1[6-9]|2\d|3[01])\.''', '''^192\.168\.''', '''^(1\.1\.1\.1|8\.8\.8\.8|9\.9\.9\.9)$''']
+paths = ['''\.ipynb$''']

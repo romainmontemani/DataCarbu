@@ -205,7 +205,12 @@ def github(f: dict, org: str, depot: str, appliquer: bool):
             url[e["id"]], num[e["id"]] = sortie, int(sortie.rstrip("/").split("/")[-1])
 
     print("== Projet")
-    projets = (gh.json(["project", "list", "--owner", org, "--format", "json"]) or {}).get("projects", []) if appliquer else []
+    try:
+        projets = (gh.json(["project", "list", "--owner", org, "--format", "json"]) or {}).get("projects", []) if appliquer else []
+    except RuntimeError as e:
+        print(f"  ! Tableau non créé : le jeton gh n'a pas le droit « project » ({e}).\n"
+              "    Lancer `gh auth refresh -s project` (connexion dans le navigateur), puis relancer cette commande.")
+        return
     p = next((x for x in projets if x["title"] == TITRE_PROJET), None)
     if not p:
         p = json.loads(gh.run(["project", "create", "--owner", org, "--title", TITRE_PROJET, "--format", "json"]) or '{"number":0,"id":"?"}')
