@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recommandation méthodologique DataCarbu (à copier dans Google Docs)</title>
+<style>
+body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.4;color:#141414;max-width:800px;margin:30px auto;padding:0 20px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #8C857C;padding:6px;vertical-align:top;text-align:left}
+th{background:#EFE9DF}
+</style>
+</head>
+<body>
+
+<p style="color:#5A534B">DataCarbu · Recommandation méthodologique · 15 décembre 2026</p>
+
+<h1>Quelle méthode pour développer DataCarbu avec des agents IA ?</h1>
+
+<h2>Recommandation</h2>
+<p><b>OpenSpec et Kanban au quotidien, BMAD seulement pour cadrer une initiative, et un vrai utilisateur avant tout nouveau développement.</b></p>
+<ol>
+<li><b>OpenSpec pour chaque changement de code.</b> DataCarbu est un projet existant, qui évolue par petits changements : une spec courte par changement, relue avant l'implémentation.</li>
+<li><b>Kanban pour le flux</b>, avec une colonne « Spec validée » qu'aucun changement ne franchit sans relecture humaine. Au plus deux changements en cours à la fois.</li>
+<li><b>BMAD de façon ponctuelle</b>, au lancement d'une initiative : brainstorming, product brief et PRD. Le brief et le PRD produits aujourd'hui deviennent la référence ; leurs invariants passent dans AGENTS.md et dans les specs OpenSpec. Pas de chaîne BMAD complète (architecte, product owner, développeur).</li>
+<li><b>Design Thinking ponctuel :</b> interroger au moins un gestionnaire de flotte réel avant le premier epic orienté utilisateur, l'e-mail du matin.</li>
+</ol>
+
+<h2>Pourquoi : ce que la mise en pratique a montré</h2>
+<p>BMAD v7.2.1 a été installé et utilisé sur DataCarbu : brainstorming avec l'analyste (95 idées), product brief, puis PRD avec le chef de produit. <b>Il a fallu faire 33 modifications sur les deux documents</b> (16 dans le brief, 17 dans le PRD). Elles sont détaillées dans le journal de revue (_bmad-output/journal-de-revue.md).</p>
+
+<table>
+<tr><th>Ce qui a bien marché</th><th>Ce qui a posé problème</th></tr>
+<tr><td>Les modèles obligent à se poser les bonnes questions : OKR à trois niveaux, règles invariantes, non-objectifs, questions ouvertes avec un responsable.</td>
+<td>Une dizaine d'erreurs de fait, présentées comme des certitudes. Exemples : « 15 000 stations » au lieu d'environ 9 400 actives ; une économie de 3 300 €/an « réalisée » alors qu'elle est simulée ; un objectif de 10 % d'économie quand notre propre calcul donne environ 3,5 %.</td></tr>
+<tr><td>Le PRD a fait apparaître un défaut réel : 26 stations fermées peuvent être recommandées.</td>
+<td>L'existant est ignoré : l'IA a proposé de construire un calculateur et un conseil de moment qui existent déjà, et a placé un epic entier sur du déjà fait.</td></tr>
+<tr><td>Le brainstorming a vite dégagé le fil rouge : la <i>confiance</i> et la <i>consigne</i>.</td>
+<td>Ce fil rouge a disparu du brief produit par l'IA. Il n'a été rétabli qu'à la relecture.</td></tr>
+</table>
+
+<p>Une démarche lourde n'est utile que si l'on relit chaque document contre les données. C'est faisable une fois par initiative ; pour chaque changement de code, ce serait trop. D'où le partage : BMAD pour cadrer, OpenSpec pour livrer.</p>
+
+<h2>Limites constatées</h2>
+<ul>
+<li><b>Méthode conçue pour un dialogue.</b> Sans utilisateur disponible, il a fallu employer les modes autonome et rapide : 100 % des idées viennent de l'IA, et le persona n'est pas validé. Les documents restent au statut <i>brouillon</i>.</li>
+<li><b>Le contrôle automatique vérifie la forme, pas le fond.</b> L'outil de contrôle de BMAD (spec_lint.py) n'a trouvé aucune erreur dans le PRD de l'IA, pourtant faux sur plusieurs points. Il a émis 9 avertissements sur la version corrigée, uniquement parce qu'elle est rédigée en français : il ne reconnaît que le mot-clé anglais « shall ».</li>
+<li><b>Le poids de l'outillage :</b> 27 « skills » installés, un dossier _bmad/ et une configuration. BMAD suppose aussi un dépôt Git, alors que DataCarbu n'en a pas encore : c'est le préalable inscrit au PRD.</li>
+<li><b>Une relecture faite par la même IA.</b> Elle a été confrontée au code et à la base, mais elle ne remplace pas une validation humaine. Chaque modification du journal a une case à cocher par l'équipe.</li>
+<li><b>Une seule séance, un seul projet</b>, et aucune mesure de temps humain : ces constats donnent une tendance, pas une mesure.</li>
+</ul>
+
+<h2>Prochaines étapes</h2>
+<ol>
+<li>L'équipe relit et valide le journal de revue.</li>
+<li>Le projet passe sous Git et reçoit des tests automatisés.</li>
+<li>On trouve un gestionnaire de flotte pilote (OQ-1).</li>
+<li>On lance le premier changement OpenSpec : l'exclusion des stations fermées (E02).</li>
+<li>Bilan dans 2 à 3 semaines, avec la même grille que la veille.</li>
+</ol>
+
+<p style="color:#5A534B;font-size:9pt">Sources : veille comparative (docs/veille_spec_driven.pdf) ; documents BMAD dans _bmad-output/ (propositions de l'IA figées, versions relues, journal de revue) ; base DataCarbu interrogée le 15/12/2026.</p>
+
+</body>
+</html>

@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<title>Plein Carbu — Runbook de mise en place</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:16mm 17mm 15mm 17mm;
+  @bottom-right{content:counter(page) " / " counter(pages);font:8pt "Fira Sans",Arial,sans-serif;color:#5A534B}
+  @bottom-left{content:"Plein Carbu · Runbook de mise en place · 15/12/2026";font:8pt "Fira Sans",Arial,sans-serif;color:#5A534B}}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:9.6pt/1.42 "Fira Sans",Arial,sans-serif;color:#141414}
+.couv{border-top:3pt solid #141414;padding-top:8pt;margin-bottom:10pt}
+.couv .haut{display:flex;justify-content:space-between;font-size:8.5pt;color:#5A534B}
+.couv h1{font-size:22pt;line-height:1.15;margin:10pt 0 4pt}
+.couv p{color:#5A534B;margin:0 0 3pt}
+h1{font-size:19pt;line-height:1.2;margin:0 0 6pt;padding-bottom:4pt;border-bottom:2pt solid #141414}
+h2{font-size:11.5pt;margin:11pt 0 4pt;padding-bottom:2pt;border-bottom:.8pt solid #141414}
+.synthese>h2{font-size:13pt;border-bottom:2pt solid #141414;margin-top:4pt}
+p{margin:0 0 5pt} ul,ol{margin:0 0 5pt;padding-left:15pt} li{margin-bottom:2pt}
+strong{font-weight:700}
+.fiche{break-before:page}
+.fiche h1+p{border-left:4pt solid #B8410A;background:#FAF7F2;padding:4pt 8pt;font-size:9pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 7pt;font-size:8.4pt;line-height:1.32;break-inside:auto}
+tr{break-inside:avoid}
+th,td{border:.6pt solid #8C857C;padding:3pt 4.5pt;vertical-align:top;text-align:left}
+th{background:#EFE9DF} .synthese td:first-child{white-space:nowrap}
+code{font-family:Menlo,Consolas,monospace;font-size:8.2pt;background:#F3EFE8;padding:0 2pt}
+pre{background:#F3EFE8;border:.6pt solid #D9D2C7;padding:5pt 7pt;font-size:8pt;line-height:1.35;break-inside:avoid}
+pre code{background:none;padding:0}
+a{color:#141414;text-decoration:underline;text-decoration-color:#B8410A}
+h2,h1,h3{break-after:avoid} h3{font-size:10.2pt;margin:8pt 0 3pt} hr{border:0;border-top:.8pt solid #8C857C;margin:8pt 0}
+blockquote{margin:4pt 0 7pt;border-left:4pt solid #B8410A;background:#FAF7F2;padding:4pt 8pt}
+</style></head><body>
+<div class="couv"><div class="haut"><span>Plein Carbu · Runbook</span><span>15 décembre 2026</span></div></div>
+<section><h1>Runbook : mise en place de Plein Carbu (domaine, VPS, DNS, GitHub, base)</h1>
+<p>Version 1.0 · 15/12/2026 · Domaine : <strong>plein-carbu.fr</strong></p>
+<p>Règles valables pour toutes les étapes :</p>
+<ul>
+<li>Aucun mot de passe, aucune clé, aucune adresse de serveur dans le dépôt. Les valeurs vont dans le gestionnaire de mots de passe de l'équipe et dans les fichiers <code>*.env</code> ignorés par Git.</li>
+<li>Chaque étape se termine par une <strong>vérification</strong>. On ne passe pas à la suivante tant qu'elle n'est pas conforme.</li>
+<li><code>&lt;…&gt;</code> désigne une valeur propre à l'équipe.</li>
+</ul>
+<blockquote>
+<p><strong>Nom de domaine.</strong> <code>plein_carbu.fr</code> est impossible : le tiret bas (<code>_</code>) est interdit dans un nom de domaine, et aucun certificat HTTPS ne peut être émis pour un tel nom. On retient <code>plein-carbu.fr</code>, disponible à l'AFNIC le 15/12/2026.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Adresse</th>
+<th>Rôle</th>
+<th>Branche</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>https://plein-carbu.fr</td>
+<td>Production</td>
+<td><code>production</code></td>
+</tr>
+<tr>
+<td>https://staging.plein-carbu.fr</td>
+<td>Préproduction</td>
+<td><code>main</code></td>
+</tr>
+<tr>
+<td>https://admin.plein-carbu.fr</td>
+<td>Administration Coolify</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1. Nom de domaine (OVHcloud)</h2>
+<ol>
+<li>Compte OVHcloud : activer la <strong>double authentification</strong>.<ul>
+<li>Chemin : Mon compte → Sécurité → Double authentification.</li>
+<li>Méthode : application TOTP (une clé de sécurité en complément si possible).</li>
+<li>Imprimer les codes de secours et les ranger hors ligne.</li>
+</ul>
+</li>
+<li>Commander <code>plein-carbu.fr</code> : 1 an, sans option e-mail ni hébergement.<ul>
+<li>Titulaire : l'entité du projet.</li>
+<li>Diffusion des données personnelles du whois : désactivée (c'est le réglage par défaut de l'AFNIC pour un particulier).</li>
+</ul>
+</li>
+<li>Domaine → Informations générales :<ul>
+<li><strong>Protection contre le transfert</strong> : activée (verrouillage du domaine) ;</li>
+<li><strong>DNSSEC</strong> : activé ;</li>
+<li><strong>Renouvellement automatique</strong> : activé.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Vérification</strong>
+<div class="highlight"><pre><span></span><code>whois<span class="w"> </span>-h<span class="w"> </span>whois.nic.fr<span class="w"> </span>plein-carbu.fr<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-Ei<span class="w"> </span><span class="s1">'status|registrar'</span><span class="w">   </span><span class="c1"># status: ACTIVE ; registrar: OVH</span>
+</code></pre></div>
+L'interface OVH affiche « Protection contre le transfert : activée ». La 2FA est demandée à la reconnexion.</p>
+<h2>2. VPS (OVHcloud VPS-2, Debian 13)</h2>
+<h3>2.1 Commande</h3>
+<ol>
+<li>Commander un VPS-2 : 4 vCPU, 8 Go, 75 Go NVMe, datacentre en France (Gravelines ou Strasbourg), image <strong>Debian 13</strong>.</li>
+<li>
+<p>Sur le Mac, créer une clé dédiée :
+    <div class="highlight"><pre><span></span><code>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"plein-carbu-admin"</span><span class="w"> </span>-f<span class="w"> </span>~/.ssh/plein_carbu
+</code></pre></div>
+    La phrase de passe va dans le gestionnaire de mots de passe.</p>
+</li>
+<li>
+<p>Recopier l'IPv4 et l'IPv6 du VPS dans <code>deploiement/.serveur.env</code> (copie de <code>.serveur.env.example</code>, ignoré par Git).</p>
+</li>
+</ol>
+<h3>2.2 Pare-feu réseau OVH (avant le premier démarrage si possible)</h3>
+<p>Chemin : Bare Metal Cloud → IP → l'IPv4 du VPS → « Edge Network Firewall ». Règles, dans l'ordre :</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Protocole</th>
+<th>Port destination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Autoriser</td>
+<td>TCP</td>
+<td>22</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Autoriser</td>
+<td>TCP</td>
+<td>80</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Autoriser</td>
+<td>TCP</td>
+<td>443</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Autoriser</td>
+<td>TCP</td>
+<td>(états établis : option « established »)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Autoriser</td>
+<td>ICMP</td>
+<td>—</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Refuser</td>
+<td>IPv4</td>
+<td>tous</td>
+</tr>
+</tbody>
+</table>
+<p>Ce pare-feu ne filtre que l'IPv4 : l'IPv6 est protégée par UFW et la chaîne <code>DOCKER-USER</code> (§ 2.4).</p>
+<h3>2.3 Durcissement (première connexion)</h3>
+<p>À la commande, coller la clé publique <code>~/.ssh/plein_carbu.pub</code> : OVH crée l'utilisateur <code>debian</code> avec cette clé et sudo.
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>-i<span class="w"> </span>~/.ssh/plein_carbu<span class="w"> </span>deploiement/serveur/durcir_debian.sh<span class="w"> </span>debian@&lt;IPV4_VPS&gt;:
+ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/plein_carbu<span class="w"> </span>debian@&lt;IPV4_VPS&gt;<span class="w"> </span><span class="s2">"sudo bash durcir_debian.sh &lt;utilisateur&gt; '</span><span class="k">$(</span>cat<span class="w"> </span>~/.ssh/plein_carbu.pub<span class="k">)</span><span class="s2">'"</span>
+</code></pre></div></p>
+<p>Le script fait, dans l'ordre :</p>
+<ul>
+<li>mises à jour ;</li>
+<li>utilisateur <code>&lt;utilisateur&gt;</code> avec sudo et la clé SSH ;</li>
+<li>SSH par clé uniquement : mots de passe désactivés, root refusé depuis l'extérieur et autorisé par clé seulement depuis la machine elle-même (Coolify en a besoin) ;</li>
+<li>UFW : seuls 22, 80 et 443 entrants ;</li>
+<li>fail2ban sur SSH ;</li>
+<li>mises à jour de sécurité automatiques, redémarrage à 4 h 30 si nécessaire.</li>
+</ul>
+<p><strong>Garder une session ouverte</strong> tant que ces trois tests n'ont pas réussi, dans un autre terminal :
+<div class="highlight"><pre><span></span><code>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/plein_carbu<span class="w"> </span>&lt;utilisateur&gt;@&lt;IPV4_VPS&gt;<span class="w"> </span><span class="s1">'sudo whoami'</span><span class="w">          </span><span class="c1"># → root</span>
+ssh<span class="w"> </span>-o<span class="w"> </span><span class="nv">PubkeyAuthentication</span><span class="o">=</span>no<span class="w"> </span>&lt;utilisateur&gt;@&lt;IPV4_VPS&gt;<span class="w">                    </span><span class="c1"># → Permission denied (publickey)</span>
+ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/plein_carbu<span class="w"> </span>root@&lt;IPV4_VPS&gt;<span class="w">                                  </span><span class="c1"># → Permission denied</span>
+</code></pre></div></p>
+<p><strong>Vérification sur le serveur</strong>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'passwordauthentication|permitrootlogin|kbdinteractive'</span><span class="w">   </span><span class="c1"># no / no / no</span>
+sudo<span class="w"> </span>ufw<span class="w"> </span>status<span class="w"> </span>verbose<span class="w">                                                          </span><span class="c1"># 22, 80, 443 ALLOW</span>
+systemctl<span class="w"> </span>is-active<span class="w"> </span>fail2ban<span class="w"> </span>unattended-upgrades<span class="w">                                 </span><span class="c1"># active / active</span>
+sudo<span class="w"> </span>unattended-upgrade<span class="w"> </span>--dry-run<span class="w"> </span>-d<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-3<span class="w">                              </span><span class="c1"># pas d'erreur</span>
+</code></pre></div></p>
+<p>Raccourci côté Mac, dans <code>~/.ssh/config</code> :
+<div class="highlight"><pre><span></span><code>Host plein-carbu
+  HostName &lt;IPV4_VPS&gt;
+  User &lt;utilisateur&gt;
+  IdentityFile ~/.ssh/plein_carbu
+</code></pre></div></p>
+<h3>2.4 Coolify</h3>
+<ol>
+<li>Installer :
+    <div class="highlight"><pre><span></span><code>ssh<span class="w"> </span>plein-carbu<span class="w"> </span><span class="s1">'curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash'</span>
+</code></pre></div></li>
+<li>Créer le compte administrateur, <strong>immédiatement</strong>. Tant qu'il n'existe pas, le premier visiteur de <code>http://&lt;IPV4_VPS&gt;:8000</code> peut le créer. Pour ne pas exposer le port 8000, passer par un tunnel :
+    <div class="highlight"><pre><span></span><code>ssh<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span><span class="m">8000</span>:localhost:8000<span class="w"> </span>plein-carbu<span class="w">      </span><span class="c1"># puis ouvrir http://localhost:8000</span>
+</code></pre></div><ul>
+<li>Adresse e-mail de l'équipe et mot de passe de 24 caractères ou plus, depuis le gestionnaire.</li>
+<li>Profil → <strong>Two-factor authentication</strong> : activer (TOTP) et sauvegarder les codes de récupération.</li>
+</ul>
+</li>
+<li>Settings → <strong>Instance's Domain</strong> : <code>https://admin.plein-carbu.fr</code>. Le DNS (étape 3) doit déjà pointer, sinon le certificat échoue.</li>
+<li>Settings → désactiver « Registration allowed » : aucune inscription libre.</li>
+<li>Fermer les ports d'installation (8000, 6001, 6002), que Docker publie en contournant UFW :
+    <div class="highlight"><pre><span></span><code>scp<span class="w"> </span>deploiement/serveur/pare_feu_docker.sh<span class="w"> </span>plein-carbu:
+ssh<span class="w"> </span>plein-carbu<span class="w"> </span><span class="s1">'ip -br a | grep -v lo'</span><span class="w">                    </span><span class="c1"># nom de l'interface publique, ex. eth0</span>
+ssh<span class="w"> </span>plein-carbu<span class="w"> </span><span class="s1">'sudo bash pare_feu_docker.sh eth0'</span>
+</code></pre></div></li>
+</ol>
+<p><strong>Vérification depuis le Mac</strong>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>deploiement/serveur/verifier_exposition.sh<span class="w">    </span><span class="c1"># seuls 22, 80, 443 ouverts → « conforme »</span>
+curl<span class="w"> </span>-sI<span class="w"> </span>https://admin.plein-carbu.fr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w">    </span><span class="c1"># HTTP/2 200 ou 302, certificat valide</span>
+</code></pre></div></p>
+<h2>3. Lien entre le domaine et le VPS : zone DNS</h2>
+<p>Le détail de chaque enregistrement est dans <code>deploiement/dns/zone_plein-carbu.fr.md</code>. Il faut le remplir <strong>avant</strong> de donner les domaines à Coolify.</p>
+<table>
+<thead>
+<tr>
+<th>Enregistrement</th>
+<th>Ce qu'il fait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong> <code>@</code>, <code>www</code>, <code>staging</code>, <code>admin</code> → IPv4 du VPS</td>
+<td>Traduit le nom en adresse IPv4. Les quatre noms mènent au même serveur. Traefik (le proxy de Coolify) lit le nom demandé et l'envoie à la bonne application.</td>
+</tr>
+<tr>
+<td><strong>AAAA</strong> mêmes noms → IPv6 du VPS</td>
+<td>Même chose en IPv6. À créer seulement si le VPS a une IPv6 active ; une AAAA fausse casse l'accès des clients IPv6.</td>
+</tr>
+<tr>
+<td><strong>CAA</strong> <code>0 issue "letsencrypt.org"</code></td>
+<td>Seule Let's Encrypt peut délivrer un certificat pour le domaine.</td>
+</tr>
+<tr>
+<td><strong>TXT</strong> <code>v=spf1 -all</code>, <strong>TXT</strong> <code>_dmarc</code> <code>p=reject</code>, DKIM vide</td>
+<td>Le domaine n'envoie aucun e-mail : les messageries rejettent tout e-mail qui prétend venir de lui (anti-hameçonnage).</td>
+</tr>
+<tr>
+<td><strong>NS</strong> (fournis par OVH, ne pas toucher)</td>
+<td>Indiquent quels serveurs font autorité pour la zone.</td>
+</tr>
+<tr>
+<td>Pas de <strong>MX</strong></td>
+<td>Le domaine ne reçoit pas d'e-mail (pas de messagerie dans le MVP).</td>
+</tr>
+</tbody>
+</table>
+<p>TTL de 300 s pendant la mise en place, puis 3600 s.</p>
+<p><strong>Vérification de la propagation</strong> : lancer les commandes <code>dig</code> du fichier de zone, sur trois résolveurs (1.1.1.1, 8.8.8.8, 9.9.9.9). La propagation prend de quelques minutes à quelques heures.</p>
+<p><strong>HTTPS.</strong> Dans Coolify, chaque application reçoit son domaine en <code>https://…</code>. Traefik obtient et renouvelle seul les certificats Let's Encrypt (défi HTTP sur le port 80, d'où son ouverture). Le HTTP est redirigé vers le HTTPS.
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>n<span class="w"> </span><span class="k">in</span><span class="w"> </span>plein-carbu.fr<span class="w"> </span>staging.plein-carbu.fr<span class="w"> </span>admin.plein-carbu.fr<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="nv">$n</span>:443<span class="w"> </span>-servername<span class="w"> </span><span class="nv">$n</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-issuer<span class="w"> </span>-enddate
+<span class="k">done</span><span class="w">                                   </span><span class="c1"># émetteur Let's Encrypt, échéance à ~90 jours</span>
+curl<span class="w"> </span>-sI<span class="w"> </span>http://plein-carbu.fr<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>location<span class="w">    </span><span class="c1"># → https://plein-carbu.fr/</span>
+</code></pre></div></p>
+<h2>4. Espaces GitHub</h2>
+<blockquote>
+<p><strong>Décision à prendre.</strong> Avec le plan GitHub <strong>Free</strong>, un dépôt <strong>privé</strong> n'a ni protection de branche ni détection de secrets. Trois options :</p>
+<ul>
+<li><strong>dépôt public</strong> : gratuit, tout est disponible (à condition qu'aucun secret ni aucune donnée personnelle n'y figure, ce qui est déjà la règle) ;</li>
+<li><strong>GitHub Team</strong> : 4 $ par utilisateur et par mois ;</li>
+<li><strong>GitHub Education</strong> : gratuit pour les étudiants.</li>
+</ul>
+<p>Dans les trois cas, gitleaks (<code>.github/workflows/secrets.yml</code>) bloque les secrets en plus.</p>
+</blockquote>
+<ol>
+<li><strong>Organisation.</strong> github.com → + → New organization → plan Free (ou Team) → nom <code>plein-carbu</code>. La création n'est possible que par l'interface web.<ul>
+<li>Settings → Authentication security → <strong>Require two-factor authentication</strong> pour tous les membres.</li>
+</ul>
+</li>
+<li>
+<p><strong>Dépôt.</strong> L'ADR-010 retient <strong>un seul dépôt</strong> <code>plein-carbu</code> (monorepo). Ses dossiers jouent le rôle des dépôts suggérés :</p>
+<table>
+<thead>
+<tr>
+<th>Dossier</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>etl/</code></td>
+<td>Données et collecte</td>
+</tr>
+<tr>
+<td><code>web/mastra/</code></td>
+<td>Agents</td>
+</tr>
+<tr>
+<td><code>web/</code> et <code>deploiement/</code></td>
+<td>Plateforme</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Documentation</td>
+</tr>
+</tbody>
+</table>
+<p>Raison : une base de données commune, une seule PR pour une évolution de schéma, une équipe réduite.</p>
+</li>
+<li>
+<p><strong>Équipes, droits et protection</strong> : remplir <code>deploiement/github/equipe.env</code> (identifiants GitHub), puis lancer :
+    <div class="highlight"><pre><span></span><code>gh<span class="w"> </span>auth<span class="w"> </span>status
+bash<span class="w"> </span>deploiement/github/configurer_github.sh
+</code></pre></div></p>
+<table>
+<thead>
+<tr>
+<th>Qui</th>
+<th>Droit</th>
+<th>Ce que cela permet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Équipe <code>developpeurs</code></td>
+<td>Write</td>
+<td>Pousser des branches, ouvrir et relire des PR</td>
+</tr>
+<tr>
+<td>Équipe <code>professeurs</code></td>
+<td>Read</td>
+<td>Lire le code et commenter les PR, sans pouvoir modifier</td>
+</tr>
+<tr>
+<td>Propriétaires de l'organisation (2 au plus)</td>
+<td>Admin</td>
+<td>Gérer les réglages</td>
+</tr>
+</tbody>
+</table>
+<p>Le ruleset <code>protection-main-production</code>, appliqué à <code>main</code> et <code>production</code>, impose :</p>
+<ul>
+<li>pas de push direct, pas de suppression, pas de force-push ;</li>
+<li>une PR avec <strong>1 approbation d'un autre membre</strong> (son dernier push doit être relu par quelqu'un d'autre) ;</li>
+<li>toutes les discussions résolues ;</li>
+<li>le contrôle <code>gitleaks</code> au vert ;</li>
+<li>aucune exception, y compris pour les administrateurs.</li>
+</ul>
+</li>
+<li>
+<p><strong>Premier envoi</strong> :
+    <div class="highlight"><pre><span></span><code>git<span class="w"> </span>init<span class="w"> </span>-b<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>add<span class="w"> </span>.<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>status<span class="w">    </span><span class="c1"># vérifier : aucun .env, aucun .csv, aucun dump</span>
+gitleaks<span class="w"> </span>git<span class="w"> </span>.<span class="w"> </span>--no-banner<span class="w"> </span><span class="o">||</span><span class="w"> </span>gitleaks<span class="w"> </span>dir<span class="w"> </span>.<span class="w"> </span>--no-banner
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Import initial"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>origin<span class="w"> </span>git@github.com:plein-carbu/plein-carbu.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>main
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>production<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>production<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>switch<span class="w"> </span>main
+</code></pre></div>
+    Le ruleset est créé juste après ce premier envoi : relancer <code>configurer_github.sh</code> si la branche n'existait pas encore.</p>
+</li>
+<li>
+<p><strong>Détection de secrets en local</strong> : <code>brew install gitleaks pre-commit &amp;&amp; pre-commit install</code>. Le fichier <code>.pre-commit-config.yaml</code> lance gitleaks à chaque commit.</p>
+</li>
+<li>
+<p><strong>Lien avec Coolify.</strong></p>
+<ul>
+<li>Coolify → Sources → <strong>+ GitHub App</strong> → installer l'app sur l'organisation <code>plein-carbu</code>, avec accès au seul dépôt <code>plein-carbu</code>.</li>
+<li>Créer deux applications depuis ce dépôt :</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Branche</th>
+<th>Domaine</th>
+<th>Déploiement automatique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plein-carbu-staging</code></td>
+<td><code>main</code></td>
+<td><code>https://staging.plein-carbu.fr</code></td>
+<td>Oui</td>
+</tr>
+<tr>
+<td><code>plein-carbu-prod</code></td>
+<td><code>production</code></td>
+<td><code>https://plein-carbu.fr</code>, <code>https://www.plein-carbu.fr</code> (redirection)</td>
+<td>Oui</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Les variables d'environnement (<code>DATABASE_URL</code>, <code>GROQ_API_KEY</code>, <code>BETTER_AUTH_SECRET</code>…) sont saisies dans Coolify, cochées « secret », jamais dans le dépôt.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Vérification</strong>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>api<span class="w"> </span>repos/plein-carbu/plein-carbu/rulesets<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.[].name'</span><span class="w">          </span><span class="c1"># protection-main-production</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>HEAD:main<span class="w">                                               </span><span class="c1"># → refusé (« push declined due to repository rule »)</span>
+gh<span class="w"> </span>api<span class="w"> </span>orgs/plein-carbu/teams/professeurs/repos<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.[].permissions'</span><span class="w">  </span><span class="c1"># pull: true, push: false</span>
+</code></pre></div>
+Fusionner une PR de test sur <code>main</code> : Coolify → Deployments affiche un déploiement de <code>plein-carbu-staging</code> dans la minute.</p>
+<h2>5. Migration de la base</h2>
+<h3>5.1 PostgreSQL dans Coolify</h3>
+<ol>
+<li>Projet <code>plein-carbu</code> → environnement <code>production</code> → + New → Database → <strong>PostgreSQL 18</strong>.</li>
+<li>Réglages :<ul>
+<li>nom <code>plein-carbu-db</code> ;</li>
+<li>mot de passe <code>postgres</code> généré par Coolify (à copier dans le gestionnaire) ;</li>
+<li><strong>Make it publicly available : NON</strong> ;</li>
+<li>Persistent storage : volume <code>/var/lib/postgresql/data</code> (créé par défaut, à vérifier) ;</li>
+<li>limite mémoire : 2 Go.</li>
+</ul>
+</li>
+<li>Démarrer. Récupérer l'adresse interne du conteneur :
+    <div class="highlight"><pre><span></span><code>ssh<span class="w"> </span>plein-carbu<span class="w"> </span><span class="s2">"sudo docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' \$(sudo docker ps -qf name=postgres)"</span>
+</code></pre></div></li>
+</ol>
+<h3>5.2 Tunnel SSH (le port 5432 n'est jamais ouvert sur Internet)</h3>
+<p><div class="highlight"><pre><span></span><code>ssh<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span><span class="m">15432</span>:&lt;ip_conteneur&gt;:5432<span class="w"> </span>plein-carbu<span class="w">     </span><span class="c1"># laisser ouvert dans un terminal</span>
+</code></pre></div>
+La base répond alors sur <code>localhost:15432</code>, côté Mac uniquement.</p>
+<h3>5.3 Migration</h3>
+<ol>
+<li><strong>Changer le mot de passe de la base locale</strong> avant tout : il a circulé en clair pendant le projet.</li>
+<li>Copier <code>deploiement/.base.env.example</code> en <code>deploiement/.base.env</code> et générer les quatre mots de passe des rôles :
+    <div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'/+='</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-c1-32
+</code></pre></div></li>
+<li>
+<p>Lancer :
+    <div class="highlight"><pre><span></span><code>bash<span class="w"> </span>deploiement/base/migrer_base.sh
+</code></pre></div>
+    Le script :</p>
+<ul>
+<li>crée la base <code>datacarbu</code> ;</li>
+<li>crée les rôles et schémas (<code>etl/migrations/001_roles_schemas.sql</code>) ;</li>
+<li>sauvegarde la base locale (<code>pg_dump -Fc</code>, environ 56 Mo) et la restaure via le tunnel, en une seule transaction ;</li>
+<li>pose les droits de lecture (<code>002_droits_lecture.sql</code>) ;</li>
+<li>compare les comptes avec la base d'origine (<code>deploiement/base/verifier_base.sql</code>).</li>
+</ul>
+<p>Les chaînes de connexion sont masquées dans l'affichage.</p>
+</li>
+</ol>
+<p><strong>Vérification</strong> : toutes les lignes affichent <code>conforme</code>.
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>deploiement/serveur/verifier_exposition.sh<span class="w">   </span><span class="c1"># 5432 et 5433 toujours fermés</span>
+</code></pre></div></p>
+<h3>5.4 Sauvegarde quotidienne vers un stockage S3 externe</h3>
+<ol>
+<li>OVHcloud Public Cloud → Object Storage → créer un conteneur S3 <code>plein-carbu-sauvegardes</code>.<ul>
+<li>Région <strong>différente</strong> du VPS (VPS à Gravelines, stockage à Strasbourg, par exemple).</li>
+<li>Créer un utilisateur S3 dédié, avec droits limités à ce conteneur.</li>
+</ul>
+</li>
+<li>Coolify → Settings → <strong>S3 Storages</strong> → + Add :<ul>
+<li>endpoint <code>https://s3.&lt;région&gt;.io.cloud.ovh.net</code> ;</li>
+<li>bucket, région, clés (copiées depuis OVH, jamais dans le dépôt) ;</li>
+<li>bouton <strong>Validate connection</strong>.</li>
+</ul>
+</li>
+<li><code>plein-carbu-db</code> → Backups → + Add :<ul>
+<li>fréquence <code>0 3 * * *</code> (3 h, avant le chargement de 7 h) ;</li>
+<li><strong>Save to S3</strong> coché ;</li>
+<li>rétention : 7 sauvegardes locales, 30 sur S3.</li>
+</ul>
+</li>
+<li>Lancer une première sauvegarde avec <strong>Backup Now</strong>. Elle doit apparaître dans le conteneur S3.</li>
+</ol>
+<h3>5.5 Test de restauration (obligatoire, puis chaque mois)</h3>
+<p>Une sauvegarde qui n'a jamais été restaurée ne prouve rien.</p>
+<ol>
+<li>Télécharger la dernière sauvegarde depuis l'interface OVH du conteneur S3, ou en ligne de commande :
+    <div class="highlight"><pre><span></span><code>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>--endpoint-url<span class="w"> </span>https://s3.&lt;région&gt;.io.cloud.ovh.net<span class="w"> </span>s3://plein-carbu-sauvegardes/&lt;chemin&gt;/&lt;fichier&gt;.dmp<span class="w"> </span>/tmp/test.dmp
+</code></pre></div></li>
+<li>La restaurer dans une base <strong>jetable</strong> du Mac, sans toucher la prod :
+    <div class="highlight"><pre><span></span><code><span class="nv">PG</span><span class="o">=</span>/opt/homebrew/opt/postgresql@18/bin
+<span class="nv">$PG</span>/createdb<span class="w"> </span>-p<span class="w"> </span><span class="m">5433</span><span class="w"> </span>test_restauration
+<span class="nv">$PG</span>/pg_restore<span class="w"> </span>-p<span class="w"> </span><span class="m">5433</span><span class="w"> </span>--no-owner<span class="w"> </span>--no-acl<span class="w"> </span>-d<span class="w"> </span>test_restauration<span class="w"> </span>/tmp/test.dmp
+<span class="nv">$PG</span>/psql<span class="w"> </span>-p<span class="w"> </span><span class="m">5433</span><span class="w"> </span>-d<span class="w"> </span>test_restauration<span class="w"> </span>-f<span class="w"> </span>deploiement/base/verifier_base.sql
+<span class="nv">$PG</span>/dropdb<span class="w"> </span>-p<span class="w"> </span><span class="m">5433</span><span class="w"> </span>test_restauration<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>/tmp/test.dmp
+</code></pre></div></li>
+<li>Noter dans <code>deploiement/JOURNAL_RESTAURATIONS.md</code> : date, fichier, durée, résultat.</li>
+</ol>
+<p>En continu : la base <code>public</code> de staging est restaurée chaque nuit depuis la dernière sauvegarde de prod (voir ENVIRONNEMENTS_SECURITE_BUDGET § 3). Un échec de cette tâche signale une sauvegarde inutilisable.</p>
+<p><strong>Vérification</strong> : <code>verifier_base.sql</code> affiche <code>conforme</code> sur la base restaurée.</p>
+<hr />
+<h2>Récapitulatif des contrôles</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Contrôle</th>
+<th>Commande ou lieu</th>
+<th>Attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Domaine verrouillé, DNSSEC actif</td>
+<td>OVH, <code>dig +dnssec</code></td>
+<td>Activé, RRSIG présent</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SSH par clé uniquement, root refusé</td>
+<td><code>ssh -o PubkeyAuthentication=no …</code></td>
+<td>Refusé</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ports exposés</td>
+<td><code>verifier_exposition.sh</code></td>
+<td>22, 80, 443 seulement</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Coolify en HTTPS avec 2FA</td>
+<td>https://admin.plein-carbu.fr</td>
+<td>Certificat valide, code 2FA demandé</td>
+</tr>
+<tr>
+<td>3</td>
+<td>DNS propagé</td>
+<td><code>dig</code> sur 3 résolveurs</td>
+<td>Adresse du VPS partout</td>
+</tr>
+<tr>
+<td>3</td>
+<td>HTTPS sur les 3 noms</td>
+<td><code>openssl s_client</code></td>
+<td>Let's Encrypt</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Push direct sur <code>main</code></td>
+<td><code>git push origin HEAD:main</code></td>
+<td>Refusé</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Secret dans une PR</td>
+<td>Ajouter une fausse clé <code>gsk_…</code></td>
+<td>Contrôle gitleaks rouge, fusion bloquée</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Fusion sur <code>main</code></td>
+<td>Coolify → Deployments</td>
+<td>Déploiement de staging lancé</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Base non publique</td>
+<td><code>verifier_exposition.sh</code></td>
+<td>5432 fermé</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Données migrées</td>
+<td><code>verifier_base.sql</code></td>
+<td>Tout <code>conforme</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Restauration</td>
+<td>§ 5.5</td>
+<td>Tout <code>conforme</code></td>
+</tr>
+</tbody>
+</table></section>
+</body></html>

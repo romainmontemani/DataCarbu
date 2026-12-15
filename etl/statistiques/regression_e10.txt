@@ -1,0 +1,40 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                 prix_c   R-squared:                       0.442
+Model:                            OLS   Adj. R-squared:                  0.441
+Method:                 Least Squares   F-statistic:                     182.6
+Date:                Tue, 15 Dec 2026   Prob (F-statistic):               0.00
+Time:                        10:02:01   Log-Likelihood:                -22026.
+No. Observations:                7181   AIC:                         4.409e+04
+Df Residuals:                    7164   BIC:                         4.420e+04
+Df Model:                          16                                         
+Covariance Type:                  HC3                                         
+===============================================================================================================
+                                                  coef    std err          z      P>|z|      [0.025      0.975]
+---------------------------------------------------------------------------------------------------------------
+Intercept                                     171.5395      0.534    321.475      0.000     170.494     172.585
+C(nom_region)[T.Bourgogne-Franche-Comté]       -1.8269      0.308     -5.939      0.000      -2.430      -1.224
+C(nom_region)[T.Bretagne]                      -7.4400      0.294    -25.319      0.000      -8.016      -6.864
+C(nom_region)[T.Centre-Val de Loire]           -4.9717      0.367    -13.544      0.000      -5.691      -4.252
+C(nom_region)[T.Grand Est]                     -3.9373      0.249    -15.783      0.000      -4.426      -3.448
+C(nom_region)[T.Hauts-de-France]               -6.1145      0.252    -24.310      0.000      -6.607      -5.622
+C(nom_region)[T.Normandie]                     -5.7811      0.285    -20.269      0.000      -6.340      -5.222
+C(nom_region)[T.Nouvelle-Aquitaine]            -5.6836      0.252    -22.522      0.000      -6.178      -5.189
+C(nom_region)[T.Occitanie]                     -1.3119      0.239     -5.481      0.000      -1.781      -0.843
+C(nom_region)[T.Pays de la Loire]              -6.8707      0.328    -20.971      0.000      -7.513      -6.229
+C(nom_region)[T.Provence-Alpes-Côte d'Azur]    -1.0413      0.271     -3.836      0.000      -1.573      -0.509
+C(nom_region)[T.Île-de-France]                 -1.2547      0.308     -4.076      0.000      -1.858      -0.651
+autoroute                                      16.0905      0.551     29.212      0.000      15.011      17.170
+log_pop                                        -0.1166      0.153     -0.761      0.447      -0.417       0.184
+log_densite                                     0.1900      0.099      1.915      0.056      -0.004       0.385
+nb_services                                     0.1162      0.014      8.351      0.000       0.089       0.143
+automate                                       -0.4218      0.130     -3.254      0.001      -0.676      -0.168
+==============================================================================
+Omnibus:                     1514.627   Durbin-Watson:                   1.715
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             4726.741
+Skew:                           1.076   Prob(JB):                         0.00
+Kurtosis:                       6.341   Cond. No.                         92.0
+==============================================================================
+
+Notes:
+[1] Standard Errors are heteroscedasticity robust (HC3)

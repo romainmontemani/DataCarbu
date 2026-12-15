@@ -1,0 +1,23 @@
+# Règles gitleaks : règles par défaut + règles propres au projet.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "chaine-connexion-postgres"
+description = "Chaîne de connexion PostgreSQL avec mot de passe"
+regex = '''postgres(ql)?://[^:@/\s]+:[^@/\s]+@'''
+[rules.allowlist]
+regexes = ['''://UTILISATEUR:MOT_DE_PASSE@''', '''://[A-Z_]+:[A-Z_]+@''']
+
+[[rules]]
+id = "cle-groq"
+description = "Clé d'API Groq"
+regex = '''gsk_[A-Za-z0-9]{40,}'''
+
+[[rules]]
+id = "adresse-ipv4-publique"
+description = "Adresse IPv4 (aucune adresse de serveur dans le dépôt)"
+regex = '''\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b'''
+[rules.allowlist]
+regexes = ['''^127\.''', '''^0\.0\.0\.0$''', '''^10\.''', '''^172\.(1[6-9]|2\d|3[01])\.''', '''^192\.168\.''', '''^1\.1\.1\.1$''']
+paths = ['''(^|/)etl/notebooks/''', '''\.ipynb$''']

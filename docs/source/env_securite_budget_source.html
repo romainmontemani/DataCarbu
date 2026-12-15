@@ -1,0 +1,393 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<title>DataCarbu — Environnements, sécurité, budget</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:16mm 17mm 15mm 17mm;
+  @bottom-right{content:counter(page) " / " counter(pages);font:8pt "Fira Sans",Arial,sans-serif;color:#5A534B}
+  @bottom-left{content:"DataCarbu · Environnements, sécurité, budget · 15/12/2026";font:8pt "Fira Sans",Arial,sans-serif;color:#5A534B}}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:9.6pt/1.42 "Fira Sans",Arial,sans-serif;color:#141414}
+.couv{border-top:3pt solid #141414;padding-top:8pt;margin-bottom:10pt}
+.couv .haut{display:flex;justify-content:space-between;font-size:8.5pt;color:#5A534B}
+.couv h1{font-size:22pt;line-height:1.15;margin:10pt 0 4pt}
+.couv p{color:#5A534B;margin:0 0 3pt}
+h1{font-size:19pt;line-height:1.2;margin:0 0 6pt;padding-bottom:4pt;border-bottom:2pt solid #141414}
+h2{font-size:11.5pt;margin:11pt 0 4pt;padding-bottom:2pt;border-bottom:.8pt solid #141414}
+.synthese>h2{font-size:13pt;border-bottom:2pt solid #141414;margin-top:4pt}
+p{margin:0 0 5pt} ul,ol{margin:0 0 5pt;padding-left:15pt} li{margin-bottom:2pt}
+strong{font-weight:700}
+.fiche{break-before:page}
+.fiche h1+p{border-left:4pt solid #B8410A;background:#FAF7F2;padding:4pt 8pt;font-size:9pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 7pt;font-size:8.4pt;line-height:1.32;break-inside:auto}
+tr{break-inside:avoid}
+th,td{border:.6pt solid #8C857C;padding:3pt 4.5pt;vertical-align:top;text-align:left}
+th{background:#EFE9DF} .synthese td:first-child{white-space:nowrap}
+code{font-family:Menlo,Consolas,monospace;font-size:8.2pt;background:#F3EFE8;padding:0 2pt}
+pre{background:#F3EFE8;border:.6pt solid #D9D2C7;padding:5pt 7pt;font-size:8pt;line-height:1.35;break-inside:avoid}
+pre code{background:none;padding:0}
+a{color:#141414;text-decoration:underline;text-decoration-color:#B8410A}
+h2,h1{break-after:avoid}
+</style></head><body>
+<div class="couv"><div class="haut"><span>DataCarbu · Revue d’architecture</span><span>15 décembre 2026</span></div></div>
+<section><h1>DataCarbu — Environnements, sécurité, budget (MVP)</h1>
+<p>Pour la revue d'architecture, avant toute commande. 15/12/2026. Complète l'architecture et les fiches de décision.</p>
+<p><strong>Domaine de production : <code>plein-carbu.fr</code>.</strong> Le nom <code>plein_carbu.fr</code> est impossible : le tiret bas est interdit dans un nom de domaine et bloque le certificat HTTPS. La mise en place pas à pas est dans le runbook.</p>
+<h2>3. Environnements</h2>
+<h3>Deux environnements sur le même VPS</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Préproduction</strong></th>
+<th><strong>Production</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adresse</td>
+<td><code>staging.plein-carbu.fr</code></td>
+<td><strong><code>plein-carbu.fr</code></strong> (<code>www.</code> redirigé)</td>
+</tr>
+<tr>
+<td>Branche Git déployée</td>
+<td><code>main</code>, automatiquement à chaque fusion</td>
+<td><code>production</code>, seulement par promotion</td>
+</tr>
+<tr>
+<td>Base de données</td>
+<td>Ressource Coolify séparée. Schéma <code>public</code> restauré chaque nuit depuis la sauvegarde de la production (données publiques). Schémas <code>auth</code> et <code>mastra</code> <strong>jamais copiés</strong></td>
+<td>Ressource Coolify, sauvegardée chaque nuit</td>
+</tr>
+<tr>
+<td>Comptes</td>
+<td>Comptes de test de l'équipe seulement</td>
+<td>Gestionnaires réels</td>
+</tr>
+<tr>
+<td>Tâches planifiées</td>
+<td>Chargement à 9 h, prévisions le mardi à 9 h : jamais en même temps que la production</td>
+<td>Chargement à 7 h, prévisions le lundi à 8 h</td>
+</tr>
+<tr>
+<td>Assistant Mastra</td>
+<td>Clé Groq distincte, 10 questions par jour au maximum</td>
+<td>Clé Groq distincte, 25 questions par jour au maximum</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Variables de l'environnement « staging » dans Coolify</td>
+<td>Variables de l'environnement « production » dans Coolify</td>
+</tr>
+<tr>
+<td>Limites de mémoire (Docker)</td>
+<td>Application 0,5 Go, tâches 2,5 Go, base 0,5 Go</td>
+<td>Application 1 Go, tâches 3 Go, base 1 Go</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Tableau de bord de Coolify :</strong> <code>admin.plein-carbu.fr</code>, réservé à 2 administrateurs, avec double authentification.</li>
+<li><strong>Pourquoi un seul VPS :</strong><ul>
+<li>coût nul pour la préproduction ;</li>
+<li>les tâches lourdes ne se chevauchent jamais ;</li>
+<li>les limites de mémoire empêchent la préproduction d'affamer la production.</li>
+</ul>
+</li>
+<li><strong>Quand passer à un second VPS (≈ 8 € HT par mois) :</strong> à l'arrivée d'un deuxième client, ou si la préproduction perturbe la production une seule fois.</li>
+</ul>
+<h3>Passer de la préproduction à la production</h3>
+<ol>
+<li><strong>Pull request vers <code>main</code>.</strong> Elle passe les tests de GitHub Actions (Python et TypeScript, base éphémère) et une relecture humaine.</li>
+<li><strong>Fusion.</strong> Coolify déploie automatiquement la préproduction, et les migrations SQL s'appliquent sur la copie des données de la nuit.</li>
+<li><strong>Vérification en préproduction</strong>, avec une liste écrite dans <code>deploiement/RECETTE.md</code> :<ul>
+<li>connexion ;</li>
+<li>liste des stations ;</li>
+<li><code>/api/v1/etat</code> ;</li>
+<li>historique et prévisions ;</li>
+<li>assistant, si le changement le touche (5 questions du jeu de test).</li>
+</ul>
+</li>
+<li><strong>Promotion.</strong> Pull request <code>main</code> → <code>production</code>, approuvée par une deuxième personne.</li>
+<li><strong>Avant la fusion,</strong> sauvegarde manuelle de la production depuis Coolify (<code>pg_dump</code>), si une migration est incluse.</li>
+<li><strong>Fusion.</strong> Coolify déploie la production avec le même commit que celui testé en préproduction. Les migrations s'appliquent.</li>
+<li><strong>Contrôle rapide de la production :</strong> connexion, <code>/api/v1/etat</code>, une page de stations.</li>
+<li><strong>Retour arrière :</strong><ul>
+<li>le code : bouton « rollback » de Coolify (image précédente conservée sur le serveur) ;</li>
+<li>la base : Coolify <strong>n'annule pas</strong> les migrations. Chaque migration a donc son script inverse, et on restaure la sauvegarde de l'étape 5 si besoin.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Règle :</strong> aucune modification directe en production. Ni code, ni SQL, ni variable sans passage par la préproduction, sauf correctif de sécurité urgent, qui doit être documenté après coup.</p>
+<h2>4. Sécurité dès la conception</h2>
+<h3>Données et sensibilité</h3>
+<table>
+<thead>
+<tr>
+<th>Donnée</th>
+<th>Où</th>
+<th>Sensibilité</th>
+<th>Données personnelles au sens du RGPD ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prix, stations, prévisions</td>
+<td><code>public</code></td>
+<td>Publique. Ce qui compte, c'est son <strong>intégrité</strong> : un faux prix ferait perdre de l'argent</td>
+<td>Non</td>
+</tr>
+<tr>
+<td>Comptes : e-mail, mot de passe haché, sessions</td>
+<td><code>auth</code></td>
+<td><strong>Élevée</strong></td>
+<td><strong>Oui</strong></td>
+</tr>
+<tr>
+<td>Conversations avec l'assistant (questions, réponses)</td>
+<td><code>mastra</code></td>
+<td><strong>Moyenne</strong> : peuvent révéler des trajets ou des habitudes</td>
+<td><strong>Oui</strong>, rattachées à un compte</td>
+</tr>
+<tr>
+<td>Journaux du proxy et de l'application (adresses IP, requêtes)</td>
+<td>Coolify, sur le serveur</td>
+<td>Moyenne</td>
+<td><strong>Oui</strong> (adresse IP)</td>
+</tr>
+<tr>
+<td>Secrets : mots de passe des rôles, clé Groq, accès S3, compte OVHcloud</td>
+<td>Coolify, gestionnaire de mots de passe de l'équipe</td>
+<td><strong>Critique</strong></td>
+<td>Non</td>
+</tr>
+<tr>
+<td>Sauvegardes</td>
+<td>Stockage S3 OVHcloud</td>
+<td>Comme la base, donc <strong>élevée</strong></td>
+<td><strong>Oui</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Qui a accès à quoi</h3>
+<table>
+<thead>
+<tr>
+<th>Qui</th>
+<th>Accès</th>
+<th>Pas d'accès</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gestionnaire</td>
+<td>Son compte, le site, l'assistant, ses propres conversations</td>
+<td>Les conversations des autres ; l'API sans session</td>
+</tr>
+<tr>
+<td>Développeur</td>
+<td>GitHub (branches, pull requests), préproduction, base locale</td>
+<td>Variables et base de production, SSH de production</td>
+</tr>
+<tr>
+<td>Administrateurs (2 personnes, nominatives)</td>
+<td>Coolify, SSH par clé, compte OVHcloud, console Groq</td>
+<td>— (accès journalisés)</td>
+</tr>
+<tr>
+<td>Application Next.js</td>
+<td>Rôle <code>datacarbu_lecture</code> (SELECT), <code>datacarbu_auth</code>, <code>datacarbu_mastra</code></td>
+<td>Écriture dans <code>public</code></td>
+</tr>
+<tr>
+<td>Tâches Python</td>
+<td>Rôle <code>datacarbu_chargeur</code></td>
+<td>Schémas <code>auth</code> et <code>mastra</code></td>
+</tr>
+<tr>
+<td>Agent Mastra</td>
+<td>4 outils en lecture seule, filtrés par l'identifiant de session</td>
+<td>SQL, écriture, Internet, autres comptes</td>
+</tr>
+<tr>
+<td>Groq</td>
+<td>La question et les résultats des outils</td>
+<td>Nom, e-mail, identifiant de compte, autres données</td>
+</tr>
+<tr>
+<td>Agents IA de développement (Claude Code)</td>
+<td>Le dépôt (le code)</td>
+<td>Secrets, données et serveurs de production</td>
+</tr>
+</tbody>
+</table>
+<h3>Où sont les secrets</h3>
+<ul>
+<li><strong>Production et préproduction :</strong> dans les variables d'environnement de Coolify, séparées par environnement. Une clé de préproduction n'ouvre rien en production.</li>
+<li><strong>Équipe :</strong> dans un gestionnaire de mots de passe partagé (compte OVHcloud, Coolify, Groq, codes de récupération de la double authentification).</li>
+<li><strong>Jamais :</strong> dans Git, dans GitHub Actions ou dans le navigateur. La détection de secrets et le blocage à l'envoi de GitHub sont activés sur le dépôt.</li>
+<li><strong>Rotation :</strong> clés et mots de passe des rôles renouvelés tous les 6 mois, et immédiatement en cas de départ ou de doute.</li>
+<li><strong>Avant la migration :</strong> changer le mot de passe actuel de la base, qui a été affiché en clair hors du fichier <code>.env</code>.</li>
+</ul>
+<h3>Principaux risques et réponses</h3>
+<table>
+<thead>
+<tr>
+<th>Risque</th>
+<th>Mesures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Intrusion sur le serveur</strong></td>
+<td>Pare-feu <strong>réseau</strong> OVHcloud : seuls 22, 80 et 443 sont ouverts, et les ports 8000, 6001 et 6002 de Coolify sont fermés (Docker contourne UFW). SSH par clé uniquement, sans <code>root</code>, avec fail2ban. Mises à jour de sécurité automatiques ; Coolify et les images Docker mis à jour chaque mois. Base sans port publié. Coolify protégé par double authentification. Limitation des requêtes au proxy et des tentatives de connexion (Better Auth).</td>
+</tr>
+<tr>
+<td><strong>Fuite de clés d'API</strong></td>
+<td>Clés dans Coolify uniquement, jamais côté navigateur. Détection de secrets de GitHub. Une clé par environnement. Plafond dans l'application : 25 questions par jour. Clé révoquée et remplacée en 5 minutes depuis la console Groq. Offre gratuite, donc une clé volée <strong>ne coûte rien</strong>, mais elle épuise le quota : alerte si plus de 10 % de réponses sans IA.</td>
+</tr>
+<tr>
+<td><strong>Injection de requête (prompt injection) contre l'agent</strong></td>
+<td>Textes non fiables : la question, mais aussi les <strong>noms et adresses de stations</strong> issus du flux public. Ces textes ne peuvent rien déclencher : outils en <strong>lecture seule</strong>, rôle SQL sans écriture, aucun SQL généré, aucun accès Internet, aucun outil d'action. L'identifiant de l'utilisateur vient de la <strong>session</strong>, jamais du texte, donc l'agent ne peut pas lire la conversation d'un autre. 4 appels d'outils au plus par question. Réponse affichée <strong>en texte brut</strong> : pas de lien ni d'image, donc pas de fuite par une URL. Vérification des nombres, puis réponse sans IA si elle échoue. Jeu de 10 attaques connues dans le gate de mise en service.</td>
+</tr>
+<tr>
+<td><strong>Perte de données</strong></td>
+<td><code>pg_dump</code> quotidien de la production vers le stockage S3 OVHcloud, <strong>dans une autre ville que le serveur</strong>, chiffré, gardé 30 jours (56 Mo par sauvegarde, mesuré le 15/12/2026). <strong>Test de restauration chaque nuit</strong>, puisque la préproduction est restaurée depuis la sauvegarde de la production : une sauvegarde illisible se voit le lendemain. Perte maximale de 24 h. Reconstruction complète en moins d'une journée. En dernier recours, les prix publics se rechargent depuis les fichiers annuels officiels.</td>
+</tr>
+<tr>
+<td><strong>Compte OVHcloud ou GitHub compromis</strong></td>
+<td>Double authentification obligatoire, 2 administrateurs, codes de récupération dans le gestionnaire de mots de passe. Branche <code>production</code> protégée : 2 personnes pour promouvoir.</td>
+</tr>
+<tr>
+<td><strong>Dépendance npm ou pip piégée</strong></td>
+<td>Versions épinglées (fichiers de verrouillage), Dependabot, revue mensuelle groupée, tests en préproduction avant la production.</td>
+</tr>
+</tbody>
+</table>
+<h3>RGPD</h3>
+<ul>
+<li><strong>Hébergement :</strong><ul>
+<li>serveur, base et journaux chez OVHcloud, <strong>en France</strong> ;</li>
+<li>sauvegardes chez OVHcloud, en France, dans une autre ville ;</li>
+<li>GitHub ne contient que le code, sans données.</li>
+</ul>
+</li>
+<li><strong>Ce qui part chez le fournisseur du modèle (Groq, États-Unis) :</strong><ul>
+<li>le texte de la question ;</li>
+<li>les résultats des outils, qui sont des données publiques.</li>
+<li><strong>Ne partent jamais :</strong> le nom, l'e-mail, l'identifiant de compte ou l'historique des autres utilisateurs.</li>
+</ul>
+</li>
+<li><strong>Risque résiduel :</strong> l'utilisateur peut lui-même écrire une donnée personnelle dans sa question.<ul>
+<li>Mention sous le champ de saisie : « Ne saisissez pas de données personnelles ».</li>
+<li>Les adresses e-mail et les numéros de téléphone repérés sont masqués avant l'envoi.</li>
+</ul>
+</li>
+<li><strong>Transfert hors de l'Union européenne :</strong><ul>
+<li>Groq propose un accord de traitement des données (DPA) qui renvoie aux clauses contractuelles types de l'Union européenne ;</li>
+<li><strong>à vérifier avant la mise en service de l'assistant :</strong> que ce DPA couvre l'offre gratuite, et si Groq est certifié au Data Privacy Framework ;</li>
+<li>option « zéro conservation » de Groq activée ;</li>
+<li>IF la vérification échoue, THEN on passe à Mistral (France, environ 0,50 $ par mois au volume du pilote). C'est une ligne de réglage.</li>
+</ul>
+</li>
+<li><strong>Registre des traitements :</strong> 3 traitements.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Traitement</th>
+<th>Base légale</th>
+<th>Durée de conservation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comptes</td>
+<td>Exécution du contrat</td>
+<td>Jusqu'à la suppression du compte</td>
+</tr>
+<tr>
+<td>Conversations avec l'assistant</td>
+<td>Intérêt légitime, avec désactivation possible</td>
+<td>90 jours, puis suppression automatique</td>
+</tr>
+<tr>
+<td>Journaux</td>
+<td>Intérêt légitime (sécurité)</td>
+<td>30 jours</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Sous-traitants :</strong> OVHcloud (France), Groq (États-Unis), GitHub (code seulement, sans données personnelles des utilisateurs).</li>
+<li><strong>Droits des personnes :</strong><ul>
+<li>suppression du compte et des conversations par une commande d'administration, sous 30 jours ;</li>
+<li>export des conversations sur demande ;</li>
+<li>une page « Confidentialité » sur le site.</li>
+</ul>
+</li>
+</ul>
+<h2>5. Budget mensuel</h2>
+<p><strong>Volume réaliste retenu :</strong></p>
+<ul>
+<li><strong>pilote :</strong> 1 gestionnaire, 10 questions par jour ouvré, soit environ 220 questions par mois ;</li>
+<li><strong>après le pilote :</strong> 10 gestionnaires, 5 questions par jour ouvré, soit environ 1 100 questions par mois ;</li>
+<li><strong>par question :</strong> environ 6 000 jetons en entrée et 1 500 en sortie, en 2 à 4 appels. C'est une estimation, à mesurer pendant le gate.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Poste</th>
+<th>Hypothèse</th>
+<th>Pilote, HT par mois</th>
+<th>Après le pilote, HT par mois</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPS OVHcloud VPS-2 (production et préproduction)</td>
+<td>4 vCPU, 8 Go, 75 Go, France</td>
+<td>7,21 à 8,49 €</td>
+<td>7,21 à 8,49 €</td>
+</tr>
+<tr>
+<td>Domaine <code>.fr</code> (OVHcloud)</td>
+<td>7,79 € HT par an</td>
+<td>0,65 €</td>
+<td>0,65 €</td>
+</tr>
+<tr>
+<td>Stockage des sauvegardes (S3 OVHcloud)</td>
+<td>56 Mo × 30 jours ≈ 1,7 Go ; ≈ 0,007 à 0,014 € par Go</td>
+<td>&lt; 0,05 €</td>
+<td>&lt; 0,10 € (base deux fois plus grosse)</td>
+</tr>
+<tr>
+<td>Modèle de langage (Groq, gpt-oss-120b)</td>
+<td>Pilote : environ 40 requêtes par jour, sous le quota gratuit</td>
+<td><strong>0 €</strong></td>
+<td><strong>≈ 2 à 3,50 $</strong> : 50 questions par jour dépassent le quota gratuit ; plan payant à 0,15 $ / 0,60 $ par million de jetons, ou 0,33 $ / 0,71 $ si la hausse annoncée le 01/12/2026 se confirme</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>≈ 8 à 9,20 € HT</strong></td>
+<td><strong>≈ 10 à 12,50 € HT</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ce qui n'est pas compté :</strong></p>
+<ul>
+<li>le temps de l'équipe ;</li>
+<li>Claude Code et les outils de développement, payés par l'équipe en dehors du dispositif ;</li>
+<li>un second VPS si la préproduction doit être séparée : + 7,21 à 8,49 € HT.</li>
+</ul>
+<p><strong>À confirmer avant de commander :</strong> les prix sur la page de commande OVHcloud, la disponibilité de <code>plein-carbu.fr</code> (libre le 15/12/2026 ; <code>plein_carbu.fr</code> est impossible, le tiret bas étant interdit), les quotas gratuits de Groq dans sa console et la couverture de l'offre gratuite par son DPA.</p>
+<p><strong>Sources (15/12/2026) :</strong></p>
+<ul>
+<li>Coolify : <a href="https://coolify.io/docs/applications/deployments/rollbacks">retour arrière</a>, <a href="https://coolify.io/docs/databases/backups">sauvegardes</a>, <a href="https://coolify.io/docs/knowledge-base/server/firewall">pare-feu</a></li>
+<li>Groq : <a href="https://console.groq.com/docs/legal/customer-data-processing-addendum">DPA</a>, <a href="https://console.groq.com/docs/your-data">Your Data</a>, <a href="https://www.morphllm.com/groq-pricing">tarifs (morphllm.com)</a>, <a href="https://pricingsaas.com/news/article/groq-raised-gpt-oss-120b-and-20b-token-prices">hausse annoncée (pricingsaas.com)</a>, <a href="https://fireplexity.org/groq-free-tier/">quotas gratuits</a></li>
+<li>OVHcloud : <a href="https://www.ovhcloud.com/fr/public-cloud/object-storage/">stockage objet</a>, <a href="https://hackceleration.com/fr/labs/meilleur/stockage-objet">comparatif hackceleration.com</a></li>
+<li>Prix du VPS et du domaine : voir ADR-003 et ADR-004</li>
+</ul></section>
+</body></html>

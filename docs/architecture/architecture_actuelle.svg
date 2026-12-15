@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" font-family="'Fira Sans', Arial, sans-serif">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#141414"/>
+    </marker>
+    <marker id="fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B8410A"/>
+    </marker>
+    <style>
+      .bx{fill:#fff;stroke:#141414;stroke-width:2}
+      .t{font-size:19px;font-weight:700;fill:#141414}
+      .s{font-size:15px;fill:#5A534B}
+      .c{font-size:14px;fill:#141414;font-family:Menlo,Consolas,monospace}
+      .col{font-size:14px;font-weight:700;fill:#5A534B;letter-spacing:1.5px}
+      .lab{font-size:14px;fill:#141414}
+      .ln{stroke:#141414;stroke-width:2;fill:none;marker-end:url(#f)}
+    </style>
+  </defs>
+  <rect width="1600" height="1050" fill="#FAF7F2"/>
+
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#141414">Plein Carbu · architecture actuelle</text>
+  <rect x="512" y="34" width="12" height="12" rx="2" fill="#B8410A"/>
+  <text x="40" y="82" class="s">Système tel qu'il tourne le 15/12/2026 · une seule écriture (le pipeline), une seule porte d'entrée (Next.js)</text>
+
+  <!-- Colonnes -->
+  <text x="40" y="128" class="col">SOURCES PUBLIQUES</text>
+  <text x="470" y="128" class="col">PIPELINE PYTHON (PLANIFIÉ)</text>
+  <text x="960" y="128" class="col">STOCKAGE</text>
+
+  <!-- Sources -->
+  <rect x="40" y="145" width="320" height="86" rx="4" class="bx"/>
+  <text x="58" y="176" class="t">Flux instantané</text>
+  <text x="58" y="200" class="s">roulez-eco · publié toutes les 10 min</text>
+  <text x="58" y="220" class="s">≈ 9 800 stations, 33 000 prix</text>
+
+  <rect x="40" y="255" width="320" height="86" rx="4" class="bx"/>
+  <text x="58" y="286" class="t">Fichier annuel</text>
+  <text x="58" y="310" class="s">roulez-eco · historique complet</text>
+  <text x="58" y="330" class="s">années 2025 et 2026</text>
+
+  <!-- Pipeline -->
+  <rect x="470" y="145" width="390" height="330" rx="4" fill="#F1EBE1" stroke="#5A534B" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="488" y="172" class="s">launchd (macOS) · Coolify en production</text>
+
+  <rect x="488" y="185" width="354" height="82" rx="4" class="bx"/>
+  <text x="504" y="213" class="t">temps_reel · toutes les 10 min</text>
+  <text x="504" y="236" class="c">charger_carburants.py</text>
+  <text x="504" y="256" class="s">contrôles qualité · saute si occupé</text>
+
+  <rect x="488" y="279" width="354" height="82" rx="4" class="bx"/>
+  <text x="504" y="307" class="t">quotidienne · 7 h</text>
+  <text x="504" y="330" class="s">même chargeur, fichier annuel</text>
+  <text x="504" y="350" class="s">+ cache de l'historique</text>
+
+  <rect x="488" y="373" width="354" height="86" rx="4" class="bx"/>
+  <text x="504" y="401" class="t">hebdomadaire · lundi 8 h</text>
+  <text x="504" y="424" class="s">notebook : backtest, XGBoost, ridge</text>
+  <text x="504" y="444" class="s">→ prévisions à 7 jours</text>
+
+  <!-- PostgreSQL -->
+  <rect x="960" y="145" width="380" height="330" rx="4" fill="#fff" stroke="#141414" stroke-width="4"/>
+  <text x="980" y="180" font-size="22" font-weight="700" fill="#141414">PostgreSQL 18</text>
+  <text x="980" y="204" class="s">contrat central · port 5433, jamais exposé</text>
+  <text x="980" y="240" class="c">station · commune · departement</text>
+  <text x="980" y="264" class="c">prix_carburant (10,5 M lignes)</text>
+  <text x="980" y="288" class="c">rupture · fermeture</text>
+  <text x="980" y="312" class="c">chargement_log</text>
+  <text x="980" y="336" class="c">prevision_prix</text>
+  <line x1="980" y1="356" x2="1320" y2="356" stroke="#D9D2C7" stroke-width="2"/>
+  <text x="980" y="382" class="lab" font-weight="700">Règles à la lecture</text>
+  <text x="980" y="406" class="s">prix de moins de 14 jours</text>
+  <text x="980" y="428" class="s">entre 0,3 et 4 € · station non fermée</text>
+  <text x="980" y="450" class="s">écriture idempotente (ON CONFLICT)</text>
+
+  <!-- Flèches sources → pipeline → base -->
+  <path d="M360,188 L486,220" class="ln"/>
+  <text x="392" y="190" class="lab">10 min</text>
+  <path d="M360,298 L486,316" class="ln"/>
+  <text x="400" y="296" class="lab">7 h</text>
+  <path d="M860,300 L956,300" class="ln"/>
+  <text x="870" y="290" class="lab">écrit</text>
+  <path d="M960,420 L862,420" class="ln" stroke-dasharray="5 4"/>
+  <text x="872" y="410" class="lab">lit</text>
+
+  <!-- Bas : API direct, Flask, Next -->
+  <text x="40" y="560" class="col">SOURCE À LA DEMANDE</text>
+  <rect x="40" y="640" width="320" height="86" rx="4" class="bx"/>
+  <text x="58" y="671" class="t">API flux instantané</text>
+  <text x="58" y="695" class="s">data.economie.gouv.fr</text>
+  <text x="58" y="715" class="s">lue par Flask, cache 10 min</text>
+
+  <text x="470" y="560" class="col">CALCULS</text>
+  <rect x="470" y="620" width="390" height="126" rx="4" class="bx"/>
+  <text x="488" y="652" class="t">Service Python Flask · :5000</text>
+  <text x="488" y="677" class="s">direct · historique · prévisions</text>
+  <text x="488" y="699" class="s">agrégats pandas par jour et département</text>
+  <text x="488" y="721" class="s">historique recalculé après le chargement de 7 h</text>
+
+  <text x="960" y="560" class="col">APPLICATION WEB</text>
+  <rect x="960" y="580" width="580" height="214" rx="4" fill="#fff" stroke="#B8410A" stroke-width="4"/>
+  <text x="980" y="614" font-size="22" font-weight="700" fill="#141414">Next.js 16 · :3000</text>
+  <text x="1188" y="614" class="s">Node · React 19 · seule porte d'entrée</text>
+  <text x="980" y="648" class="c">/api/v1/prix · stations · departements · etat</text>
+  <text x="980" y="672" class="c">/api/v1/python/*  → Flask (5 routes autorisées)</text>
+  <line x1="980" y1="690" x2="1520" y2="690" stroke="#D9D2C7" stroke-width="2"/>
+  <text x="980" y="716" class="lab" font-weight="700">Page</text>
+  <text x="1030" y="716" class="s">Prix · Carte (Leaflet + OpenStreetMap) · Graphiques</text>
+  <text x="980" y="742" class="lab" font-weight="700">Cache</text>
+  <text x="1030" y="742" class="s">instantané des prix 1 min · page actualisée 1 à 5 min</text>
+  <text x="980" y="768" class="lab" font-weight="700">Tests</text>
+  <text x="1030" y="768" class="s">Vitest (moteur Vite) · TypeScript strict</text>
+
+  <!-- Flèches bas -->
+  <path d="M360,683 L466,683" class="ln"/>
+  <text x="380" y="672" class="lab">HTTPS</text>
+  <path d="M1000,475 L1000,540 L665,540 L665,616" class="ln"/>
+  <text x="680" y="530" class="lab">lecture (historique, prévisions)</text>
+  <path d="M1250,475 L1250,576" class="ln"/>
+  <text x="1262" y="525" class="lab">lecture (pool pg)</text>
+  <path d="M958,700 L864,700" class="ln"/>
+  <text x="872" y="690" class="lab">passerelle</text>
+
+  <!-- Utilisateur -->
+  <rect x="1060" y="900" width="380" height="70" rx="4" class="bx"/>
+  <text x="1078" y="930" class="t">Gestionnaire de flotte</text>
+  <text x="1078" y="954" class="s">navigateur, ordinateur ou mobile</text>
+  <path d="M1250,898 L1250,798" stroke="#B8410A" stroke-width="3" fill="none" marker-end="url(#fo)"/>
+  <text x="1262" y="850" class="lab">HTTPS · plein-carbu.fr</text>
+
+  <!-- Légende et fraîcheur -->
+  <rect x="40" y="820" width="820" height="200" rx="4" fill="#fff" stroke="#D9D2C7" stroke-width="2"/>
+  <text x="60" y="852" class="t">Fraîcheur, de la station à l'écran : 22 min au pire</text>
+  <text x="60" y="880" class="s">station → flux officiel (≤ 10 min) → pipeline (≤ 10 min) → site (≤ 2 min)</text>
+  <text x="60" y="902" class="s">Bandeau de l'en-tête : heure du dernier chargement, « en retard » au-delà de 25 min</text>
+  <rect x="60" y="924" width="26" height="16" rx="2" fill="#fff" stroke="#141414" stroke-width="4"/>
+  <text x="96" y="938" class="s">contrat de données : seul le pipeline écrit</text>
+  <rect x="60" y="952" width="26" height="16" rx="2" fill="#fff" stroke="#B8410A" stroke-width="4"/>
+  <text x="96" y="966" class="s">seul point exposé : le navigateur ne voit ni la base ni Python</text>
+  <rect x="60" y="980" width="26" height="16" rx="2" fill="#F1EBE1" stroke="#5A534B" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="96" y="994" class="s">tâches planifiées (verrou : jamais deux mises à jour en même temps)</text>
+</svg>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recommandation : quelle méthode pour DataCarbu ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Source du PDF docs/recommandation_methode.pdf (impression Chrome). Une seule page A4. */
+@page{size:A4;margin:13mm 16mm 11mm 16mm}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:9.1pt/1.36 "Fira Sans",Arial,sans-serif;color:#141414;text-align:left}
+.entete{display:flex;justify-content:space-between;align-items:baseline;border-top:2.5pt solid #141414;padding-top:4pt;font-size:8.5pt;color:#5A534B}
+h1{font-size:17pt;line-height:1.15;margin:5pt 0 6pt}
+h2{font-size:10.5pt;margin:7pt 0 3pt;padding-bottom:2pt;border-bottom:1pt solid #141414}
+p{margin:0 0 4pt}
+ul,ol{margin:0 0 4pt;padding-left:13pt} li{margin-bottom:2pt}
+.encadre{border:1.2pt solid #141414;border-left:4pt solid #B8410A;padding:6pt 9pt;margin:4pt 0 4pt}
+.encadre .t{font-weight:700;font-size:10.5pt;margin-bottom:3pt}
+table{border-collapse:collapse;width:100%;margin:3pt 0 4pt;font-size:8.6pt;line-height:1.3}
+th,td{border:.6pt solid #8C857C;padding:2.5pt 4pt;vertical-align:top;text-align:left}
+th{background:#EFE9DF}
+.note{font-size:8pt;color:#5A534B;margin-top:5pt;border-top:.6pt solid #D9D2C7;padding-top:3pt}
+code{font-family:Menlo,Consolas,monospace;font-size:8pt}
+</style>
+</head>
+<body>
+<div class="entete"><span>DataCarbu · Recommandation méthodologique</span><span>15 décembre 2026</span></div>
+<h1>Quelle méthode pour développer DataCarbu avec des agents&nbsp;IA&nbsp;?</h1>
+
+<div class="encadre">
+<div class="t">Recommandation : OpenSpec et Kanban au quotidien, BMAD seulement pour cadrer une initiative, et un vrai utilisateur avant tout nouveau développement.</div>
+<ol>
+<li><b>OpenSpec pour chaque changement de code.</b> DataCarbu est un projet existant, qui évolue par petits changements : une spec courte par changement, relue avant l'implémentation.</li>
+<li><b>Kanban pour le flux</b>, avec une colonne « Spec validée » qu'aucun changement ne franchit sans relecture humaine. Au plus deux changements en cours à la fois.</li>
+<li><b>BMAD de façon ponctuelle</b>, au lancement d'une initiative : brainstorming, product brief et PRD. Le brief et le PRD produits aujourd'hui deviennent la référence ; leurs invariants passent dans <code>AGENTS.md</code> et dans les specs OpenSpec. Pas de chaîne BMAD complète (architecte, product owner, développeur).</li>
+<li><b>Design Thinking ponctuel :</b> interroger au moins un gestionnaire de flotte réel avant le premier epic orienté utilisateur, l'e-mail du matin.</li>
+</ol>
+</div>
+
+<h2>Pourquoi : ce que la mise en pratique a montré</h2>
+<p>BMAD v7.2.1 a été installé et utilisé sur DataCarbu : brainstorming avec l'analyste (95 idées), product brief, puis PRD avec le chef de produit. <b>Il a fallu faire 33 modifications sur les deux documents</b> (16 dans le brief, 17 dans le PRD) ; elles sont détaillées dans <code>_bmad-output/journal-de-revue.md</code>.</p>
+<table>
+<tr><th style="width:27%">Ce qui a bien marché</th><th>Ce qui a posé problème</th></tr>
+<tr><td>Les modèles obligent à se poser les bonnes questions : OKR à trois niveaux, règles invariantes, non-objectifs, questions ouvertes avec un responsable.</td>
+<td>Une dizaine d'erreurs de fait, présentées comme des certitudes. Exemples : « 15 000 stations » au lieu d'environ 9 400 actives ; une économie de 3 300 €/an « réalisée » alors qu'elle est simulée ; un objectif de 10 % d'économie quand notre propre calcul donne environ 3,5 %.</td></tr>
+<tr><td>Le PRD a fait apparaître un défaut réel : 26 stations fermées peuvent être recommandées.</td>
+<td>L'existant est ignoré : l'IA a proposé de construire un calculateur et un conseil de moment qui existent déjà, et a placé un epic entier sur du déjà fait.</td></tr>
+<tr><td>Le brainstorming a vite dégagé le fil rouge : la <i>confiance</i> et la <i>consigne</i>.</td>
+<td>Ce fil rouge a disparu du brief produit par l'IA. Il n'a été rétabli qu'à la relecture.</td></tr>
+</table>
+<p>Une démarche lourde n'est utile que si l'on relit chaque document contre les données. C'est faisable une fois par initiative&nbsp;; pour chaque changement de code, ce serait trop. D'où le partage : BMAD pour cadrer, OpenSpec pour livrer.</p>
+
+<h2>Limites constatées</h2>
+<ul>
+<li><b>Méthode conçue pour un dialogue.</b> Sans utilisateur disponible, il a fallu employer les modes autonome et rapide : 100&nbsp;% des idées viennent de l'IA, et le persona n'est pas validé. Les documents restent au statut <i>brouillon</i>.</li>
+<li><b>Le contrôle automatique vérifie la forme, pas le fond.</b> <code>spec_lint.py</code> n'a trouvé aucune erreur dans le PRD de l'IA, pourtant faux sur plusieurs points. Il a émis 9 avertissements sur la version corrigée, uniquement parce qu'elle est rédigée en français : il ne reconnaît que le mot-clé anglais « shall ».</li>
+<li><b>Le poids de l'outillage :</b> 27 « skills » installés, un dossier <code>_bmad/</code> et une configuration. BMAD suppose aussi un dépôt Git, alors que DataCarbu n'en a pas encore : c'est le préalable inscrit au PRD.</li>
+<li><b>Une relecture faite par la même IA.</b> Elle a été confrontée au code et à la base, mais elle ne remplace pas une validation humaine. Chaque modification du journal a une case à cocher par l'équipe.</li>
+<li><b>Une seule séance, un seul projet</b>, et aucune mesure de temps humain : ces constats donnent une tendance, pas une mesure.</li>
+</ul>
+
+<h2>Prochaines étapes</h2>
+<p>1. L'équipe relit et valide le journal de revue. 2. Le projet passe sous Git et reçoit des tests. 3. On trouve un gestionnaire de flotte pilote (OQ-1). 4. On lance le premier changement OpenSpec, l'exclusion des stations fermées (E02). 5. Bilan dans 2 à 3 semaines, avec la même grille que la veille.</p>
+
+<p class="note">Sources : veille comparative (<code>docs/veille_spec_driven.pdf</code>) ; documents BMAD dans <code>_bmad-output/</code> (propositions de l'IA figées, versions relues, journal de revue) ; base DataCarbu interrogée le 15/12/2026.</p>
+</body>
+</html>

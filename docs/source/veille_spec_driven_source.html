@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Veille comparative : méthodes de développement avec des agents de code IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Source du rapport PDF docs/veille_spec_driven.pdf (impression Chrome). Pas destiné à être lu comme page web. */
+@page{size:A4;margin:24mm 22mm 22mm 22mm;
+  @bottom-center{content:counter(page);font:9pt "Fira Sans",sans-serif;color:#5A534B}
+  @top-right{content:"Veille comparative · DataCarbu · décembre 2026";font:8.5pt "Fira Sans",sans-serif;color:#5A534B}}
+@page :first{@bottom-center{content:none}@top-right{content:none}}
+@page paysage{size:A4 landscape;margin:14mm 14mm 14mm 14mm}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:10.3pt/1.48 "Fira Sans",Arial,sans-serif;color:#141414;hyphens:auto;text-align:justify}
+h1,h2,h3{font-weight:700;line-height:1.2;text-align:left;break-after:avoid;hyphens:manual}
+h2{font-size:15pt;margin:0 0 8pt;padding-bottom:4pt;border-bottom:1.5pt solid #141414}
+h3{font-size:11.5pt;margin:14pt 0 4pt}
+p{margin:0 0 7pt;orphans:3;widows:3}
+ul,ol{margin:0 0 8pt;padding-left:16pt}
+li{margin-bottom:3pt}
+a{color:#141414;text-decoration:none}
+code{font-family:Menlo,Consolas,monospace;font-size:8.8pt}
+.ref{font-size:8pt;vertical-align:super;line-height:0;color:#5A534B}
+section{break-before:page}
+.note{font-size:9pt;color:#5A534B}
+.titre{height:245mm;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.titre .haut{border-top:3pt solid #141414;padding-top:8mm}
+.titre .type{font-size:11pt;color:#5A534B;margin-bottom:10mm}
+.titre h1{font-size:26pt;margin:0 0 6mm;max-width:150mm}
+.titre .sous{font-size:13pt;color:#5A534B;max-width:150mm;text-align:left}
+.titre .bas{font-size:10pt;line-height:1.6;border-top:1pt solid #D9D2C7;padding-top:5mm}
+.titre .bas b{display:inline-block;width:38mm}
+.sommaire ol{list-style:none;padding:0;font-size:11pt}
+.sommaire li{display:flex;gap:8pt;border-bottom:.5pt dotted #5A534B;padding:4pt 0}
+.sommaire .n{width:18pt;font-weight:700}
+.encadre{border:1.2pt solid #141414;border-left:4pt solid #B8410A;padding:8pt 11pt;margin:8pt 0 10pt;break-inside:avoid;text-align:left}
+.encadre p:last-child,.encadre ol:last-child{margin-bottom:0}
+.encadre .t{font-weight:700;font-size:11.5pt;margin-bottom:4pt}
+table{border-collapse:collapse;width:100%;margin:6pt 0 8pt;text-align:left}
+th,td{border:.6pt solid #8C857C;padding:4pt 5pt;vertical-align:top}
+th{background:#EFE9DF;font-weight:700}
+tr{break-inside:avoid}
+.comparatif{page:paysage;break-before:page}
+.comparatif table{font-size:7.6pt;line-height:1.3}
+.comparatif th,.comparatif td{padding:3pt 4pt}
+.comparatif h2{margin-bottom:5pt}
+.comparatif td:first-child{font-weight:700;width:20mm}
+.comparatif tr.choix td:first-child{color:#B8410A}
+.comparatif .fam td{background:#F6F3EE;font-weight:700;font-size:8pt}
+.petit{font-size:9.5pt}
+.petit td:first-child{width:38mm;font-weight:500}
+.legende{font-size:8.5pt;color:#5A534B;text-align:left}
+pre{font:8.6pt/1.45 Menlo,Consolas,monospace;border:.6pt solid #8C857C;padding:6pt 8pt;margin:6pt 0 8pt;break-inside:avoid;text-align:left;white-space:pre}
+.sources{font-size:9pt;padding-left:20pt;text-align:left}
+.sources li{margin-bottom:4pt;break-inside:avoid}
+.sources .u{color:#5A534B;word-break:break-all}
+</style>
+</head>
+<body>
+
+<div class="titre">
+  <div class="haut">
+    <div class="type">Note de veille · Projet DataCarbu</div>
+    <h1>Développer avec des agents de code IA : comparaison des méthodes de développement piloté par les spécifications</h1>
+    <p class="sous">BMAD Method, GitHub Spec Kit, OpenSpec et Kiro, comparés à Scrum, Kanban et Design Thinking, et recommandation pour l'équipe DataCarbu.</p>
+  </div>
+  <div class="bas">
+    <b>Destinataires</b>Équipe DataCarbu<br>
+    <b>Date</b>15 décembre 2026<br>
+    <b>État des sources</b>consultées le 15 décembre 2026<br>
+    <b>Statut</b>proposition, à valider après un pilote de 2 à 3 semaines
+  </div>
+</div>
+
+<section class="sommaire">
+<h2>Sommaire</h2>
+<ol>
+<li><span class="n">1</span>Synthèse et recommandation</li>
+<li><span class="n">2</span>Contexte et démarche de la veille</li>
+<li><span class="n">3</span>Tableau comparatif</li>
+<li><span class="n">4</span>Présentation des méthodes</li>
+<li><span class="n">5</span>Retours d'expérience</li>
+<li><span class="n">6</span>Recommandation détaillée et plan de mise en œuvre</li>
+<li><span class="n">7</span>Limites de la veille</li>
+<li><span class="n">8</span>Sources</li>
+</ol>
+</section>
+
+<section>
+<h2>1. Synthèse et recommandation</h2>
+<p>Les agents de code IA accélèrent fortement le développement, mais sans méthode ils produisent un code « au feeling » (vibe coding) : chaque demande est interprétée isolément, les choix techniques varient d'une session à l'autre et le projet devient difficile à maintenir. Les méthodes de développement piloté par les spécifications (<i>spec-driven development</i>) répondent à ce problème par une même règle : écrire et faire valider ce que l'on veut avant de laisser l'IA l'implémenter. Elles diffèrent surtout par le poids du cadrage qu'elles imposent.</p>
+
+<div class="encadre">
+<p class="t">Recommandation : OpenSpec pour les changements de code, Kanban pour piloter le travail, Design Thinking de façon ponctuelle.</p>
+<ol>
+<li><b>OpenSpec</b> pour chaque évolution du code. DataCarbu est un projet existant (chargement des prix, statistiques, notebook de synthèse, application Flask) qui évolue par petites touches ; OpenSpec décrit chaque changement comme un écart par rapport à l'existant, sans imposer de tout re-spécifier. L'outil est léger, sous licence MIT et compatible avec Claude Code, que nous utilisons déjà.</li>
+<li><b>Kanban</b> pour organiser le flux de travail. Une colonne « spécification validée » rend la relecture humaine obligatoire avant toute implémentation, sans les cérémonies de Scrum, peu adaptées à une petite équipe dont les demandes arrivent au fil de l'eau.</li>
+<li><b>Design Thinking</b> uniquement pour ce que voit le client, par exemple un atelier avec le gestionnaire de flotte avant de refondre son interface.</li>
+<li><b>Ni BMAD ni Kiro pour l'instant.</b> BMAD est conçu pour lancer un produit de zéro et impose de nombreux documents ; Kiro est un environnement propriétaire facturé au crédit, qui obligerait toute l'équipe à changer d'éditeur. GitHub Spec Kit reste l'alternative pour un chantier d'envergure, comme une refonte de la base de données.</li>
+</ol>
+</div>
+<p>Cette recommandation doit être confirmée par un pilote de deux à trois semaines sur une tâche réelle (section 6) : aucune des méthodes n'a encore été essayée sur DataCarbu, et les retours publiés restent peu nombreux.</p>
+
+<h2 style="margin-top:16pt">2. Contexte et démarche de la veille</h2>
+<p><b>Périmètre.</b> Quatre méthodes ou outils de développement piloté par les spécifications ont été étudiés (BMAD Method, GitHub Spec Kit, OpenSpec, Kiro), ainsi que trois méthodes « classiques » pour comparaison (Scrum, Kanban, Design Thinking).</p>
+<p><b>Sources.</b> Les faits sur chaque outil (version, licence, commandes, documents, prix) proviennent des sources officielles : dépôts GitHub, documentation et tarifs des éditeurs. Les retours d'expérience proviennent d'articles et d'études indépendants. Toutes les sources ont été consultées le 15 décembre 2026 et sont citées par leur numéro (section 8).</p>
+<p><b>Critères.</b> Philosophie, documents produits, niveau de cadrage, outils compatibles, licence, courbe d'apprentissage et adaptation à DataCarbu : petite équipe, projet de données Python existant, développement assisté par Claude Code. <b>Deux familles complémentaires.</b> Les méthodes de spécification encadrent <i>ce que reçoit l'IA</i> ; Scrum, Kanban et le Design Thinking encadrent <i>l'équipe et le temps</i>. On combine en général une méthode de chaque famille.</p>
+</section>
+
+<section class="comparatif">
+<h2>3. Tableau comparatif</h2>
+<table>
+<thead><tr><th>Méthode</th><th>Philosophie</th><th>Documents produits</th><th>Niveau de cadrage</th><th>Outils compatibles</th><th>Licence</th><th>Courbe d'apprentissage</th><th>Adaptation à DataCarbu</th></tr></thead>
+<tbody>
+<tr class="fam"><td colspan="8">Méthodes de développement piloté par les spécifications</td></tr>
+<tr><td>BMAD Method</td><td>Une équipe d'agents spécialisés reproduit une équipe agile complète (analyste, chef de produit, architecte, UX, product owner, développeur, testeur) ; chaque agent produit un document qui nourrit le suivant.</td><td>Brief, PRFAQ, PRD, SRS, architecture, spécifications UX, épopées et stories, registres de décisions, rétrospectives ; exigences au format EARS depuis la v7.</td><td>Très élevé : parcours complet de l'analyse à l'implémentation, validation à chaque étape.</td><td>Outils à « skills » : Claude Code, Codex, Cursor, Copilot CLI, Qwen Code, Antigravity. Node 22+, uv, Git.</td><td>MIT</td><td>Élevée : nombreux agents et documents ; v7 réécrite fin novembre 2026.</td><td><b>Peu adaptée.</b> Pensée pour un produit nouveau ; trop lourde pour nos évolutions incrémentales.</td></tr>
+<tr><td>GitHub Spec Kit</td><td>La spécification est l'artefact central : principes du projet (constitution), puis le quoi et le pourquoi, dont l'agent tire un plan, des tâches et le code ; étape « converge » pour revérifier le code contre la spec.</td><td>Constitution, spécification, plan technique, liste de tâches ; extensions pour les bugs et les études d'opportunité.</td><td>Élevé : quatre étapes séquentielles avec relecture, une spec par fonctionnalité.</td><td>Nombreux agents via « intégrations » (GitHub Copilot, Claude Code…) ; CLI Python <code>specify</code>.</td><td>MIT</td><td>Moyenne : une à deux journées selon les retours.</td><td><b>Partielle.</b> Solide et très répandu ; à garder pour un gros chantier.</td></tr>
+<tr class="choix"><td>OpenSpec</td><td>Léger et centré sur le changement : chaque évolution a son dossier, qui décrit seulement ce qui est ajouté, modifié ou retiré ; à l'archivage, les specs de référence sont mises à jour.</td><td>Par changement : proposal.md, specs delta, design.md, tasks.md ; specs de référence dans openspec/specs/.</td><td>Modéré, proportionné à la taille du changement.</td><td>Plus de 30 assistants via « skills » (Claude Code, Codex, Cursor…) ; CLI npm ou Homebrew.</td><td>MIT</td><td>Faible : quatre commandes principales.</td><td><b>Adaptée.</b> Conçue pour un projet existant ; s'utilise avec Claude Code sans changer d'outil.</td></tr>
+<tr><td>Kiro (AWS)</td><td>Environnement de développement bâti autour des specs : exigences, conception puis tâches, chaque phase validée ; fichiers de pilotage (steering) et automatismes (hooks).</td><td>requirements.md (notation EARS), design.md, tasks.md ; bugfix.md ; .kiro/steering/ (product, tech, structure).</td><td>Élevé, mais guidé par l'outil.</td><td>Son propre IDE, CLI, web, mobile ; modèles Claude, GPT et autres ; lit AGENTS.md.</td><td>Propriétaire (AWS Customer Agreement). 0 à 200 $/mois selon les crédits.</td><td>Faible à moyenne : outil guidé, mais nouvel éditeur.</td><td><b>Partielle.</b> Coût au crédit, dépendance à AWS, changement d'éditeur.</td></tr>
+<tr class="fam"><td colspan="8">Méthodes classiques</td></tr>
+<tr><td>Scrum</td><td>Cadre empirique : itérations courtes (sprints), inspection et adaptation ; trois rôles, cinq événements.</td><td>Backlog produit, backlog de sprint, incrément, définition de « terminé ».</td><td>Moyen côté organisation ; aucun cadrage de ce que reçoit l'IA.</td><td>Indépendant des outils.</td><td>Scrum Guide 2020, CC BY-SA 4.0</td><td>Faible à apprendre, longue à maîtriser.</td><td><b>Partielle.</b> Cérémonies lourdes pour une petite équipe.</td></tr>
+<tr><td>Kanban</td><td>Visualiser le flux de travail, limiter le travail en cours, améliorer en continu ; pas d'itérations imposées.</td><td>Tableau, politiques explicites (critères de passage entre colonnes), métriques de flux.</td><td>Faible : s'applique au processus existant.</td><td>Indépendant des outils.</td><td>Kanban Guide v2.1 (nov. 2026) ; licence non indiquée.</td><td>Faible.</td><td><b>Adaptée.</b> Rend l'étape de spécification visible et obligatoire.</td></tr>
+<tr><td>Design Thinking</td><td>Partir de l'utilisateur : empathie, définition du problème, idéation, prototype, test ; démarche non linéaire (IDEO, d.school de Stanford).</td><td>Personas, cartes d'empathie, énoncé du problème, prototypes, retours de tests.</td><td>Faible sur le code ; fort sur le cadrage du problème.</td><td>Ateliers ; aucun outil imposé.</td><td>Démarche libre.</td><td>Faible à moyenne : nécessite un animateur.</td><td><b>Partielle.</b> Utile pour l'interface client uniquement.</td></tr>
+</tbody>
+</table>
+<p class="legende">Versions et prix relevés le 15/12/2026. Niveaux de cadrage et courbes d'apprentissage : appréciation de l'auteur à partir des documentations et des retours cités. Sources : [1] à [16].</p>
+</section>
+
+<section>
+<h2>4. Présentation des méthodes</h2>
+
+<h3>4.1 BMAD Method</h3>
+<p>BMAD (<i>Breakthrough Method for Agile AI-Driven Development</i>) organise le travail autour d'une équipe d'agents spécialisés qui reproduit les rôles d'une équipe agile : analyste, chef de produit, designer UX, architecte, product owner et développeur, coordonnés par un agent « chef d'orchestre », avec des modules optionnels (fondateur, créatif, testeur)<span class="ref">[2]</span>. Chaque agent produit un document (brief, PRD, architecture, spécifications UX, stories) qui sert d'entrée au suivant ; depuis la version 7, les exigences suivent la notation EARS<span class="ref">[1]</span>.</p>
+<p><b>État au 15/12/2026 :</b> version 7.2.1 du 7 décembre 2026 ; la version 7.0.0 du 29 novembre 2026 est une réécriture complète au format ouvert « Agent Skills », la branche 6.12 ne recevant plus que des correctifs<span class="ref">[1]</span><span class="ref">[13]</span>. Licence MIT, environ 56 700 étoiles sur GitHub<span class="ref">[2]</span>. Une étude comparative publiée sur arXiv en juin 2026 le classe comme le cadre au processus le plus profond parmi ceux étudiés<span class="ref">[19]</span>, ce qui en fait aussi le plus coûteux en temps et en jetons pour une petite équipe.</p>
+
+<h3>4.2 GitHub Spec Kit</h3>
+<p>Spec Kit, la boîte à outils open source de GitHub, fait de la spécification l'artefact central. Le parcours enchaîne les commandes <code>/speckit-constitution</code> (principes du projet), <code>-specify</code> (le quoi et le pourquoi), <code>-plan</code> (choix techniques), <code>-tasks</code> et <code>-implement</code>, avec une étape <code>-converge</code> qui revérifie le code par rapport à la spécification et ajoute des tâches pour les écarts<span class="ref">[4]</span>.</p>
+<p><b>État au 15/12/2026 :</b> version 1.5.0 du 9 décembre 2026 ; licence MIT ; environ 155 600 étoiles, ce qui en fait l'outil le plus adopté de la comparaison<span class="ref">[3]</span><span class="ref">[4]</span>. Des extensions officielles couvrent la correction de bugs et les études d'opportunité. L'outil est indépendant de l'agent utilisé.</p>
+
+<h3>4.3 OpenSpec</h3>
+<p>OpenSpec adopte une approche plus légère, centrée sur chaque changement. Chaque évolution dispose de son dossier (<code>openspec/changes/&lt;nom&gt;/</code>) contenant une proposition (pourquoi), des <i>specs delta</i> (ce qui est ajouté, modifié ou retiré), une conception et une liste de tâches. À la clôture, le changement est archivé et les spécifications de référence (<code>openspec/specs/</code>) sont mises à jour<span class="ref">[6]</span>. Cette logique de delta le rend particulièrement adapté aux projets existants.</p>
+<p><b>État au 15/12/2026 :</b> version 2.4.1 du 12 décembre 2026 ; licence MIT ; environ 77 100 étoiles<span class="ref">[5]</span><span class="ref">[6]</span>. La version 2.0.0 du 11 novembre 2026 a remplacé les anciennes commandes <code>/opsx:*</code> par des « skills » (<code>/openspec-propose</code>, <code>/openspec-apply-change</code>, <code>/openspec-archive-change</code>, <code>/openspec-explore</code>) compatibles avec plus de trente assistants. Les règles propres au projet se déclarent dans <code>openspec/config.yaml</code>.</p>
+
+<h3>4.4 Kiro</h3>
+<p>Kiro est l'environnement de développement d'AWS conçu autour des spécifications (IDE, ligne de commande, web). Pour chaque fonctionnalité, il produit trois fichiers validés tour à tour par l'utilisateur : <code>requirements.md</code>, rédigé en notation EARS (« WHEN [condition] THE SYSTEM SHALL [comportement] »), <code>design.md</code> et <code>tasks.md</code><span class="ref">[8]</span>. Des fichiers de pilotage (<code>.kiro/steering/</code> : produit, technique, structure) donnent le contexte permanent du projet<span class="ref">[9]</span>, et des automatismes (hooks) déclenchent des actions sur événement, par exemple lancer les tests à l'enregistrement d'un fichier.</p>
+<p><b>État au 15/12/2026 :</b> logiciel propriétaire, régi par l'AWS Customer Agreement<span class="ref">[10]</span>. Tarifs : gratuit (50 crédits par mois), Pro à 20 $ (1 000 crédits), Pro+ à 40 $, Pro Max à 100 $, Power à 200 $ ; offre équipe à 20 $ par siège et par mois ; crédit supplémentaire à 0,04 $<span class="ref">[7]</span>. Une spécification complète consomme nettement plus de crédits qu'une simple requête.</p>
+
+<h3>4.5 Scrum</h3>
+<p>Scrum est un cadre empirique qui organise le travail en itérations courtes (sprints) avec trois rôles (product owner, Scrum Master, développeurs) et cinq événements. La référence reste le Scrum Guide de 2020, publié sous licence Creative Commons BY-SA 4.0<span class="ref">[11]</span>. Scrum structure l'équipe et le temps, mais ne dit rien de la manière de formuler les demandes à une IA.</p>
+
+<h3>4.6 Kanban</h3>
+<p>Kanban rend le flux de travail visible, limite le travail en cours et vise l'amélioration continue, sans itérations imposées. Le Kanban Guide de Kanban University est en version 2.1 (novembre 2026)<span class="ref">[12]</span>. Ses « politiques explicites » permettent de rendre obligatoire une étape, par exemple la validation d'une spécification avant implémentation.</p>
+
+<h3>4.7 Design Thinking</h3>
+<p>Le Design Thinking, popularisé par IDEO et la d.school de Stanford, part de l'utilisateur : comprendre (empathie), définir le problème, imaginer, prototyper et tester, de façon non linéaire<span class="ref">[16]</span>. Il intervient en amont, lorsqu'on ne sait pas encore quel problème résoudre ; il ne cadre pas l'écriture du code.</p>
+</section>
+
+<section>
+<h2>5. Retours d'expérience</h2>
+<p>Les retours publiés restent peu nombreux, souvent rédigés par des éditeurs d'outils ou des agences, et portent sur quelques semaines d'usage. Ils convergent néanmoins sur trois constats.</p>
+
+<h3>5.1 Le coût du cadrage varie fortement d'une méthode à l'autre</h3>
+<p>Une comparaison d'agence largement reprise en 2026 mesure, pour un même tableau de bord, 12 minutes avec OpenSpec, 90 minutes avec Spec Kit et 5 h 30 avec BMAD ; la source primaire de ce chiffre n'a pas pu être retrouvée. Un banc d'essai sur 50 tickets trouve des taux de livraison proches (42 tickets sur 50 pour OpenSpec, 41 pour BMAD), mais une phase de spécification environ deux fois plus longue avec BMAD<span class="ref">[17]</span>. Ces études reposent sur une seule exécution et sont conduites par des agences : elles donnent un ordre de grandeur, pas une mesure.</p>
+
+<h3>5.2 Le risque d'un « waterfall pour l'IA »</h3>
+<p>Le Technology Radar de Thoughtworks (novembre 2025) juge l'approche prometteuse, mais relève des flux de travail élaborés et dogmatiques et des fichiers de spécification longs et difficiles à relire<span class="ref">[15]</span>. Plusieurs praticiens reprochent aux outils les plus lourds de figer des exigences détaillées avant d'avoir appris quoi que ce soit du problème<span class="ref">[21]</span>.</p>
+
+<h3>5.3 Garder la spécification à jour</h3>
+<p>Birgitta Böckeler distingue la spécification écrite avant le code (<i>spec-first</i>), maintenue avec lui (<i>spec-anchored</i>) ou qui le remplace (<i>spec-as-source</i>)<span class="ref">[14]</span>. Les retours rapportent une dérive rapide entre spécification et code lorsque rien n'impose la mise à jour. L'archivage d'OpenSpec, qui met à jour les spécifications de référence à la clôture de chaque changement, et l'étape « converge » de Spec Kit répondent directement à ce problème.</p>
+
+<p><b>Point d'accord.</b> Par rapport à des consignes improvisées, une spécification courte, relue par un humain avant l'implémentation, améliore la cohérence du code produit. En revanche, aucune source consultée ne démontre de gain durable pour une petite équipe sur plusieurs mois : le pilote proposé servira aussi à le mesurer<span class="ref">[18]</span><span class="ref">[20]</span>.</p>
+</section>
+
+<section>
+<h2>6. Recommandation détaillée et plan de mise en œuvre</h2>
+<p>Le pilote porte sur une tâche réelle du carnet de DataCarbu : l'intégration des API Géo et Adresse dans le chargement automatique (mise à jour des communes, géocodage des stations sans coordonnées), mise en pause en décembre 2026.</p>
+
+<table class="petit">
+<thead><tr><th>Étape</th><th>Contenu</th></tr></thead>
+<tbody>
+<tr><td>1. Règles communes</td><td>Rédiger un fichier <code>AGENTS.md</code> à la racine, lu par Claude Code et les autres agents : chargement idempotent, aucun mot de passe dans le code, textes en français, charte graphique du site, tests à lancer avant livraison. C'est l'équivalent de la « constitution » de Spec Kit ou des fichiers de pilotage de Kiro.</td></tr>
+<tr><td>2. Specs de référence</td><td>Initialiser OpenSpec (<code>openspec init</code>) et décrire en une demi-page chaque capacité déjà livrée : chargement des prix, contrôles qualité, prévisions, application du gestionnaire de flotte, mises à jour automatiques. Rédaction par l'IA à partir du code, relecture par l'équipe.</td></tr>
+<tr><td>3. Un dossier par changement</td><td><code>/openspec-propose api-geo-adresse</code> produit la proposition, les specs delta, la conception et les tâches. Un membre de l'équipe relit et valide ; seulement ensuite <code>/openspec-apply-change</code> implémente, puis <code>/openspec-archive-change</code> met à jour les specs de référence.</td></tr>
+<tr><td>4. Tableau Kanban</td><td>Cinq colonnes : À faire, Spec en rédaction, Spec validée, En implémentation, Livré. Au plus deux changements en implémentation simultanément. Aucun changement n'entre dans « Spec validée » sans relecture humaine.</td></tr>
+<tr><td>5. Bilan à 2-3 semaines</td><td>Critères : temps de spécification par changement, nombre de retouches après relecture du code, exactitude des specs en fin de pilote, avis de l'équipe. Si OpenSpec s'avère trop léger pour une évolution importante (refonte de la base, par exemple), tester Spec Kit sur ce seul chantier.</td></tr>
+</tbody>
+</table>
+
+<p>Organisation des fichiers proposée :</p>
+<pre>openspec/
+├── specs/                     ce que fait le système aujourd'hui (référence)
+│   ├── chargement-prix/spec.md
+│   ├── previsions/spec.md
+│   └── app-flotte/spec.md
+└── changes/
+    ├── api-geo-adresse/       changement du pilote
+    │   ├── proposal.md        pourquoi
+    │   ├── specs/             ce qui est ajouté, modifié ou retiré
+    │   ├── design.md          comment
+    │   └── tasks.md           tâches cochées par l'agent
+    └── archive/               changements livrés</pre>
+
+</section>
+<section>
+<h2>7. Limites de la veille</h2>
+<ul>
+<li>Le domaine évolue chaque mois : OpenSpec a renommé toutes ses commandes en novembre 2026 (v2.0.0) et BMAD a été entièrement réécrit fin novembre 2026 (v7). Les versions, prix et commandes cités sont ceux du 15 décembre 2026.</li>
+<li>Les pages de versions GitHub affichent le jour et le mois ; l'année a été déduite de la date de consultation.</li>
+<li>Les niveaux de cadrage et les courbes d'apprentissage sont une appréciation de l'auteur fondée sur les documentations et les retours cités, non une mesure.</li>
+<li>Les retours d'expérience chiffrés proviennent d'agences ou de blogs, sur des échantillons réduits ; l'un d'eux n'a pas pu être vérifié à sa source.</li>
+<li>Aucune des méthodes n'a encore été essayée sur DataCarbu : c'est l'objet du pilote.</li>
+</ul>
+</section>
+
+<section style="break-before:auto">
+<h2 style="margin-top:16pt">8. Sources</h2>
+<p class="note">Consultées le 15 décembre 2026. « Officiel » : documentation ou dépôt de l'éditeur ; « tiers » : article, étude ou blog indépendant.</p>
+<ol class="sources" id="sources"></ol>
+</section>
+
+<script>
+{
+const S = [
+  ["Officiel", "BMAD-METHOD, page des versions (v7.2.1 du 7/12/2026 ; v7.0.0 du 29/11/2026)", "https://github.com/bmad-code-org/BMAD-METHOD/releases"],
+  ["Officiel", "BMAD-METHOD, dépôt et README (licence MIT, agents, installation)", "https://github.com/bmad-code-org/BMAD-METHOD"],
+  ["Officiel", "GitHub Spec Kit, page des versions (v1.5.0 du 9/12/2026)", "https://github.com/github/spec-kit/releases"],
+  ["Officiel", "GitHub Spec Kit, dépôt et README (commandes, licence MIT)", "https://github.com/github/spec-kit"],
+  ["Officiel", "OpenSpec, page des versions (v2.4.1 du 12/12/2026 ; v2.0.0 du 11/11/2026)", "https://github.com/Fission-AI/OpenSpec/releases"],
+  ["Officiel", "OpenSpec, dépôt et documentation (concepts, commandes, personnalisation)", "https://github.com/Fission-AI/OpenSpec"],
+  ["Officiel", "Kiro, page des tarifs", "https://kiro.dev/pricing"],
+  ["Officiel", "Kiro, documentation des spécifications (mise à jour le 15/11/2026)", "https://kiro.dev/docs/specs/feature-specs/"],
+  ["Officiel", "Kiro, documentation des fichiers de pilotage (mise à jour le 14/12/2026)", "https://kiro.dev/docs/steering/"],
+  ["Officiel", "Kiro, licence (AWS Customer Agreement, © 2026)", "https://kiro.dev/license/"],
+  ["Officiel", "K. Schwaber et J. Sutherland, The Scrum Guide, édition 2020 (CC BY-SA 4.0)", "https://scrumguides.org/scrum-guide.html"],
+  ["Officiel", "Kanban University, The Kanban Guide, version 2.1, novembre 2026", "https://kanban.university/kanban-guide/"],
+  ["Tiers", "CodeMySpec, « What Is the BMAD Method? v7 Agents, Workflow and Costs », décembre 2026", "https://codemyspec.com/blog/bmad-method-explained"],
+  ["Tiers", "B. Böckeler, « Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl », martinfowler.com, 2025", "https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html"],
+  ["Tiers", "Thoughtworks, Technology Radar, « Spec-driven development », novembre 2025", "https://www.thoughtworks.com/radar/techniques/spec-driven-development"],
+  ["Tiers", "Interaction Design Foundation, « The 5 stages in the design thinking process » (modèle de la d.school de Stanford)", "https://ixdf.org/literature/article/5-stages-in-the-design-thinking-process"],
+  ["Tiers", "Uvik, « Spec-Driven Development Benchmark 2026 » (étude d'agence, 50 tickets), 2026", "https://uvik.net/blog/spec-driven-development-benchmark/"],
+  ["Tiers", "F. Fontoura, « OpenSpec vs Superpowers vs Spec Kit », octobre 2026", "https://felipefontoura.com/articles/spec-driven-development-tools-compared/"],
+  ["Tiers", "« From Prompt to Process: a Process Taxonomy and Comparative Assessment of Frameworks Supporting AI Software Development Agents », arXiv 2606.04967, juin 2026", "https://arxiv.org/pdf/2606.04967"],
+  ["Tiers", "commercetools, « Spec-Driven Development: What We Learned at commercetools », 2026", "https://commercetools.com/blog/spec-driven-development-what-we-learned-at-commercetools"],
+  ["Tiers", "M. Heller, « Four cutting-edge tools for spec-driven development », InfoWorld, 2026", "https://infoworld.com/article/4171332/four-cutting-edge-tools-for-spec-driven-development.html"],
+];
+document.getElementById("sources").innerHTML = S.map(([t, titre, url]) =>
+  `<li>[${t}] ${titre}.<br><a class="u" href="${url}">${url}</a></li>`).join("");
+}
+</script>
+</body>
+</html>

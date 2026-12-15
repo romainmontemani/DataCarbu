@@ -1,0 +1,1105 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<title>DataCarbu — Choix de technologies : fiches de décision</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:16mm 17mm 15mm 17mm;
+  @bottom-right{content:counter(page) " / " counter(pages);font:8pt "Fira Sans",Arial,sans-serif;color:#5A534B}
+  @bottom-left{content:"DataCarbu · Fiches de décision · 15/12/2026";font:8pt "Fira Sans",Arial,sans-serif;color:#5A534B}}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:9.6pt/1.42 "Fira Sans",Arial,sans-serif;color:#141414}
+.couv{border-top:3pt solid #141414;padding-top:8pt;margin-bottom:10pt}
+.couv .haut{display:flex;justify-content:space-between;font-size:8.5pt;color:#5A534B}
+.couv h1{font-size:22pt;line-height:1.15;margin:10pt 0 4pt}
+.couv p{color:#5A534B;margin:0 0 3pt}
+h1{font-size:15pt;line-height:1.2;margin:0 0 6pt;padding-bottom:4pt;border-bottom:2pt solid #141414}
+h2{font-size:11.5pt;margin:11pt 0 4pt;padding-bottom:2pt;border-bottom:.8pt solid #141414}
+.synthese>h2{font-size:13pt;border-bottom:2pt solid #141414;margin-top:4pt}
+p{margin:0 0 5pt} ul,ol{margin:0 0 5pt;padding-left:15pt} li{margin-bottom:2pt}
+strong{font-weight:700}
+.fiche{break-before:page}
+.fiche h1+p{border-left:4pt solid #B8410A;background:#FAF7F2;padding:4pt 8pt;font-size:9pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 7pt;font-size:8.4pt;line-height:1.32;break-inside:auto}
+tr{break-inside:avoid}
+th,td{border:.6pt solid #8C857C;padding:3pt 4.5pt;vertical-align:top;text-align:left}
+th{background:#EFE9DF} .synthese td:first-child{white-space:nowrap}
+code{font-family:Menlo,Consolas,monospace;font-size:8.2pt;background:#F3EFE8;padding:0 2pt}
+pre{background:#F3EFE8;border:.6pt solid #D9D2C7;padding:5pt 7pt;font-size:8pt;line-height:1.35;break-inside:avoid}
+pre code{background:none;padding:0}
+a{color:#141414;text-decoration:underline;text-decoration-color:#B8410A}
+h2,h1{break-after:avoid}
+</style></head><body>
+<div class="couv"><div class="haut"><span>DataCarbu · Document d'architecture, partie 2</span><span>15 décembre 2026</span></div>
+<h1>Choix de technologies : fiches de décision</h1>
+<p>Dix fiches (ADR-001 à ADR-010), chacune avec son contexte, les options étudiées, la décision et ses conséquences.</p>
+<p>Statut : proposition, à valider par l'équipe. Prix et versions relevés le 15/12/2026, à revérifier avant commande ou installation.</p></div>
+<section class="synthese"><h2>Synthèse des décisions</h2><p>Chaque choix de technologie a sa fiche, toujours avec les mêmes rubriques :</p>
+<ul>
+<li><strong>contexte</strong> ;</li>
+<li><strong>options étudiées</strong> ;</li>
+<li><strong>décision</strong> ;</li>
+<li><strong>conséquences</strong>.</li>
+</ul>
+<p>Les choix <strong>imposés par l'entreprise</strong> sont signalés comme tels. Leur fiche documente les conséquences et la manière d'utiliser l'outil, pas l'opportunité du choix.</p>
+<p><strong>Date de toutes les fiches :</strong> 15/12/2026. Les prix et les versions ont été relevés à cette date (sites officiels, registres npm et PyPI, comparatifs datés) et sont cités dans chaque fiche. Ils sont à revérifier au moment de commander ou d'installer.</p>
+<table>
+<thead>
+<tr>
+<th>N°</th>
+<th>Choix</th>
+<th>Imposé ?</th>
+<th>Décision</th>
+<th>Statut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#adr-001">ADR-001</a></td>
+<td>Base de données</td>
+<td><strong>Oui</strong></td>
+<td>PostgreSQL 18, une seule base, un schéma par usage</td>
+<td>Acceptée</td>
+</tr>
+<tr>
+<td><a href="#adr-002">ADR-002</a></td>
+<td>Plateforme de déploiement auto-hébergée</td>
+<td>Coolify <strong>ou</strong> Dokploy</td>
+<td><strong>Coolify</strong></td>
+<td>Proposée</td>
+</tr>
+<tr>
+<td><a href="#adr-003">ADR-003</a></td>
+<td>Hébergeur et taille du VPS</td>
+<td>Non</td>
+<td><strong>OVHcloud VPS-2</strong> en France : 4 vCPU, 8 Go, 75 Go NVMe</td>
+<td>Proposée</td>
+</tr>
+<tr>
+<td><a href="#adr-004">ADR-004</a></td>
+<td>Bureau d'enregistrement du domaine</td>
+<td>Non</td>
+<td><strong>OVHcloud</strong>, domaine en <code>.fr</code></td>
+<td>Proposée</td>
+</tr>
+<tr>
+<td><a href="#adr-005">ADR-005</a></td>
+<td>Langage et framework de l'API</td>
+<td>Non</td>
+<td><strong>TypeScript, route handlers Next.js</strong> ; Python reste pour les données</td>
+<td>Proposée</td>
+</tr>
+<tr>
+<td><a href="#adr-006">ADR-006</a></td>
+<td>Framework de l'interface</td>
+<td>Non</td>
+<td><strong>React avec Next.js</strong> (rendu côté serveur et côté client)</td>
+<td>Proposée</td>
+</tr>
+<tr>
+<td><a href="#adr-007">ADR-007</a></td>
+<td>Agents et workflows d'IA</td>
+<td><strong>Oui</strong> (Mastra)</td>
+<td>Mastra <strong>dans l'application Next.js</strong>, outils en lecture seule</td>
+<td>Acceptée</td>
+</tr>
+<tr>
+<td><a href="#adr-008">ADR-008</a></td>
+<td>Fournisseur du modèle de langage</td>
+<td>Non (choix de l'équipe)</td>
+<td><strong>Groq, offre gratuite</strong> (modèle gpt-oss-120b) ; pas d'Ollama en production</td>
+<td>Acceptée</td>
+</tr>
+<tr>
+<td><a href="#adr-009">ADR-009</a></td>
+<td>Authentification</td>
+<td>Non</td>
+<td><strong>Better Auth</strong>, comptes dans PostgreSQL, sans inscription libre</td>
+<td>Proposée</td>
+</tr>
+<tr>
+<td><a href="#adr-010">ADR-010</a></td>
+<td>Organisation GitHub</td>
+<td><strong>Oui</strong> (GitHub)</td>
+<td><strong>Un seul dépôt privé</strong> (monorepo)</td>
+<td>Proposée</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Coût mensuel estimé du dispositif :</strong></p>
+<ul>
+<li>serveur : environ 7 à 8,50 € HT ;</li>
+<li>domaine : environ 0,65 € HT, soit 7,79 € HT par an ramenés au mois ;</li>
+<li>stockage des sauvegardes : quelques euros au plus, à chiffrer ;</li>
+<li>modèle de langage : 0 € (offre gratuite de Groq, sans garantie de service).</li>
+</ul>
+<p>Les détails sont dans ADR-003, ADR-004 et ADR-008.</p>
+<p><strong>Effets sur le document d'architecture :</strong> ces fiches modifient la version 2 du document d'architecture :</p>
+<ul>
+<li>le proxy HTTPS est celui de Coolify ;</li>
+<li>l'authentification se fait dans l'application ;</li>
+<li>un assistant Mastra arrive en lot M6.</li>
+</ul>
+<p>Ces changements sont reportés dans le document et tracés dans le journal de revue (A-32 à A-37).</p></section><section class="fiche" id="adr-001"><h1>ADR-001 — Base de données : PostgreSQL</h1>
+<p><strong>Statut :</strong> acceptée, <strong>imposée par l'entreprise</strong> · <strong>Date :</strong> 15/12/2026</p>
+<h2>Contexte</h2>
+<ul>
+<li>DataCarbu stocke déjà ses données dans PostgreSQL 18.3 : 1,5 Go, 10,5 millions de prix, 15 031 stations, prévisions et journal des chargements (mesuré le 15/12/2026).</li>
+<li>Trois nouveaux usages arrivent :<ul>
+<li>les comptes utilisateurs (ADR-009) ;</li>
+<li>la mémoire des conversations de l'agent Mastra (ADR-007) ;</li>
+<li>les vues SQL qui portent les règles métier (document d'architecture, AD-4).</li>
+</ul>
+</li>
+<li>Le choix de PostgreSQL est imposé. Il reste à décider <strong>comment</strong> l'organiser et <strong>qui</strong> l'administre.</li>
+</ul>
+<h2>Options étudiées</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pour</th>
+<th>Contre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Une base, un schéma par usage</strong> (<code>public</code> pour les données carburant, <code>auth</code> pour les comptes, <code>mastra</code> pour l'agent)</td>
+<td>Une seule sauvegarde, une seule restauration ; jointures possibles ; droits par schéma</td>
+<td>Une panne de la base arrête tout (c'est déjà le cas avec un seul serveur)</td>
+</tr>
+<tr>
+<td>Une base par usage, sur le même serveur PostgreSQL</td>
+<td>Isolation plus forte</td>
+<td>Trois sauvegardes à gérer ; aucune jointure ; aucun gain réel pour un pilote</td>
+</tr>
+<tr>
+<td>PostgreSQL managé chez l'hébergeur</td>
+<td>Sauvegardes et mises à jour gérées</td>
+<td>Coût supérieur au VPS lui-même ; une connexion réseau de plus à protéger</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qui fait tourner PostgreSQL :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pour</th>
+<th>Contre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ressource « base de données » de Coolify</strong></td>
+<td>Sauvegardes planifiées vers un stockage S3 et restauration depuis le tableau de bord, documentées par Coolify ; base non publiée par défaut</td>
+<td>Dépend de la plateforme (atténué : c'est un conteneur <code>postgres</code> standard, avec des fichiers <code>pg_dump</code> standard)</td>
+</tr>
+<tr>
+<td>Conteneur dans notre propre <code>docker-compose.yml</code></td>
+<td>Indépendant de la plateforme</td>
+<td>Sauvegardes et restauration à écrire et à surveiller nous-mêmes</td>
+</tr>
+</tbody>
+</table>
+<h2>Décision</h2>
+<ul>
+<li><strong>PostgreSQL 18</strong>, dans <strong>une seule base <code>datacarbu</code></strong>, avec un schéma par usage :<ul>
+<li><code>public</code> : données carburant, existant ;</li>
+<li><code>auth</code> : comptes Better Auth ;</li>
+<li><code>mastra</code> : mémoire et traces de l'agent.</li>
+</ul>
+</li>
+<li>La base est créée comme <strong>ressource Coolify</strong>, <strong>sans exposition publique</strong>.</li>
+<li><strong>Quatre rôles :</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Utilisé par</th>
+<th>Droits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>datacarbu_chargeur</code></td>
+<td>tâches Python</td>
+<td>écriture sur <code>public</code></td>
+</tr>
+<tr>
+<td><code>datacarbu_lecture</code></td>
+<td>Next.js (API, pages, outils de l'agent)</td>
+<td>SELECT sur les vues et tables de <code>public</code></td>
+</tr>
+<tr>
+<td><code>datacarbu_auth</code></td>
+<td>Better Auth</td>
+<td>écriture sur <code>auth</code></td>
+</tr>
+<tr>
+<td><code>datacarbu_mastra</code></td>
+<td>Mastra</td>
+<td>écriture sur <code>mastra</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Conséquences</h2>
+<ul>
+<li><strong>Ce qui devient plus facile :</strong><ul>
+<li>une seule sauvegarde contient tout ;</li>
+<li>les conventions actuelles sont gardées (tables en français, <code>snake_case</code>, SQL écrit à la main) ;</li>
+<li>l'outil d'un agent ne peut <strong>pas</strong> écrire dans les données carburant, puisque le rôle <code>datacarbu_lecture</code> l'en empêche au niveau de la base.</li>
+</ul>
+</li>
+<li><strong>Ce qui devient plus difficile :</strong><ul>
+<li>les migrations doivent créer les schémas et les rôles avant le premier déploiement (lot M1) ;</li>
+<li>Mastra et Better Auth doivent être configurés pour écrire dans leur propre schéma, et non dans <code>public</code>. À vérifier pendant le lot qui les introduit.</li>
+</ul>
+</li>
+<li><strong>Sauvegardes :</strong><ul>
+<li><code>pg_dump</code> quotidien planifié dans Coolify, envoyé vers un stockage S3 en France (ADR-003), conservé 30 jours ;</li>
+<li>Coolify ne propose pas de restauration à un instant précis : on revient au dernier <code>pg_dump</code>, ce qui est acceptable pour des données rechargées chaque jour ;</li>
+<li>la documentation de Coolify rappelle qu'une sauvegarde réussie ne prouve rien tant qu'une restauration n'a pas été testée. Le test de restauration reste une condition du premier déploiement (AD-11).</li>
+</ul>
+</li>
+<li><strong>Migration depuis le Mac :</strong> <code>pg_dump</code> de la base actuelle (port 5433), puis restauration dans la ressource Coolify. La base actuelle reste en place jusqu'à la vérification.</li>
+</ul>
+<p><strong>Sources :</strong> <a href="https://coolify.io/docs/databases/backups">Coolify — Backups</a>, <a href="https://coolify.io/docs/databases/restore">Coolify — Restore a Database</a>, <a href="https://coolify.io/docs/databases/postgresql">Coolify — PostgreSQL</a> (consultés le 15/12/2026).</p></section><section class="fiche" id="adr-002"><h1>ADR-002 — Plateforme de déploiement : Coolify</h1>
+<p><strong>Statut :</strong> proposée · <strong>Date :</strong> 15/12/2026 · <strong>Cadre imposé :</strong> un VPS avec une plateforme auto-hébergée, Coolify <strong>ou</strong> Dokploy.</p>
+<h2>Contexte</h2>
+<ul>
+<li>Il faut déployer sur <strong>un seul serveur</strong> quatre éléments :<ul>
+<li>l'application Next.js (avec Mastra et Better Auth) ;</li>
+<li>les tâches Python (chargement, prévisions) ;</li>
+<li>PostgreSQL ;</li>
+<li>le proxy HTTPS.</li>
+</ul>
+</li>
+<li>L'équipe est petite et n'a pas d'administrateur système. La plateforme doit donc gérer :<ul>
+<li>le déploiement depuis GitHub ;</li>
+<li>les certificats HTTPS ;</li>
+<li>les variables secrètes ;</li>
+<li>les sauvegardes de la base.</li>
+</ul>
+</li>
+</ul>
+<h2>Options étudiées</h2>
+<table>
+<thead>
+<tr>
+<th>Critère</th>
+<th><strong>Coolify</strong> (4.7.x en novembre 2026)</th>
+<th><strong>Dokploy</strong> (0.31.x en novembre 2026)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maturité</td>
+<td>Projet le plus ancien et le plus suivi (≈ 66 000 étoiles GitHub)</td>
+<td>Plus récent (≈ 38 000 étoiles), encore en version 0.x</td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>Open source ; pas de fonctions payantes dans la version auto-hébergée</td>
+<td>Cœur Apache 2.0 ; SSO, SCIM, journaux d'audit et rôles personnalisés sous licence propriétaire payante</td>
+</tr>
+<tr>
+<td>Sauvegardes de la base</td>
+<td><code>pg_dump</code> planifiés vers S3, restauration depuis le tableau de bord, documentées</td>
+<td>Sauvegardes vers S3, avec chiffrement possible, dans le cœur open source</td>
+</tr>
+<tr>
+<td>Proxy HTTPS</td>
+<td>Traefik ou Caddy, au choix ; certificats automatiques</td>
+<td>Traefik</td>
+</tr>
+<tr>
+<td>Plusieurs serveurs</td>
+<td>Par SSH ; Docker Swarm marqué expérimental et appelé à disparaître</td>
+<td>Mode cluster Docker Swarm intégré : son principal avantage</td>
+</tr>
+<tr>
+<td>Mémoire au repos (mesures de tiers)</td>
+<td>≈ 0,5 à 0,7 Go (une mesure), 1,2 Go (une autre)</td>
+<td>≈ 0,35 à 0,45 Go (une mesure), 0,8 Go (une autre)</td>
+</tr>
+<tr>
+<td>Configuration minimale</td>
+<td>2 cœurs, 2 Go, 10 Go de disque (documentation officielle)</td>
+<td>Comparable</td>
+</tr>
+</tbody>
+</table>
+<h2>Décision</h2>
+<p><strong>Coolify</strong>, avec son proxy <strong>Traefik</strong> (le réglage par défaut, le mieux documenté).</p>
+<p><strong>Pourquoi :</strong></p>
+<ol>
+<li><strong>Un seul serveur.</strong> Le seul vrai avantage de Dokploy, le mode cluster sur plusieurs serveurs, ne nous sert pas.</li>
+<li><strong>Sauvegarde et restauration de PostgreSQL documentées et intégrées</strong> (ADR-001). C'est le point le plus critique pour nous : aucune base managée et un seul serveur.</li>
+<li><strong>Aucune fonction payante à prévoir.</strong> Chez Dokploy, la connexion unique (SSO) et les journaux d'audit sont payants. Ils pourraient devenir nécessaires si DataCarbu grandit.</li>
+<li><strong>Maturité et communauté plus grandes</strong>, ce qui compte pour une équipe sans administrateur système.</li>
+</ol>
+<p><strong>Ce que nous acceptons :</strong> Coolify consomme un peu plus de mémoire (de 0,2 à 0,4 Go de plus selon les mesures publiées). C'est négligeable sur 8 Go (ADR-003).</p>
+<h2>Conséquences</h2>
+<p><strong>Configuration de Coolify :</strong></p>
+<ul>
+<li>l'application Next.js et le conteneur des tâches Python sont déployés depuis le dépôt GitHub (ADR-010), chacun avec son propre sous-dossier ;</li>
+<li>PostgreSQL est une ressource Coolify (ADR-001) ;</li>
+<li>les secrets sont stockés dans les variables d'environnement de Coolify, jamais dans GitHub.</li>
+</ul>
+<p><strong>Sécurité, trois points à ne pas oublier :</strong></p>
+<ol>
+<li>À l'installation, Coolify ouvre les ports 8000, 6001 et 6002 pour son tableau de bord. <strong>Ils doivent être fermés</strong> dès que le tableau de bord est servi sur son propre sous-domaine en HTTPS.</li>
+<li>La documentation de Coolify prévient que <strong>Docker contourne le pare-feu local UFW</strong>. Le filtrage des ports doit donc se faire au <strong>pare-feu réseau de l'hébergeur</strong>, en amont du serveur. Seuls 22, 80 (pour l'émission des certificats) et 443 restent ouverts.</li>
+<li>Le tableau de bord de Coolify donne tous les pouvoirs sur le serveur. Il faut un mot de passe fort, la double authentification et un nombre limité de comptes.</li>
+</ol>
+<p><strong>Ce qui change dans l'architecture :</strong></p>
+<ul>
+<li>Caddy, géré séparément, disparaît : le proxy est celui de Coolify ;</li>
+<li>l'authentification par <code>basic_auth</code> au proxy est remplacée par celle de l'application (ADR-009).</li>
+</ul>
+<p><strong>Si l'on doit un jour passer à plusieurs serveurs :</strong> la question Coolify ou Dokploy sera à rouvrir. Les applications restent des images Docker standard, et la base se sauvegarde en <code>pg_dump</code> standard : la migration reste possible.</p>
+<p><strong>Sources (consultées le 15/12/2026) :</strong></p>
+<ul>
+<li><a href="https://coolify.io/docs/get-started/installation">Coolify — installation et configuration minimale</a></li>
+<li><a href="https://coolify.io/docs/knowledge-base/server/firewall">Coolify — pare-feu</a></li>
+<li><a href="https://coolify.io/docs/databases/backups">Coolify — sauvegardes</a></li>
+<li><a href="https://github.com/dokploy/dokploy">Dokploy — dépôt GitHub</a></li>
+<li><a href="https://dokploy.com/blog/we-are-updating-dokploys-open-source-license">Dokploy — changement de licence</a></li>
+<li><a href="https://docs.dokploy.com/docs/core/enterprise">Dokploy — fonctions Enterprise</a></li>
+<li>Comparatifs de tiers, datés de 2026, dont les chiffres divergent : <a href="https://bootstrap.build/articles/coolify-vs-dokploy/">bootstrap.build</a>, <a href="https://massivegrid.com/blog/dokploy-vs-coolify-vs-caprover/">massivegrid.com</a>, <a href="https://contabo.com/blog/blog-coolify-vs-dokploy-comparison/">contabo.com</a></li>
+</ul></section><section class="fiche" id="adr-003"><h1>ADR-003 — Hébergeur et taille du VPS : OVHcloud VPS-2, en France</h1>
+<p><strong>Statut :</strong> proposée · <strong>Date :</strong> 15/12/2026</p>
+<h2>Contexte</h2>
+<p><strong>Besoin en mémoire au pire moment, sur un seul serveur :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Mémoire</th>
+<th>Origine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tâche Python la plus lourde (prévisions)</td>
+<td>≈ 2,1 Go</td>
+<td><strong>mesuré</strong> le 15/12/2026 sur l'ancien code</td>
+</tr>
+<tr>
+<td>Application web (Next.js, Mastra, Better Auth)</td>
+<td>≈ 0,3 à 0,5 Go</td>
+<td>estimé à partir de l'application Flask mesurée (0,3 Go)</td>
+</tr>
+<tr>
+<td>PostgreSQL pendant une grosse lecture</td>
+<td>≈ 0,3 à 0,5 Go</td>
+<td>estimé</td>
+</tr>
+<tr>
+<td>Coolify et son proxy</td>
+<td>≈ 0,5 à 1,2 Go</td>
+<td>mesures publiées par des tiers (ADR-002)</td>
+</tr>
+<tr>
+<td>Système</td>
+<td>≈ 0,5 Go</td>
+<td>estimé</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>≈ 4 à 5 Go</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Contraintes :</strong></p>
+<ul>
+<li>les données et les sauvegardes restent <strong>en France</strong> ;</li>
+<li>le budget doit rester modeste pour un pilote ;</li>
+<li>le disque doit tenir la base (1,5 Go, qui grossit chaque jour), les images Docker et quelques jours de fichiers temporaires.</li>
+</ul>
+<h2>Options étudiées</h2>
+<p>Prix relevés en novembre et décembre 2026 dans des comparatifs datés. Les sources divergent : prix à confirmer à la commande.</p>
+<table>
+<thead>
+<tr>
+<th>Offre</th>
+<th>Ressources</th>
+<th>Prix HT par mois</th>
+<th>Emplacement</th>
+<th>Remarques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OVHcloud VPS-2</strong></td>
+<td>4 vCPU, 8 Go, 75 Go NVMe</td>
+<td><strong>7,21 € à 8,49 €</strong> selon la source et l'engagement</td>
+<td>France (Gravelines, Roubaix, Strasbourg) ou Europe, au choix</td>
+<td>IPv4 incluse ; trafic illimité ; sauvegarde automatique de l'hébergeur incluse selon un comparatif</td>
+</tr>
+<tr>
+<td>Scaleway Dedibox VPS-PRO-2-M</td>
+<td>4 vCPU, 8 Go, 125 Go NVMe</td>
+<td>17,49 €</td>
+<td>France</td>
+<td>IPv4 et stockage non inclus dans ce prix, selon un comparatif</td>
+</tr>
+<tr>
+<td>Scaleway Instance BASIC2-A4C-8G</td>
+<td>4 vCPU, 8 Go</td>
+<td>37,74 €</td>
+<td>Paris</td>
+<td>IPv4 et stockage en plus</td>
+</tr>
+<tr>
+<td>Hetzner</td>
+<td>8 Go</td>
+<td>≈ 8,49 €</td>
+<td>Allemagne, Finlande</td>
+<td><strong>Pas de centre de données en France</strong> : écarté</td>
+</tr>
+<tr>
+<td>Infomaniak</td>
+<td>—</td>
+<td>prix non trouvé</td>
+<td>Suisse</td>
+<td>Hors de France : écarté</td>
+</tr>
+<tr>
+<td>VPS de 4 Go (toutes marques)</td>
+<td>4 Go</td>
+<td>moins cher</td>
+<td>—</td>
+<td><strong>Écarté</strong> : le pire cas estimé (4 à 5 Go) dépasse 4 Go</td>
+</tr>
+</tbody>
+</table>
+<h2>Décision</h2>
+<p><strong>OVHcloud VPS-2 : 4 vCPU, 8 Go de mémoire, 75 Go NVMe, centre de données en France</strong>, avec un engagement de 12 mois si le prix est plus bas.</p>
+<p><strong>Pourquoi :</strong></p>
+<ul>
+<li>c'est le seul VPS de 8 Go en France au prix d'une offre d'entrée de gamme ;</li>
+<li>8 Go laissent une marge d'environ 3 Go au-dessus du pire cas estimé ;</li>
+<li>l'hébergeur fournit aussi le nom de domaine (ADR-004) et un stockage objet compatible S3 pour les sauvegardes, ce qui fait un seul fournisseur et une seule facture.</li>
+</ul>
+<p><strong>Stockage des sauvegardes :</strong> stockage objet S3 d'OVHcloud, <strong>dans une autre ville que le serveur</strong> (par exemple serveur à Gravelines, sauvegardes à Strasbourg). Ainsi, un incident sur un centre de données ne touche pas les deux. Le prix est à chiffrer ; le volume est faible (quelques centaines de Mo compressés par jour, gardés 30 jours).</p>
+<h2>Conséquences</h2>
+<ul>
+<li><strong>Coût :</strong> environ 7 à 8,50 € HT par mois pour le serveur, auxquels s'ajoute le stockage des sauvegardes.</li>
+<li><strong>« VPS géré » :</strong> Coolify gère les déploiements, les certificats et les sauvegardes. En revanche, <strong>le système (Debian 13) reste à notre charge</strong> (script <code>deploiement/serveur/durcir_debian.sh</code>) :<ul>
+<li>mises à jour de sécurité automatiques (<code>unattended-upgrades</code>) ;</li>
+<li>redémarrage planifié une fois par mois ;</li>
+<li>SSH par clé uniquement et fail2ban.</li>
+</ul>
+</li>
+<li><strong>Pare-feu, trois couches :</strong> pare-feu réseau OVHcloud en amont (IPv4 seulement), UFW sur le serveur, et chaîne <code>DOCKER-USER</code> pour les ports publiés par Docker, qui contournent UFW. Seuls 22, 80 et 443 sont ouverts ; <code>verifier_exposition.sh</code> le contrôle depuis l'extérieur.</li>
+<li><strong>À mesurer sur le serveur avant la mise en service :</strong> la mémoire réelle de chaque conteneur. IF le pic total reste sous 4 Go pendant un mois, THEN on garde quand même 8 Go : l'écart de prix avec un 4 Go est de l'ordre de quelques euros, et l'historique grossit.</li>
+<li><strong>Point unique de panne :</strong> assumé pour le pilote. La reconstruction depuis la sauvegarde doit prendre moins d'une journée, à vérifier lors du test de restauration.</li>
+</ul>
+<p><strong>Sources (consultées le 15/12/2026) :</strong></p>
+<ul>
+<li><a href="https://www.ovhcloud.com/en/vps/vps-france/">OVHcloud — VPS en France</a></li>
+<li><a href="https://comparateurcloud.fr/vps-8-go-ram/">comparateurcloud.fr — VPS 8 Go, prix 2026</a></li>
+<li><a href="https://www.hebergement-vps.fr/test/ovhcloud">hebergement-vps.fr — test OVHcloud 2026</a></li>
+<li><a href="https://quasa.io/fr/media/ovhcloud-ou-scaleway-le-produit-compare-peut-inverser-l-ecart-de-prix">quasa.io — OVHcloud ou Scaleway</a></li>
+<li><a href="https://www.vpsbenchmarks.com/compare/infomaniak_vs_scaleway">vpsbenchmarks.com — Infomaniak vs Scaleway</a></li>
+</ul></section><section class="fiche" id="adr-004"><h1>ADR-004 — Bureau d'enregistrement du nom de domaine : OVHcloud, en <code>.fr</code></h1>
+<p><strong>Statut :</strong> acceptée (nom fixé : <code>plein-carbu.fr</code>) · <strong>Date :</strong> 15/12/2026</p>
+<h2>Contexte</h2>
+<p>Le site a besoin d'un nom de domaine pour trois usages :</p>
+<ul>
+<li>son adresse ;</li>
+<li>le certificat HTTPS, émis automatiquement par le proxy de Coolify ;</li>
+<li>la production à la racine (<code>plein-carbu.fr</code>, <code>www.</code> redirigé) et deux sous-domaines :<ul>
+<li><code>staging.</code> pour la préproduction ;</li>
+<li><code>admin.</code> pour le tableau de bord de Coolify, réservé à l'équipe.</li>
+</ul>
+</li>
+</ul>
+<p>DataCarbu vise des gestionnaires de flotte français, et les prix concernent la France. Ce qui compte dans le temps, c'est <strong>le prix de renouvellement</strong>, pas celui de la première année.</p>
+<h2>Options étudiées</h2>
+<table>
+<thead>
+<tr>
+<th>Bureau d'enregistrement</th>
+<th><code>.fr</code> 1re année</th>
+<th><code>.fr</code> renouvellement</th>
+<th>Remarques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OVHcloud</strong></td>
+<td>4,99 € HT</td>
+<td><strong>7,79 € HT par an</strong> (2,80 € HT avec un engagement d'au moins 24 mois, en promotion)</td>
+<td>Même compte que le serveur (ADR-003) ; DNS inclus ; société française</td>
+</tr>
+<tr>
+<td>Gandi</td>
+<td>7,20 € TTC</td>
+<td><strong>28,78 € TTC</strong></td>
+<td>Hausses de prix relevées depuis son rachat</td>
+</tr>
+<tr>
+<td>Infomaniak</td>
+<td>prix non trouvé</td>
+<td>prix non trouvé</td>
+<td>Société suisse ; non classé faute de prix officiel lisible</td>
+</tr>
+</tbody>
+</table>
+<p>Prix relevés par un comparateur, vérifiés par lui le 11/11/2026. À confirmer à la commande.</p>
+<p><strong>Extension :</strong></p>
+<ul>
+<li><code>.fr</code> : lisible pour un public français ; le registre est l'AFNIC, en France.</li>
+<li><code>.com</code> : plus international, mais sans intérêt ici.</li>
+</ul>
+<h2>Décision</h2>
+<p><strong>Un domaine en <code>.fr</code> chez OVHcloud.</strong></p>
+<ul>
+<li><strong>Nom :</strong> <code>plein-carbu.fr</code>. Le nom demandé, <code>plein_carbu.fr</code>, est <strong>impossible</strong> : le tiret bas est interdit dans un nom de domaine et aucun certificat HTTPS ne peut être émis pour lui. <code>plein-carbu.fr</code> était libre à l'AFNIC le 15/12/2026.</li>
+<li><strong>Sécurité du domaine :</strong> double authentification sur le compte OVHcloud, protection contre le transfert, DNSSEC, renouvellement automatique.</li>
+<li><strong>DNS :</strong> chez OVHcloud.<ul>
+<li>Enregistrements A et AAAA de <code>@</code>, <code>www</code>, <code>staging</code> et <code>admin</code> vers le VPS ; CAA limitée à Let's Encrypt ; SPF, DMARC et DKIM « aucun envoi » contre l'usurpation (détail : <code>deploiement/dns/zone_plein-carbu.fr.md</code>).</li>
+<li>Aucun enregistrement pour la base, ni <code>api.</code> (l'API est servie sous <code>/api/v1</code>).</li>
+</ul>
+</li>
+</ul>
+<h2>Conséquences</h2>
+<ul>
+<li>Un seul fournisseur pour le serveur, le domaine et le stockage des sauvegardes : une seule facture, un seul compte à protéger.</li>
+<li>Ce compte OVHcloud devient critique : il faut activer la double authentification et prévoir <strong>au moins deux membres de l'équipe</strong> avec un accès, pour ne pas perdre le domaine si une personne part.</li>
+<li>Activer le <strong>renouvellement automatique</strong>. Un domaine expiré coupe le site et ses certificats.</li>
+<li><strong>Contrepartie assumée :</strong> dépendre d'un seul fournisseur. Pour en changer, il suffit de transférer le domaine, ce qui se fait sans couper le site.</li>
+</ul>
+<p><strong>Sources (consultées le 15/12/2026) :</strong></p>
+<ul>
+<li><a href="https://hackceleration.com/fr/labs/meilleur/nom-de-domaine">hackceleration.com — meilleur registrar de nom de domaine en 2026</a></li>
+<li><a href="https://hackceleration.com/fr/labs/francais/nom-de-domaine">hackceleration.com — registrars français</a></li>
+<li><a href="https://www.ovhcloud.com/fr-ca/domains/tld/fr/">OVHcloud — noms de domaine .FR</a></li>
+<li><a href="https://next.ink/195302/noms-de-domaine-en-fr-ovhcloud-domaine-tres-largement-gandi-en-chute-libre/">Next.ink — noms de domaine en .fr, OVHcloud et Gandi</a></li>
+</ul></section><section class="fiche" id="adr-005"><h1>ADR-005 — Langage et framework de l'API : TypeScript avec les route handlers de Next.js</h1>
+<p><strong>Statut :</strong> proposée · <strong>Date :</strong> 15/12/2026</p>
+<h2>Contexte</h2>
+<ul>
+<li>L'API de la plateforme (<code>/api/v1</code>, en lecture seule) sert l'interface, puis les outils de l'agent IA.</li>
+<li>Aujourd'hui, elle est en Python (Flask, 6 routes, environnement Python du projet).</li>
+<li>Trois éléments pèsent sur le choix :<ul>
+<li><strong>Mastra est imposé</strong>, et c'est un framework <strong>TypeScript</strong> (ADR-007). L'agent devra appeler les mêmes fonctions de lecture que l'API ;</li>
+<li>l'équipe a proposé Node, React, Next.js et Express ;</li>
+<li>le chargement des données et le modèle de prédiction (pandas, scikit-learn, XGBoost) sont en Python, et XGBoost n'a pas d'équivalent sérieux en Node.</li>
+</ul>
+</li>
+</ul>
+<h2>Options étudiées</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pour</th>
+<th>Contre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FastAPI (Python)</td>
+<td>Même langage que les données ; typage avec Pydantic ; rapide</td>
+<td><strong>Deux langages côté serveur</strong> : les outils de l'agent Mastra (TypeScript) devraient appeler l'API Python par HTTP, avec un service de plus à déployer</td>
+</tr>
+<tr>
+<td>Django (Python)</td>
+<td>Complet : administration, comptes</td>
+<td>Trop lourd pour 4 routes en lecture seule ; même problème de langage avec Mastra</td>
+</tr>
+<tr>
+<td>Garder Flask</td>
+<td>Rien à réécrire</td>
+<td>Même problème avec Mastra ; l'équipe préfère JavaScript</td>
+</tr>
+<tr>
+<td>Express (Node, 5.3.0)</td>
+<td>API indépendante de l'interface ; connu de l'équipe</td>
+<td>Un deuxième serveur Node à côté de Next.js, sans fonction en plus</td>
+</tr>
+<tr>
+<td><strong>Route handlers de Next.js (TypeScript)</strong></td>
+<td>Un seul projet et un seul conteneur pour l'interface, l'API et l'agent ; les outils de l'agent appellent <strong>directement</strong> les fonctions de l'API, sans HTTP</td>
+<td>L'API dépend du framework de l'interface</td>
+</tr>
+</tbody>
+</table>
+<h2>Décision</h2>
+<p><strong>TypeScript, avec les route handlers de Next.js</strong> pour <code>/api/v1</code>. Le code d'accès aux données est placé dans <code>web/lib/donnees/</code> et utilisé à la fois par :</p>
+<ul>
+<li>les routes de l'API ;</li>
+<li>les pages rendues côté serveur ;</li>
+<li>les outils de l'agent Mastra.</li>
+</ul>
+<p><strong>Python reste le langage des données</strong> : chargement, vues matérialisées, prévisions. Les deux langages ne communiquent que par la base (architecture, AD-3) : Python écrit, TypeScript lit.</p>
+<p><strong>Express n'est pas retenu.</strong> Il n'apporterait qu'un serveur de plus. La question OQ-9 du document d'architecture est donc tranchée dans ce sens, sauf avis contraire de l'équipe.</p>
+<h2>Conséquences</h2>
+<ul>
+<li><strong>Bibliothèques :</strong><ul>
+<li><code>pg</code> 8.23.1 pour PostgreSQL, avec des requêtes SQL paramétrées, sans ORM (même choix que la partie Python) ;</li>
+<li><code>zod</code> 4.6.7 pour valider chaque paramètre. C'est aussi le format attendu par les outils de Mastra.</li>
+</ul>
+</li>
+<li><strong>TypeScript en mode strict.</strong> Les types des lignes lues dans la base sont écrits à la main dans <code>web/lib/donnees/types.ts</code> et mis à jour en même temps que les migrations SQL.</li>
+<li>Une règle métier n'est jamais réécrite en TypeScript si elle existe déjà en SQL (vues de AD-4).</li>
+<li><strong>Deux chaînes d'outils à maintenir :</strong> pip et pytest pour <code>etl/</code>, npm et un lanceur de tests pour <code>web/</code>. C'est le prix du choix, mais il est limité puisque chaque partie a un rôle net.</li>
+<li><strong>Si un jour l'API doit servir d'autres clients à fort trafic</strong>, on pourra la sortir de Next.js. Les fonctions de <code>web/lib/donnees/</code> se déplacent telles quelles.</li>
+</ul>
+<p><strong>Versions relevées sur npm le 15/12/2026 :</strong> Next.js 16.5.1, React 19.3.1, pg 8.23.1, zod 4.6.7, Express 5.3.0.</p></section><section class="fiche" id="adr-006"><h1>ADR-006 — Framework de l'interface : React avec Next.js</h1>
+<p><strong>Statut :</strong> proposée · <strong>Date :</strong> 15/12/2026</p>
+<h2>Contexte</h2>
+<p>L'interface sert <strong>un gestionnaire de flotte</strong>, sur ordinateur ou sur téléphone. Elle doit montrer :</p>
+<ul>
+<li>les stations les moins chères (sans station fermée) ;</li>
+<li>le conseil « maintenant ou attendre » ;</li>
+<li>l'historique et les prévisions ;</li>
+<li>la date des données ;</li>
+<li>puis, en lot M6, un échange avec l'agent.</li>
+</ul>
+<p>Elle doit respecter la charte existante :</p>
+<ul>
+<li>thème clair, encre #141414, fond #FAF7F2 ;</li>
+<li>orange #B8410A comme seul accent ;</li>
+<li>Fira Sans ;</li>
+<li>pas de rouge ni de vert ;</li>
+<li>cibles tactiles d'au moins 48 px.</li>
+</ul>
+<p>L'interface actuelle (Flask, HTML et environ 330 lignes de JavaScript) fonctionne, mais elle sera remplacée (ADR-005).</p>
+<h2>Options étudiées</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pour</th>
+<th>Contre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>React avec Next.js</strong></td>
+<td>Proposé par l'équipe ; même projet que l'API et l'agent (ADR-005) ; rendu côté serveur pour un premier affichage rapide sur mobile ; Mastra documente son intégration à Next.js ; plus grand choix de bibliothèques</td>
+<td>Framework riche, avec une part de complexité (composants serveur et composants client)</td>
+</tr>
+<tr>
+<td>Vue avec Nuxt</td>
+<td>Plus simple à apprendre</td>
+<td>Pas proposé par l'équipe ; intégration à Mastra moins documentée</td>
+</tr>
+<tr>
+<td>Svelte avec SvelteKit</td>
+<td>Léger, rapide</td>
+<td>Plus petit écosystème ; même remarque pour Mastra</td>
+</tr>
+<tr>
+<td>Rendu côté serveur en Python (Jinja, htmx)</td>
+<td>Très simple, peu de JavaScript</td>
+<td>Il faudrait garder un serveur Python pour l'interface, en plus de Next.js pour l'agent</td>
+</tr>
+<tr>
+<td>React seul (Vite)</td>
+<td>Simple, fichiers statiques</td>
+<td>Il faudrait un serveur à part pour l'API et l'agent (Express) : refusé dans ADR-005</td>
+</tr>
+</tbody>
+</table>
+<h2>Décision</h2>
+<p><strong>React avec Next.js</strong> (App Router), dans le même projet que l'API (<code>web/</code>).</p>
+<ul>
+<li><strong>Pages rendues côté serveur par défaut :</strong> la liste des stations et la date des données arrivent déjà calculées, sans attendre de JavaScript.</li>
+<li><strong>Composants côté client seulement là où il le faut :</strong> choix du carburant et de la position, graphiques, échange avec l'agent.</li>
+</ul>
+<h2>Conséquences</h2>
+<ul>
+<li><strong>Charte :</strong> les valeurs de style.css deviennent des variables CSS dans <code>web/app/globals.css</code>. Pas de bibliothèque de composants à thème imposé, ni de framework CSS qui ajouterait d'autres couleurs.</li>
+<li><strong>Graphiques :</strong><ul>
+<li>une bibliothèque légère, choisie au lot M4 ;</li>
+<li>règles : une seule série par couleur, pas de double axe, une légende et un tableau des valeurs accessibles ;</li>
+<li>l'état est toujours indiqué par un mot et un pictogramme (INV-8).</li>
+</ul>
+</li>
+<li><strong>Accessibilité :</strong> taille de texte minimale de 16 px sur mobile ; contraste vérifié ; l'interface reste utilisable sans l'agent.</li>
+<li><strong>Retrait de Flask :</strong> Flask est retiré quand la page Next.js fait au moins tout ce que fait la page actuelle, vérifié écran par écran.</li>
+<li><strong>Risque :</strong> les versions de Next.js changent vite (16.5.1 au 15/12/2026). Il faut épingler les versions et mettre à jour une fois par mois, avec les tests.</li>
+</ul>
+<p><strong>Sources :</strong> <a href="https://mastra.ai/en/docs/frameworks/web-frameworks/next-js">Mastra — intégration Next.js</a> (consulté le 15/12/2026) ; versions relevées sur npm le 15/12/2026.</p></section><section class="fiche" id="adr-007"><h1>ADR-007 — Agents et workflows d'IA : Mastra, intégré à l'application Next.js</h1>
+<p><strong>Statut :</strong> acceptée, <strong>Mastra imposé par l'entreprise</strong> · <strong>Date :</strong> 15/12/2026</p>
+<h2>Contexte</h2>
+<ul>
+<li>L'entreprise impose <strong>Mastra</strong> (framework open source en TypeScript) pour les agents et les workflows d'IA.</li>
+<li>Version relevée sur npm le 15/12/2026 : <code>@mastra/core</code> 1.89.0. La version 1.0 est sortie en janvier 2026, et le projet évolue très vite.</li>
+<li>Le MVP v2 n'avait <strong>pas</strong> d'assistant IA en production. Le choix imposé de Mastra montre que l'entreprise en veut un. Il faut décider :<ul>
+<li>où il vit ;</li>
+<li>ce qu'il a le droit de faire ;</li>
+<li>quand il arrive ;</li>
+<li>comment l'empêcher d'inventer un chiffre.</li>
+</ul>
+</li>
+<li>Le premier usage utile pour le gestionnaire, tiré du brief : <strong>poser une question en français</strong> et obtenir une réponse fondée sur les données. Par exemple : « où faire le plein de gazole près de Lyon demain matin ? », ou « pourquoi me conseilles-tu d'attendre ? ».</li>
+</ul>
+<h2>Options étudiées</h2>
+<p><strong>Où faire tourner Mastra :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pour</th>
+<th>Contre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dans l'application Next.js</strong></td>
+<td>Intégration documentée par Mastra ; les outils appellent directement les fonctions de <code>web/lib/donnees/</code> ; un seul conteneur</td>
+<td>L'agent partage la mémoire et le processeur de l'application web</td>
+</tr>
+<tr>
+<td>Serveur Mastra séparé</td>
+<td>Isolation ; mise à l'échelle séparée</td>
+<td>Un service et un déploiement de plus ; appels HTTP entre l'agent et les données</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ce que fait Mastra :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pour</th>
+<th>Contre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent conversationnel avec outils en lecture seule, encadré par un workflow</strong></td>
+<td>Répond au besoin ; chiffres calculés par le code ; repli sans IA possible</td>
+<td>Une étape de vérification à écrire</td>
+</tr>
+<tr>
+<td>Agent qui écrit du SQL</td>
+<td>Flexible</td>
+<td>Refusé : risque d'injection, règles INV-2 à INV-5 contournées (journal, A-5)</td>
+</tr>
+<tr>
+<td>Remplacer les tâches Python par des workflows Mastra</td>
+<td>Un seul langage pour l'orchestration</td>
+<td>Réécrire en TypeScript un chargement qui fonctionne, et XGBoost reste en Python. Ce ne sont pas des « workflows d'IA » : rien à y gagner</td>
+</tr>
+</tbody>
+</table>
+<h2>Décision</h2>
+<p><strong>Mastra tourne dans l'application Next.js</strong> (<code>web/mastra/</code>). Il fournit :</p>
+<ul>
+<li><strong>un agent, <code>conseiller</code></strong> ;</li>
+<li><strong>un workflow, <code>repondre</code></strong>, qui l'encadre.</li>
+</ul>
+<p><strong>1. Outils de l'agent</strong>, tous en <strong>lecture seule</strong>, définis avec <code>createTool</code> et un schéma <code>zod</code> :</p>
+<ul>
+<li><code>stations_moins_cheres</code> ;</li>
+<li><code>previsions</code> ;</li>
+<li><code>historique</code> ;</li>
+<li><code>etat_des_donnees</code>.</li>
+</ul>
+<p>Chacun appelle les fonctions de <code>web/lib/donnees/</code> (ADR-005) avec le rôle <code>datacarbu_lecture</code> (ADR-001). L'agent n'a <strong>aucun</strong> accès SQL.</p>
+<p><strong>2. Étapes du workflow <code>repondre</code> :</strong></p>
+<ol>
+<li>Valider la question (longueur, langue).</li>
+<li>Laisser l'agent appeler ses outils.</li>
+<li><strong>Vérifier les nombres</strong> : chaque suite de chiffres de la réponse doit figurer, telle quelle, dans les valeurs renvoyées par les outils.</li>
+<li>IF la vérification échoue, l'appel échoue, dépasse 30 s, ou si le plafond journalier est atteint, THEN renvoyer une réponse <strong>sans IA</strong>, construite par le code à partir des mêmes outils.</li>
+</ol>
+<p><strong>3. Mémoire des conversations :</strong></p>
+<ul>
+<li>stockée dans PostgreSQL, schéma <code>mastra</code>, avec <code>PostgresStore</code> de <code>@mastra/pg</code> 1.40.1 ;</li>
+<li>rattachée à l'utilisateur connecté (ADR-009) ;</li>
+<li>conservée 90 jours.</li>
+</ul>
+<p><strong>4. Calendrier :</strong> l'agent arrive en <strong>lot M6</strong>, après le cœur du MVP (lots M1 à M5). <strong>La page fonctionne entièrement sans lui.</strong></p>
+<h2>Conséquences</h2>
+<ul>
+<li>L'architecture v2 change : AD-1 (« ni assistant IA ») devient « assistant en lot M6, désactivable ». Le schéma montre un flux sortant de la production vers l'API du modèle de langage (ADR-008).</li>
+<li><strong>Règles reprises de la version 1</strong> (archivées) :<ul>
+<li>le code calcule, le modèle rédige ;</li>
+<li>aucune donnée personnelle n'est envoyée au modèle : ni nom, ni adresse e-mail. L'identifiant utilisateur sert seulement à la mémoire locale ;</li>
+<li>25 questions par jour au maximum, pour rester sous le quota gratuit de Groq (ADR-008) ;</li>
+<li>chaque appel est journalisé (jetons, durée, coût estimé).</li>
+</ul>
+</li>
+<li><strong>Interrupteur :</strong> une variable <code>ASSISTANT_ACTIF=false</code> retire l'agent de l'interface sans redéploiement de code.</li>
+<li><strong>Gate avant mise en service :</strong> 20 questions réelles du pilote ; 100 % des nombres doivent être exacts, et la réponse sans IA doit apparaître quand on coupe l'accès à l'API.</li>
+<li><strong>Risque :</strong> Mastra change vite (une version mineure presque chaque semaine). Il faut épingler la version exacte, la monter une fois par mois et relancer le gate à chaque montée.</li>
+</ul>
+<p><strong>Sources (consultées le 15/12/2026) :</strong></p>
+<ul>
+<li><a href="https://mastra.ai/">Mastra — site officiel</a></li>
+<li><a href="https://mastra.ai/docs/agents/overview">Mastra — agents</a></li>
+<li><a href="https://mastra.ai/en/docs/frameworks/web-frameworks/next-js">Mastra — intégration Next.js</a></li>
+<li><a href="https://mastra.ai/models/providers/groq">Mastra — modèles Groq</a></li>
+<li><a href="https://github.com/mastra-ai/mastra/releases/tag/@mastra/core@1.82.0">Mastra — notes de version de <code>@mastra/core</code></a></li>
+<li><a href="https://cadenya.com/other-content/mastra-for-ai-agents">cadenya.com — Mastra et sa version 1.0</a></li>
+<li>Versions relevées sur npm le 15/12/2026 : <code>@mastra/core</code> 1.89.0, <code>@mastra/pg</code> 1.40.1, <code>@mastra/memory</code> 1.44.0</li>
+</ul></section><section class="fiche" id="adr-008"><h1>ADR-008 — Fournisseur du modèle de langage : Groq, offre gratuite</h1>
+<p><strong>Statut :</strong> acceptée, <strong>choix de l'équipe</strong> · <strong>Date :</strong> 15/12/2026 · <strong>Remplace :</strong> la version précédente de cette fiche (API Claude), voir le journal de revue, A-38.</p>
+<h2>Contexte</h2>
+<p>L'agent Mastra (ADR-007) a besoin d'un modèle de langage qui :</p>
+<ul>
+<li>comprend une question en français ;</li>
+<li>choisit le bon outil, avec les bons paramètres ;</li>
+<li>rédige une réponse courte en recopiant exactement les chiffres fournis.</li>
+</ul>
+<p><strong>Volume attendu pour le pilote :</strong> environ 10 questions par jour. Chaque question demande 2 à 4 appels au modèle (choix des outils, puis rédaction), soit environ 6 000 jetons en entrée et 1 500 en sortie au total.</p>
+<p><strong>Données envoyées :</strong> la question, puis les résultats des outils, c'est-à-dire des prix, des stations et des prévisions. Ce sont des <strong>données publiques</strong>, sans donnée personnelle.</p>
+<p><strong>L'équipe veut un assistant gratuit.</strong> Mastra se connecte aux fournisseurs avec un nom de modèle au format <code>fournisseur/modèle</code> et une clé lue dans l'environnement : changer de fournisseur revient à changer <strong>un réglage</strong>, pas le code.</p>
+<h2>Options étudiées</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Coût pour le pilote</th>
+<th>Qualité pour l'usage d'outils</th>
+<th>Données</th>
+<th>Limites</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Groq, offre gratuite</strong> (modèles ouverts : gpt-oss-120b, gpt-oss-20b, Qwen)</td>
+<td><strong>0 €</strong>, sans carte bancaire</td>
+<td>Bonne pour gpt-oss-120b, à vérifier sur nos questions</td>
+<td>Société américaine ; Groq déclare ne pas entraîner ses modèles sur les données des clients ; « zéro conservation » activable</td>
+<td>Quotas par minute et par jour, qui ont changé plusieurs fois en 2026 (voir ci-dessous) ; aucune garantie de service</td>
+</tr>
+<tr>
+<td>API Claude (Anthropic)</td>
+<td>≈ 0,40 $ par mois (Haiku 5.5) à ≈ 15 $ par mois (Opus 5.5)</td>
+<td>Très bonne</td>
+<td>Traitées hors de France</td>
+<td>Payant</td>
+</tr>
+<tr>
+<td>API Mistral</td>
+<td>≈ 0,50 $ par mois (Small 4)</td>
+<td>Bonne</td>
+<td>Société française</td>
+<td>Payant ; API réservée aux clients professionnels depuis août 2026, selon une source</td>
+</tr>
+<tr>
+<td>API Grok (xAI)</td>
+<td>≈ 3,50 $ par mois (<code>grok-4.3</code>)</td>
+<td>Bonne</td>
+<td>Société américaine</td>
+<td><strong>Pas gratuite</strong> : les crédits gratuits ont pris fin, selon les sources les plus récentes</td>
+</tr>
+<tr>
+<td>Ollama sur notre VPS</td>
+<td>0 €</td>
+<td>Petits modèles moins fiables pour les outils</td>
+<td>Restent sur le serveur</td>
+<td>2 à 15 jetons par seconde sans carte graphique ; un modèle de 7 à 8 milliards de paramètres occuperait les 8 Go du serveur (ADR-003)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quotas de l'offre gratuite de Groq.</strong> Les sources de tiers ne concordent pas :</p>
+<ul>
+<li>pour gpt-oss-120b, gpt-oss-20b et Qwen : 30 requêtes par minute, 1 000 par jour, 8 000 jetons par minute, 200 000 jetons par jour ;</li>
+<li>une source annonce une baisse à <strong>10 requêtes par minute et 100 par jour</strong> depuis le 14/12/2026, sans changement des plafonds de jetons. Cette baisse n'a pas pu être confirmée sur la page officielle ;</li>
+<li>les modèles Llama auraient quitté l'offre gratuite en août 2026.</li>
+</ul>
+<h2>Décision</h2>
+<p><strong>Groq, offre gratuite</strong>, appelé par Mastra avec la clé <code>GROQ_API_KEY</code> :</p>
+<ul>
+<li><strong>Modèle :</strong> c'est un réglage, <code>LLM_MODELE</code>. Valeur proposée : <strong>gpt-oss-120b</strong>, le plus grand modèle ouvert de l'offre gratuite. L'identifiant exact au format Mastra (<code>groq/…</code>) est à relever dans la liste des modèles Groq de Mastra au moment de l'installation.</li>
+<li><strong>Plafonds dans l'application, réglés sous le quota le plus bas annoncé</strong> (100 requêtes par jour) :<ul>
+<li><strong>25 questions par jour</strong> au maximum, soit 100 requêtes au pire si chaque question en fait 4 ;</li>
+<li>au plus 4 appels au modèle par question ;</li>
+<li>au plus 8 000 jetons par question.</li>
+</ul>
+</li>
+<li><strong>Quota dépassé (erreur 429), service indisponible, réponse trop lente (plus de 30 s) ou vérification des nombres échouée :</strong> l'application affiche la <strong>réponse sans IA</strong> construite par le code (ADR-007). L'interface reste complète.</li>
+<li><strong>« Zéro conservation des données »</strong> activé dans les réglages de données de la console Groq.</li>
+<li><strong>Ollama :</strong> utile en développement hors ligne, pas en production (raisons ci-dessus).</li>
+</ul>
+<h2>Conséquences</h2>
+<ul>
+<li><strong>Coût : 0 €</strong>, tant que le pilote reste dans l'offre gratuite. Aucune limite de dépense à régler.</li>
+<li><strong>Risque principal :</strong> l'offre gratuite n'a <strong>aucune garantie</strong>. Groq a déjà réduit ses quotas et retiré des modèles en 2026, et peut recommencer.<ul>
+<li>Chaque erreur 429 est journalisée.</li>
+<li>IF plus de 10 % des questions d'une semaine finissent en réponse sans IA à cause du quota, THEN l'équipe choisit entre le plan payant de Groq et un autre fournisseur. C'est une ligne de réglage, sans changement de code. Les options payantes les moins chères étudiées coûtent moins de 1 € par mois.</li>
+</ul>
+</li>
+<li><strong>Qualité à prouver :</strong> gpt-oss-120b est un modèle ouvert, moins éprouvé sur le français que les modèles commerciaux. Le <strong>gate de 20 questions réelles</strong> (ADR-007) décide de la mise en service : 100 % de nombres exacts et des réponses jugées utiles par le pilote. IF le gate échoue avec gpt-oss-120b, THEN on essaie un autre modèle de l'offre gratuite, puis, avec l'accord de l'équipe, un modèle payant.</li>
+<li><strong>Localisation des données :</strong><ul>
+<li>Groq est une société américaine. Le lieu de traitement n'est pas documenté clairement.</li>
+<li>Seules des données publiques lui sont envoyées, jamais de nom ni d'adresse e-mail.</li>
+<li>IF des données de la flotte (véhicules, trajets) entrent un jour dans la base, THEN cette décision est à revoir.</li>
+</ul>
+</li>
+<li><strong>Secret :</strong> <code>GROQ_API_KEY</code> est stockée dans les variables de Coolify, jamais dans GitHub ni dans le navigateur.</li>
+<li><strong>Ce qui ne change pas :</strong> les agents IA de développement de l'équipe (Claude Code) continuent d'utiliser leur propre accès, hors production (architecture, AD-10).</li>
+</ul>
+<p><strong>Sources (consultées le 15/12/2026) :</strong></p>
+<ul>
+<li>Mastra : <a href="https://mastra.ai/models/providers/groq">Groq dans Mastra</a>, <a href="https://mastra.ai/models/environment-variables">variables d'environnement</a>, <a href="https://mastra.ai/blog/changelog-2026-02-11">journal des changements, 11/02/2026</a></li>
+<li>Quotas gratuits de Groq : <a href="https://fireplexity.org/groq-free-tier/">fireplexity.org</a>, <a href="https://opengpuradar.com/providers/groq">opengpuradar.com</a>, <a href="https://aiforgeguide.com/groq-api-free-tier/">aiforgeguide.com</a>, <a href="https://getoffgridai.co/articles/groq-rate-limits-in-2026-free-tier-limits-and-how-to-get-past-429/">getoffgridai.co</a>, <a href="https://benchlm.ai/free-tier/groq">benchlm.ai</a></li>
+<li>Données chez Groq : <a href="https://console.groq.com/docs/your-data">Groq — Your Data</a>, <a href="https://groq.com/privacy">politique de confidentialité</a>, <a href="https://community.groq.com/t/data-privacy/402">forum Groq</a></li>
+<li>Grok (xAI), plus gratuit : <a href="https://freakyjolly.com/how-to-get-grok-api-key/">freakyjolly.com</a>, <a href="https://aitoolsrecap.com/Blog/how-to-get-free-grok-api-credits-2026">aitoolsrecap.com</a></li>
+<li>Mistral : <a href="https://mistral.ai/pricing/api/">grille officielle</a>, <a href="https://agentdeals.dev/mistral-api-pricing-2026">agentdeals.dev</a></li>
+<li>Ollama sans carte graphique : <a href="https://itsfoss.com/testing-local-llms-without-gpu">itsfoss.com</a>, <a href="https://findstack.com/resources/how-to-install-ollama-on-a-vps">findstack.com</a></li>
+<li>Tarifs Claude : documentation de l'API Claude</li>
+</ul></section><section class="fiche" id="adr-009"><h1>ADR-009 — Authentification : Better Auth, comptes dans PostgreSQL</h1>
+<p><strong>Statut :</strong> proposée · <strong>Date :</strong> 15/12/2026</p>
+<h2>Contexte</h2>
+<ul>
+<li>Pour le pilote, il y a <strong>un seul utilisateur</strong>, mais d'autres gestionnaires viendront ensuite.</li>
+<li>La version 2 de l'architecture prévoyait un identifiant et un mot de passe au niveau du proxy (<code>basic_auth</code>). Ce n'est plus suffisant :<ul>
+<li>l'agent Mastra doit savoir <strong>qui</strong> lui parle, pour rattacher la mémoire de la conversation à la bonne personne (ADR-007) ;</li>
+<li>le proxy est désormais celui de Coolify (ADR-002) ;</li>
+<li><code>basic_auth</code> ne permet ni de se déconnecter, ni d'avoir un compte par personne.</li>
+</ul>
+</li>
+<li><strong>Le MVP n'a pas de service d'envoi d'e-mails.</strong> Il n'y a donc ni lien de confirmation, ni « mot de passe oublié » par e-mail.</li>
+</ul>
+<h2>Options étudiées</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pour</th>
+<th>Contre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>basic_auth</code> au proxy</td>
+<td>Rien à coder</td>
+<td>Pas de compte par personne ni de déconnexion ; l'agent ne sait pas qui parle</td>
+</tr>
+<tr>
+<td>Auth.js (NextAuth)</td>
+<td>Historique, très répandu</td>
+<td>La version 5 n'est toujours pas la version stable publiée sur npm (la dernière stable est la 4.24.15, de juillet 2026) ; adaptation nécessaire à Next.js 16 ; ses mainteneurs ont rejoint Better Auth en septembre 2025</td>
+</tr>
+<tr>
+<td><strong>Better Auth</strong> (1.7.30)</td>
+<td>Bibliothèque TypeScript ; comptes stockés <strong>dans notre PostgreSQL</strong> ; e-mail et mot de passe, sessions, double authentification et rôles inclus ; activement maintenue</td>
+<td>Projet plus jeune ; schéma à générer et à migrer</td>
+</tr>
+<tr>
+<td>Clerk (service hébergé)</td>
+<td>Le plus rapide à mettre en place</td>
+<td>Comptes hors de nos serveurs ; payant au-delà d'un seuil ; dépendance à un service externe</td>
+</tr>
+<tr>
+<td>Keycloak, Authentik (serveurs d'identité)</td>
+<td>Très complets (SSO, fédération)</td>
+<td>Un service de plus, gourmand en mémoire ; disproportionné pour quelques utilisateurs</td>
+</tr>
+</tbody>
+</table>
+<h2>Décision</h2>
+<p><strong>Better Auth</strong>, intégré à l'application Next.js :</p>
+<ul>
+<li><strong>Connexion par e-mail et mot de passe.</strong> Les mots de passe sont hachés par la bibliothèque. Les sessions sont stockées dans le schéma <code>auth</code> de PostgreSQL (ADR-001).</li>
+<li><strong>Pas d'inscription libre.</strong> Un membre de l'équipe crée chaque compte avec une commande d'administration (<code>npm run compte:creer</code>), qui donne un mot de passe provisoire. Le mot de passe est changé à la première connexion.</li>
+<li><strong>Pas d'envoi d'e-mail dans le MVP :</strong> un mot de passe oublié est réinitialisé par l'équipe avec la même commande.</li>
+<li><strong>Deux rôles :</strong> <code>gestionnaire</code> et <code>equipe</code>. Ils ne servent qu'à protéger les commandes d'administration.</li>
+<li><strong>Protection de toutes les pages et de toutes les routes <code>/api/v1</code>.</strong> Sans session valide, la page renvoie vers la connexion et l'API répond 401 avec <code>{"erreur": "..."}</code>.</li>
+<li><strong>Limitation des tentatives de connexion :</strong> elle est intégrée à Better Auth, et le proxy en ajoute une au niveau des requêtes.</li>
+</ul>
+<h2>Conséquences</h2>
+<ul>
+<li>Le compte de l'utilisateur sert d'identifiant à la mémoire de l'agent. <strong>Seul cet identifiant technique est utilisé : ni le nom ni l'adresse e-mail ne sont envoyés au modèle</strong> (ADR-008).</li>
+<li>L'adresse e-mail devient une <strong>donnée personnelle</strong> stockée dans la base :<ul>
+<li>elle est mentionnée dans la politique de confidentialité ;</li>
+<li>elle est exclue des journaux ;</li>
+<li>elle est supprimée sur demande.</li>
+</ul>
+</li>
+<li><strong>Plus tard :</strong> un service d'envoi d'e-mails, reporté, permettrait la réinitialisation en libre-service. Better Auth la prend en charge sans changer de bibliothèque.</li>
+<li><strong>Le tableau de bord de Coolify garde sa propre authentification</strong>, avec double authentification (ADR-002). Les comptes de l'application ne donnent aucun accès au serveur.</li>
+</ul>
+<p><strong>Sources (consultées le 15/12/2026) :</strong></p>
+<ul>
+<li><a href="https://blog.logrocket.com/best-auth-library-nextjs-2026/">LogRocket — meilleure bibliothèque d'authentification pour Next.js en 2026</a></li>
+<li><a href="https://betterstack.com/community/guides/scaling-nodejs/better-auth-vs-nextauth-authjs-vs-autho/">Better Stack — Better Auth, Auth.js, Auth0</a></li>
+<li><a href="https://dev.to/noorix1/self-hosted-nodejs-authentication-in-2026-9ao">dev.to — authentification Node.js auto-hébergée en 2026</a></li>
+<li>Versions relevées sur npm le 15/12/2026 : <code>better-auth</code> 1.7.30 ; <code>next-auth</code> 4.24.15 (dernière version stable)</li>
+</ul></section><section class="fiche" id="adr-010"><h1>ADR-010 — Organisation GitHub : un seul dépôt privé</h1>
+<p><strong>Statut :</strong> proposée, <strong>GitHub imposé par l'entreprise</strong> · <strong>Date :</strong> 15/12/2026</p>
+<h2>Contexte</h2>
+<ul>
+<li>Le projet n'a <strong>pas encore de dépôt Git</strong> (constaté le 15/12/2026).</li>
+<li>Le code comprend trois parties :<ul>
+<li><code>etl/</code> en Python : chargement, prévisions, migrations SQL ;</li>
+<li><code>web/</code> en TypeScript : interface, API, agent Mastra, authentification ;</li>
+<li>les fichiers de déploiement.</li>
+</ul>
+</li>
+<li>Les deux langages partagent <strong>un contrat, la base de données</strong> (architecture, AD-3). Une migration SQL et les types TypeScript qui la lisent doivent changer <strong>ensemble</strong>.</li>
+<li>BMAD a été installé avec l'option « monorepo », et la méthode retenue (OpenSpec) range les specs à côté du code.</li>
+</ul>
+<h2>Options étudiées</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pour</th>
+<th>Contre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Un seul dépôt</strong> (<code>datacarbu</code>)</td>
+<td>Une migration et le code qui la lit dans <strong>la même pull request</strong> ; une seule revue ; specs, documents d'architecture et <code>AGENTS.md</code> au même endroit ; plus simple pour les agents IA de développement</td>
+<td>Intégration continue à découper par dossier ; droits identiques sur tout le dépôt</td>
+</tr>
+<tr>
+<td>Trois dépôts (<code>datacarbu-etl</code>, <code>datacarbu-web</code>, <code>datacarbu-infra</code>)</td>
+<td>Droits et historiques séparés</td>
+<td>Un changement de schéma touche deux dépôts : deux pull requests à synchroniser, risque de déployer l'une sans l'autre ; documentation éparpillée</td>
+</tr>
+<tr>
+<td>Deux dépôts (code et infrastructure)</td>
+<td>Secrets de déploiement isolés</td>
+<td>Les secrets ne sont de toute façon pas dans GitHub (ADR-002) : pas de gain</td>
+</tr>
+</tbody>
+</table>
+<h2>Décision</h2>
+<p><strong>Un seul dépôt privé, <code>datacarbu</code></strong>, dans l'organisation GitHub de l'entreprise :</p>
+<pre><code class="language-text">datacarbu/
+├── etl/           Python : chargement, prévisions, migrations SQL, tests
+├── web/           TypeScript : Next.js, API /api/v1, Mastra, Better Auth, tests
+├── deploiement/   Dockerfiles, configuration Coolify documentée, crontab
+├── docs/          architecture, fiches de décision, schéma
+├── openspec/      specs de référence et changements
+├── _bmad-output/  documents BMAD et journal de revue
+└── AGENTS.md      règles pour les agents IA de développement
+</code></pre>
+<p><strong>Règles :</strong></p>
+<ul>
+<li><strong>branche <code>main</code> protégée</strong> : passage obligatoire par une pull request, une relecture humaine et des tests au vert ;</li>
+<li><strong>intégration continue (GitHub Actions) filtrée par dossier</strong> : un changement dans <code>etl/</code> lance les tests Python, un changement dans <code>web/</code> lance les tests TypeScript, et un changement dans <code>etl/migrations/</code> lance les deux ;</li>
+<li><strong>déploiement :</strong> Coolify est relié au dépôt par son application GitHub et déploie <code>main</code> ; l'application web est construite depuis <code>web/</code>, les tâches depuis <code>etl/</code> ;</li>
+<li><strong>Dependabot</strong> pour npm, pip et les images Docker, avec une revue mensuelle groupée.</li>
+</ul>
+<h2>Conséquences</h2>
+<ul>
+<li>Le <code>.gitignore</code> exclut au minimum :<ul>
+<li><code>.env</code>, <code>.env.local</code> ;</li>
+<li><code>sauvegardes/</code>, <code>etl/data/</code> ;</li>
+<li><code>web/node_modules/</code>, <code>web/.next/</code> ;</li>
+<li>les caches Python.</li>
+</ul>
+</li>
+<li><strong>Avant le premier envoi sur GitHub</strong>, il faut vérifier qu'aucun secret n'est présent dans les fichiers, y compris dans les anciens. Le mot de passe de la base actuelle est à <strong>changer</strong> avant la migration, car il a circulé en dehors du fichier <code>.env</code>.</li>
+<li><strong>Aucun secret dans GitHub</strong>, ni dans les fichiers ni dans les secrets d'Actions : les tests utilisent une base PostgreSQL éphémère créée par l'intégration continue. Les secrets de production sont dans Coolify.</li>
+<li>Les agents IA de développement travaillent sur des branches et ouvrent des pull requests. Ils n'ont aucun droit de fusion sur <code>main</code> (architecture, AD-10).</li>
+<li><strong>Si une partie doit un jour être confiée à une autre équipe</strong>, par exemple l'interface, on pourra la séparer en gardant son historique, avec <code>git filter-repo</code>.</li>
+</ul></section>
+</body></html>

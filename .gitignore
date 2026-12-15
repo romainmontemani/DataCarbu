@@ -1,0 +1,39 @@
+# ── Secrets : JAMAIS dans le dépôt ─────────────────────────────
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+deploiement/.serveur.env
+.claude/settings.local.json
+
+# ── Données et sauvegardes (volumineuses ; se rechargent depuis les sources publiques)
+sauvegardes/
+*.dump
+*.sql.gz
+etl/data/
+/*.csv
+etl/synthese/cache/
+etl/logs/
+*.log
+
+# ── Python ─────────────────────────────────────────────────────
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ── Node / Next.js ─────────────────────────────────────────────
+node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+
+# ── Système et éditeurs ───────────────────────────────────────
+.DS_Store
+.vscode/
+.idea/

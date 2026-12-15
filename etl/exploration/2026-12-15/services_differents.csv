@@ -1,0 +1,17 @@
+id_pdv,en_plus_api,en_moins_api
+22460005,"{'Bornes électriques', 'Wifi'}","{'Boutique alimentaire', 'DAB (Distributeur automatique de billets)', 'Station de gonflage'}"
+27404001,set(),"{'Restauration à emporter', 'DAB (Distributeur automatique de billets)'}"
+30900017,set(),{'Automate CB 24/24'}
+37000015,set(),{'Carburant additivé'}
+37170006,"{'Carburant additivé', ""Vente d'additifs carburants""}",set()
+51000013,"{'Relais colis', 'Vente de gaz domestique (Butane, Propane)'}",set()
+51700007,"{'Carburant additivé', 'Automate CB 24/24', 'Boutique non alimentaire', ""Vente d'additifs carburants""}",set()
+59161001,{'Automate CB 24/24'},set()
+62280004,"{'Location de véhicule', 'Station de gonflage'}",set()
+67600010,set(),"{'Relais colis', 'Toilettes publiques'}"
+76580002,"{'Relais colis', 'Automate CB 24/24', 'Bornes électriques', 'Station de gonflage'}","{'DAB (Distributeur automatique de billets)', 'Piste poids lourds'}"
+78290003,"{'Lavage automatique', 'Automate CB 24/24', 'Lavage manuel'}",set()
+85180003,{'Automate CB 24/24'},set()
+85180004,"{'Laverie', 'Bornes électriques'}",set()
+88140006,{'Automate CB 24/24'},set()
+95270006,{'Automate CB 24/24'},set()

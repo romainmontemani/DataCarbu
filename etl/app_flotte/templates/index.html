@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Carburant : consignes flotte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-route" viewBox="0 0 24 24"><path d="M8.6 2h2.2l-.3 4h3l-.3-4h2.2L20 22h-6.6l-.3-5h-2.2l-.3 5H4L8.6 2Zm2.2 8-.3 4h3l-.3-4h-2.4Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 1a8 8 0 0 0-8 8c0 5.6 8 14 8 14s8-8.4 8-14a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M7 1h2v2h6V1h2v2h3a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3V1Zm-2 8v11h14V9H5Z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M3 3h2v16h16v2H3V3Zm4 11 4-4 3 3 5-6 1.6 1.2-6.4 7.6-3.2-3.2L8.4 15.4 7 14Z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 3 21 13h-6v8H9v-8H3l9-10Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 21 3 11h6V3h6v8h6l-9 10Z"/></symbol>
+  <symbol id="i-flat" viewBox="0 0 24 24"><path d="M3 9h18v6H3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-1.5 15.6L6 12.1l1.6-1.6 2.9 2.9 6-6 1.6 1.6-7.6 7.6Z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 1 23 21H1L12 1Zm-1 7v6h2V8h-2Zm0 8v2h2v-2h-2Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 2h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3V3a1 1 0 0 1 1-1Zm1 4h7a1 1 0 0 1 1 1v9h2V4H9v2Z"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM4.9 4.9l1.4 1.4a8 8 0 0 0 0 11.4l-1.4 1.4a10 10 0 0 1 0-14.2Zm14.2 0a10 10 0 0 1 0 14.2l-1.4-1.4a8 8 0 0 0 0-11.4l1.4-1.4Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm1 5v5.6l4 2.4-1 1.7-5-3V6h2Z"/></symbol>
+  <symbol id="i-pump" viewBox="0 0 24 24"><path d="M4 2h10a1 1 0 0 1 1 1v8h1a2 2 0 0 1 2 2v4a1 1 0 0 0 2 0V8.4L18.3 6.7l1.4-1.4L22 7.6V17a3 3 0 0 1-6 0v-4h-1v8h1v2H2v-2h1V3a1 1 0 0 1 1-1Zm2 3v5h6V5H6Z"/></symbol>
+</svg>
+
+<header class="band">
+<div class="wrap">
+<h1>Faire le plein au bon endroit : environ 3&nbsp;300&nbsp;€ d'économie par an pour 20 utilitaires</h1>
+<p class="lede">Prix de toutes les stations françaises depuis janvier 2025, complétés en direct par le flux officiel de l'État. L'essentiel de l'économie ne demande ni détour ni outil complexe : il suffit de choisir sa station.</p>
+
+<div class="top">
+<section class="calc" aria-labelledby="calc-t">
+<h3 id="calc-t">Économie annuelle estimée pour votre flotte</h3>
+<div class="total"><span class="price" id="total">–</span><span class="sec" id="pct">par an</span></div>
+<div class="bars" id="bars"></div>
+<div class="inputs">
+<label for="veh">Véhicules<input id="veh" type="number" min="1" value="20" inputmode="numeric"></label>
+<label for="km">Km par véhicule et par an<input id="km" type="number" min="0" step="1000" value="30000" inputmode="numeric"></label>
+<label for="conso">Consommation (L/100&nbsp;km)<input id="conso" type="number" min="1" step="0.5" value="8" inputmode="decimal"></label>
+<label for="auto">Pleins faits sur autoroute (%)<input id="auto" type="number" min="0" max="100" value="20" inputmode="numeric"></label>
+<label for="resp">Consignes suivies (%)<input id="resp" type="number" min="0" max="100" value="80" inputmode="numeric"></label>
+</div>
+<p class="cap" id="calc-note">Le calcul se met à jour à chaque saisie. Écarts mesurés sur le gazole de mi-septembre à mi-décembre 2026 ; budget calculé au prix moyen national actuel. Ce sont des ordres de grandeur, pas une garantie.</p>
+</section>
+
+<aside class="figs" aria-label="Chiffres clés">
+<div class="fig"><span class="price">+12,5&nbsp;c€</span><span class="sec">par litre sur autoroute</span></div>
+<div class="fig"><span class="price reco">−7,5&nbsp;c€</span><span class="sec">par litre en prenant la station la moins chère dans un rayon de 5&nbsp;km</span></div>
+<div class="fig"><span class="price">0,4&nbsp;c€</span><span class="sec">d'écart entre le meilleur et le pire jour de la semaine : négligeable</span></div>
+<div class="fig"><span class="price" id="fig-direct">–</span><span class="sec" id="fig-direct-t">prix moyen national en direct</span></div>
+</aside>
+</div>
+</div>
+</header>
+
+<nav class="controls" aria-label="Réglages de la page">
+<div class="wrap">
+  <div class="groupe" role="group" aria-labelledby="g-carb"><span id="g-carb">Carburant</span>
+    <div class="seg" id="carburants">
+      {% for c in carburants %}<button type="button" data-v="{{ c }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ c }}</button>{% endfor %}
+    </div>
+  </div>
+  <label class="groupe" for="dep"><span>Département</span>
+    <select id="dep">
+      <option value="">France entière</option>
+      {% for d in departements %}<option value="{{ d.code }}">{{ d.nom }} ({{ d.code }})</option>{% endfor %}
+    </select>
+  </label>
+  <div class="groupe" role="group" aria-labelledby="g-per"><span id="g-per">Période</span>
+    <div class="seg" id="periodes">
+      <button type="button" data-v="90" aria-pressed="false">3 mois</button><button type="button" data-v="365" aria-pressed="true">1 an</button><button type="button" data-v="tout" aria-pressed="false">Tout</button>
+    </div>
+  </div>
+  <div class="statut" id="statut" role="status" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Connexion au flux en direct…</div>
+</div>
+</nav>
+
+<section class="band" aria-labelledby="live-t">
+<div class="wrap">
+<h2 id="live-t">En ce moment</h2>
+<p class="lede">Flux officiel des prix, actualisé par l'État toutes les 10 minutes. La page se met à jour toute seule, sans la recharger.</p>
+<div class="direct">
+  <div class="carte"><h3><svg class="icon" aria-hidden="true"><use href="#i-live"/></svg><span id="d-nat-t">Moyenne nationale</span></h3>
+    <span class="price" id="d-nat">–</span><span class="sec" id="d-nat-n"></span><div class="var" id="d-nat-var"></div></div>
+  <div class="carte"><h3><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="d-dep-t">Votre département</span></h3>
+    <span class="price" id="d-dep">–</span><span class="sec" id="d-dep-n">Choisissez un département dans les réglages.</span></div>
+  <div class="carte"><h3><svg class="icon" aria-hidden="true"><use href="#i-pump"/></svg>Les moins chères maintenant</h3>
+    <ol class="stations" id="d-stations"><li class="vide">Choisissez un département pour voir ses stations les moins chères.</li></ol></div>
+  <div class="carte"><h3><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg>Ruptures de stock en cours</h3>
+    <span class="price" id="d-rupt">–</span><span class="sec" id="d-rupt-t">stations en rupture temporaire</span></div>
+</div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="cons-t">
+<div class="wrap">
+<h2 id="cons-t">Quatre consignes à donner aux conducteurs</h2>
+<ol class="rules" id="rules">
+<li><span class="tag"><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg>Autoroute</span><h3>Jamais de plein sur autoroute</h3><span class="gain">12,5&nbsp;c€/L d'économie</span><p>Faire le plein avant de s'engager, ou à une station proche d'une sortie.</p></li>
+<li><span class="tag"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Secteur de 5&nbsp;km</span><h3>La station la moins chère du secteur</h3><span class="gain">7,5&nbsp;c€/L d'économie</span><p>C'est l'écart dans la moitié des secteurs, et il dépasse 9,8&nbsp;c€ dans un quart d'entre eux. La liste « Les moins chères maintenant » ci-dessus suffit.</p></li>
+<li><span class="tag"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Jour de la semaine</span><h3>Oublier le jour de la semaine</h3><span class="gain">0,4&nbsp;c€/L : négligeable</span><p>Le dimanche est très légèrement moins cher, mais l'écart ne justifie aucun détour ni aucune attente.</p></li>
+<li><span class="tag"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg>Prévision à 7 jours</span><h3>Regarder la prévision avant les gros pleins</h3><span class="gain" id="cons-prev">–</span><p id="cons-prev-t">Pour remplir une cuve ou grouper des pleins.</p></li>
+</ol>
+<div class="actions">
+<button class="primary" id="copier" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copier les consignes</button>
+<span class="etat" id="etat" role="status" aria-live="polite"></span>
+</div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="hist-t">
+<div class="wrap">
+<h2 id="hist-t">Évolution du prix</h2>
+<p class="lede" id="hist-l"></p>
+<div class="chart" id="c1"><svg id="s1" height="340" role="img" aria-label="Évolution du prix moyen"></svg><div class="tip" id="t1"></div></div>
+<div class="legend" id="leg1"></div>
+<p class="cap" id="cap1"></p>
+</div>
+</section>
+
+<section class="band" aria-labelledby="why-t">
+<div class="wrap">
+<h2 id="why-t">Pourquoi le gazole a flambé en 2026 : une pénurie, pas seulement le pétrole</h2>
+<div class="two">
+<div id="bloc-brut">
+<h3>Le gazole a monté bien plus que le pétrole brut</h3>
+<p class="cap" id="brut-t"></p>
+<div class="chart"><svg id="s2" height="250" role="img" aria-label="Prix mensuel du pétrole brut et du gazole hors TVA, en euros par litre"></svg><div class="tip" id="t2"></div></div>
+<p class="cap">€ par litre, moyenne mensuelle. Brut : cours du Brent converti (1 baril = 159 litres). Gazole hors TVA (20&nbsp;%).</p>
+</div>
+<div>
+<h3>Les ruptures de stock ont explosé</h3>
+<p class="cap" id="rupt-t"></p>
+<div class="cols" id="cols" role="img" aria-label="Nombre mensuel de ruptures de stock temporaires"></div>
+<div class="axis" id="cols-axe"></div>
+<p class="cap">Barres foncées : mars à novembre 2026. Survolez une barre pour lire sa valeur.</p>
+</div>
+</div>
+<div class="two">
+<div><span class="big">98&nbsp;%</span><p class="cap">des variations de prix d'un département suivent simplement la tendance nationale. La crise venait d'en amont : changer de région n'aurait pas protégé la flotte.</p></div>
+<div><span class="big">Moins de 2 semaines</span><p class="cap">C'est le délai avec lequel les prix à la pompe suivent le pétrole brut : dans la semaine même ou la suivante. Au-delà, il n'y a plus de lien mesurable.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="prev-t">
+<div class="wrap">
+<h2 id="prev-t">La semaine prochaine</h2>
+<p class="lede" id="prev-l"></p>
+<div class="tbl scroll">
+<table>
+<thead><tr><th>Carburant</th><th>Tendance</th><th>Prévu</th><th>Variation</th><th>Dernier prix</th><th>Erreur habituelle</th></tr></thead>
+<tbody id="prev"></tbody>
+</table>
+</div>
+<p class="cap">Erreur habituelle : écart moyen entre prévu et réel en 2026. Une variation plus petite que cette erreur est classée « stable ». Quand le modèle ne fait pas mieux que « prix inchangé » (E85, GPLc), c'est cette référence qui est affichée.</p>
+</div>
+</section>
+
+<section class="band" aria-labelledby="dep-t">
+<div class="wrap">
+<h2 id="dep-t">Sur les longs trajets, faire le plein dans les départements les moins chers</h2>
+<p class="lede" id="dep-l"></p>
+<div class="deps" id="deps"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<details>
+<summary>Méthode et limites</summary>
+<ul>
+<li>Historique : flux officiel des prix de toutes les stations (prix-carburants.gouv.fr) chargé dans notre base, depuis janvier 2025. La page se recalcule toute seule quand un nouveau fichier est chargé.</li>
+<li>Direct : API officielle du flux instantané (data.economie.gouv.fr), interrogée au plus toutes les 10 minutes. Seuls les prix mis à jour depuis moins de 14 jours sont comptés, comme pour l'historique. Le prix en direct peut donc différer de quelques dixièmes de centime de la dernière valeur de l'historique.</li>
+<li>Prix moyen du jour : pour chaque station, le dernier prix affiché, reporté tant qu'il n'a pas changé (14 jours au plus), puis moyenne des stations.</li>
+<li>Prévision : régression sur les variations récentes des prix et du brut, testée mois par mois en 2026 en n'utilisant que le passé. Erreur moyenne de 2,18&nbsp;c€/L, contre 2,50&nbsp;c€/L pour « prix inchangé » (test de Diebold-Mariano, p = 0,001). Lue dans la table prevision_prix.</li>
+<li>Diagnostic : les pénuries et l'écart entre brut et pompe coïncident avec la hausse. Ce sont des concordances dans le temps, pas une preuve de causalité.</li>
+<li>Économies : ordres de grandeur, qui supposent que les consignes sont suivies et que le détour reste négligeable dans un rayon de 5&nbsp;km.</li>
+</ul>
+</details>
+<footer>Historique arrêté au {{ dernier_jour.strftime('%d/%m/%Y') }}. Prix en direct : voir l'heure dans la barre des réglages.</footer>
+</div>
+</section>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+# Plein Carbu — briefing permanent pour Claude Code
+
+Lu au début de chaque session. Court par choix (< 200 lignes) : un fichier long est moins bien suivi.
+Chaque règle porte son **pourquoi** ; une règle sans raison se discute en pull request, pas dans le code.
+Détails propres à chaque partie : [web/CLAUDE.md](web/CLAUDE.md) et [etl/CLAUDE.md](etl/CLAUDE.md).
+
+## Contexte
+
+Plein Carbu (projet DataCarbu) aide un **gestionnaire de flotte** à choisir où et quand faire le plein,
+à partir des prix officiels des carburants (≈ 9 400 stations en France). MVP : une page web (prix, carte, tendances,
+prévision à 7 jours), comptes créés par l'équipe, déployée sur `plein-carbu.fr`. Démonstration aux clients pilotes : jalon J4.
+
+| Document | Lien |
+|---|---|
+| PRD (besoin, invariants INV-1 à INV-9) | [_bmad-output/2-version-revue/prd-datacarbu.md](_bmad-output/2-version-revue/prd-datacarbu.md) |
+| Architecture (décisions AD-1 à AD-14, lots M1 à M6) | [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md), [schéma actuel](docs/architecture/architecture_actuelle.png) |
+| Fiches de décision (ADR-001 à 010) | [docs/architecture/decisions/](docs/architecture/decisions/README.md) |
+| Charte graphique et maquettes | [docs/charte/CHARTE.md](docs/charte/CHARTE.md), [docs/maquettes/](docs/maquettes/README.md) |
+| Feuille de route (epics, stories, jalons, risques) | [docs/feuille-de-route/FEUILLE_DE_ROUTE.md](docs/feuille-de-route/FEUILLE_DE_ROUTE.md) |
+| Mise en production pas à pas | [docs/runbook/RUNBOOK_MISE_EN_PLACE.md](docs/runbook/RUNBOOK_MISE_EN_PLACE.md) |
+
+Le PRD date d'avant le passage au MVP : l'e-mail du matin (E03) en est sorti (AD-1). En cas de conflit, l'architecture fait foi.
+
+## Stack
+
+- **Données (Python 3.14)** : chargeur idempotent, pipeline planifié (flux officiel toutes les 10 min, fichier annuel à 7 h,
+  prévisions le lundi), pandas, scikit-learn, psycopg 3. Service Flask des graphiques (transitoire, voir AD-3).
+- **Base** : PostgreSQL 18 — le **contrat** entre Python et le web.
+- **Web (Node 24)** : Next.js 16 (App Router) + React 19, TypeScript strict, `pg` sans ORM, Leaflet, Recharts. Tests : Vitest.
+- **Production** : VPS OVHcloud (Debian 13) + Coolify ; GitHub (un seul dépôt, ADR-010).
+
+```text
+etl/            Python : seul à écrire dans la base (chargeur, automatisation/, migrations/, app_flotte/)
+web/            Next.js : lecture seule (app/ pages et /api/v1, components/, lib/, tests/)
+deploiement/    scripts serveur, DNS, GitHub, migration de la base
+docs/           architecture, charte, maquettes, feuille de route, runbook
+_bmad-output/   brief, PRD, journal de revue
+```
+
+## Commandes
+
+| Besoin | Commande |
+|---|---|
+| Installer | `python3 -m venv .venv && .venv/bin/pip install -r etl/requirements.txt` ; `cd web && npm ci` |
+| Configurer | copier `etl/.env.example` → `etl/.env` et `web/.env.example` → `web/.env.local` |
+| Lancer tout | `bash lancer_app.sh` → http://localhost:3000 |
+| Développer le site | `cd web && npm run dev` |
+| Tester le web | `cd web && npm test && npm run typecheck` |
+| Tester Python | `cd etl && ../.venv/bin/python -m pytest` (suite à créer : US-03) |
+| Charger le flux maintenant | `cd etl && ../.venv/bin/python automatisation/mise_a_jour.py temps_reel` |
+| Secrets | `gitleaks git . --no-banner` avant chaque push |
+| Déployer | **jamais à la main** : fusion sur `main` → staging ; PR `main` → `production` → prod (Coolify) |
+
+## Conventions
+
+- **Langue** : code métier, base, routes et JSON en **français**, `snake_case` côté base et API, `camelCase` en TypeScript.
+  → Le domaine (station, prix, carburant) est français ; traduire crée deux vocabulaires pour une seule chose.
+- **Accès base** : SQL écrit à la main et **paramétré** (`$1`, `%s`), jamais de concaténation.
+  → Injection SQL impossible ; même pratique en Python et en Node.
+- **Validation** : tout paramètre d'API est validé (`lib/prix.ts`) avant d'aller en base ; erreur = code HTTP + `{"erreur": "..."}`.
+  → Un format d'erreur unique simplifie l'interface et les tests.
+- **Dates** : base en heure de Paris sans fuseau ; API en ISO 8601 ; affichage `15/12/2026`. Prix : `1,968 €`.
+  → C'est le format de la source officielle ; le convertir partout serait une source d'erreurs.
+- **Branches** : `type/US-xx-description-courte` (ex. `feat/US-07-vue-prix-valide`).
+  → Chaque branche se rattache à une story du tableau.
+- **Commits** : Conventional Commits en français : `feat(web): exclure les stations fermées (US-07)`.
+  Types : `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `ci`. Portée : `web`, `etl`, `base`, `deploiement`, `docs`.
+  → Historique lisible, lien direct avec la story, et notes de version générables.
+- **Pull requests** : une story = une PR, petite (< 400 lignes hors fichiers générés), modèle `.github/pull_request_template.md`.
+  → Une petite PR se relit vraiment ; une grosse se valide sans être lue.
+
+## Règles à ne jamais enfreindre
+
+1. **Aucun secret dans le dépôt** : ni mot de passe, ni clé d'API, ni adresse de serveur, ni `.env`. Les valeurs vont dans
+   `etl/.env`, `web/.env.local` (ignorés) ou dans Coolify ; les exemples gardent des valeurs fictives.
+   → Un secret poussé est public pour toujours (forks, caches) ; gitleaks bloque la PR, mais la règle passe avant l'outil.
+   Si un secret fuit : le révoquer d'abord, nettoyer l'historique ensuite.
+2. **Aucune modification directe de la production** : pas de SSH pour éditer, pas de requête manuelle en base de prod,
+   pas de push sur `main` ou `production`. Tout passe par PR relue → staging → promotion.
+   → Un changement non tracé ne peut ni être relu ni être annulé ; staging attrape ce que les tests ratent.
+3. **Aucune écriture en base hors des voies prévues** : le **schéma** ne change que par un script versionné dans
+   `etl/migrations/` (précédé d'un `pg_dump`, INV-7) ; les **données** ne sont écrites que par le chargeur et le calcul
+   des prévisions. Le web est en lecture seule (rôle `datacarbu_lecture`).
+   → Une seule voie d'écriture = un état reproductible (INV-1) et une base reconstructible depuis les scripts.
+4. **Respect strict de la charte et des maquettes validées** : couleurs, police, formes de [CHARTE.md](docs/charte/CHARTE.md) ;
+   pas de composant « générique » (Tailwind par défaut, ombres, dégradés, rouge/vert, thème sombre) ;
+   pas de nouvel écran sans maquette dans `docs/maquettes/`.
+   → Le gestionnaire doit lire la page en 5 secondes au dépôt ; l'identité et l'accessibilité (INV-8) en dépendent.
+5. **Tests obligatoires** pour toute nouvelle fonctionnalité ou correction : au moins un test qui échoue sans le changement.
+   Règles métier (INV-2 à INV-5) testées sur un jeu de données figé.
+   → Sans test, un agent « corrige » une règle sans le savoir ; le test rend la règle exécutable.
+6. **Invariants du PRD intouchables** sans décision écrite : prix ≤ 14 jours, entre 0,30 et 4,00 €, station fermée exclue,
+   « stable » si la variation prévue < erreur du modèle, date des données toujours visible.
+   → Ce sont eux qui rendent la consigne fiable (objectif O1).
+7. **Pas de nouvelle dépendance ni de nouveau service** sans le justifier dans la PR (et une fiche ADR si c'est structurant).
+   → Chaque dépendance est du code à surveiller ; le MVP tient sur un seul VPS.
+
+## Comment travailler (agents)
+
+- Lire la story (issue GitHub) et ses critères d'acceptation **avant** de coder ; ne pas élargir le périmètre.
+- Vérifier le code existant avant d'en écrire : la plupart des briques existent déjà (`web/lib/`, `etl/synthese_lib.py`).
+- Ne jamais afficher un secret : masquer les chaînes de connexion (`sed -E 's#(://[^:@/]*:)[^@]*@#\1[MASQUÉ]@#'`).
+- Ne pas commiter ni pousser sans demande explicite ; ne rien créer sur GitHub, OVH ou Coolify sans accord.
+- En cas de doute sur une règle métier : demander, ne pas deviner.
+
+## Définition de « terminé » (Definition of Done)
+
+Une story passe dans la colonne **Terminé** seulement si :
+
+- [ ] tous ses critères d'acceptation sont vérifiés (et la vérification est décrite dans la PR) ;
+- [ ] les tests existent, passent en local et dans la CI (`npm test`, `typecheck`, `pytest`, gitleaks) ;
+- [ ] la PR est relue et approuvée par **un autre membre**, puis fusionnée sur `main` ;
+- [ ] le déploiement sur **staging** a réussi et la fonctionnalité y a été vérifiée à la main ;
+- [ ] la charte est respectée (capture d'écran dans la PR pour tout changement visible) ;
+- [ ] la documentation touchée est à jour (README, CLAUDE.md, architecture si une décision change) ;
+- [ ] aucune dette cachée : tout reste-à-faire est une nouvelle issue liée.
+
+→ « Terminé » veut dire « utilisable par le pilote en staging », pas « le code compile ».
+
+## Mettre à jour ce fichier
+
+Versionné, modifié par PR comme le code. À relire à chaque fin de sprint : une règle que l'agent n'applique pas
+est soit mal écrite, soit inutile. Garder sous 200 lignes ; déplacer le détail dans `web/CLAUDE.md` ou `etl/CLAUDE.md`.

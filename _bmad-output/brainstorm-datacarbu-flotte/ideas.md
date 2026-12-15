@@ -1,0 +1,132 @@
+---
+topic: 'DataCarbu : que doit devenir l''outil pour le gestionnaire de flotte ?'
+goal: Faire émerger les besoins et les pistes d'évolution de DataCarbu (données carburants -> économies pour une flotte), comme base du product brief puis du PRD
+mode: autonomous
+created: 2026-12-15T11:55
+status: complete
+---
+
+- (technique) started Job to Be Done — à quoi le gestionnaire de flotte « embauche » DataCarbu ?
+- (idea by coach) JTBD central : « dépenser moins en carburant sans que mes chauffeurs perdent du temps », pas « voir des courbes »
+- (idea by coach) JTBD 2 : savoir chaque matin OÙ faire le plein sur les tournées du jour (consigne actionnable, pas un tableau)
+- (idea by coach) JTBD 3 : décider QUAND faire le plein (aujourd'hui ou attendre la baisse prévue sur 7 jours)
+- (idea by coach) JTBD 4 : justifier le budget carburant auprès de la direction (rapport mensuel chiffré)
+- (idea by coach) JTBD 5 : repérer les chauffeurs qui font le plein sur autoroute (environ +15 c€/L mesurés) et changer la règle
+- (idea by coach) JTBD 6 : anticiper une rupture locale (station sans gazole) avant d'envoyer un camion
+- (idea by coach) JTBD 7 : comparer le coût réel payé (cartes carburant) au meilleur prix disponible ce jour-là
+- (idea by coach) Consigne du jour envoyée par SMS / e-mail aux chauffeurs plutôt qu'un site à consulter
+- (idea by coach) Liste « stations recommandées » par dépôt ou par zone de tournée, mise à jour quotidiennement
+- (idea by coach) Seuil d'alerte : prévenir le gestionnaire quand le prix départemental dépasse son budget de X c€/L
+- (idea by coach) Calculateur d'économie annuelle par véhicule (litres/an x écart de prix) déjà esquissé dans le site, à généraliser
+- (idea by coach) Mode « tournée » : saisir un itinéraire et obtenir les 3 stations les moins chères à moins de 2 km du trajet
+- (idea by coach) Indicateur unique « prix cible du jour » par carburant et département, au lieu de plusieurs graphiques
+- (idea by coach) Historique des recommandations suivies / non suivies pour mesurer l'économie réellement obtenue
+- (idea by coach) Export CSV / Excel pour le contrôle de gestion
+- (idea by coach) Prise en compte des horaires d'ouverture et des services (automate 24/24, poids lourds) dans la recommandation
+- (idea by coach) Filtrer les stations accessibles aux poids lourds / utilitaires (gabarit, piste PL)
+- (idea by coach) Alternative E85 / GPLc : simuler le gain si une partie de la flotte passait à un autre carburant
+- (idea by coach) Comparer départements de dépôt : où implanter un futur dépôt du point de vue du coût carburant
+- (idea by coach) Prévision à 7 jours affichée comme « acheter maintenant / attendre » avec un niveau de confiance
+- (idea by coach) Expliquer en une phrase POURQUOI le prix bouge (Brent, taxes, marge) pour rassurer la direction
+- (idea by coach) Tableau de bord mobile pour le gestionnaire en déplacement (déjà responsive, à valider sur le terrain)
+- (idea by coach) Multi-flottes / multi-sites : un compte par entreprise avec ses dépôts et ses véhicules
+- (idea by coach) Notification quand une station habituelle ferme définitivement (table fermeture : 2 462 lignes)
+- (idea by coach) Score de fiabilité de chaque prix (date de mise à jour, station qui ne met jamais à jour)
+- (technique) started Build on What Works — amplifier ce qui fonctionne déjà
+- (idea by coach) Le chargeur idempotent marche (10,5 M prix, relançable) : l'exposer comme service de données réutilisable par d'autres équipes
+- (idea by coach) La mise à jour quotidienne launchd marche : la porter sur un serveur (cron / conteneur) pour ne plus dépendre du Mac
+- (idea by coach) Le flux instantané (API live) marche dans l'app : l'utiliser aussi comme source du chargeur (tâche en pause)
+- (idea by coach) API Géo : rafraîchir les communes et rattacher les 9 stations sans commune
+- (idea by coach) API Adresse : géocoder les 69 stations sans coordonnées, avec une table de cache
+- (idea by coach) Le modèle de prévision bat la référence naïve (MAE 2,18 vs 2,50 c€/L) : l'afficher avec cette preuve, pas comme une certitude
+- (idea by coach) Recalcul hebdomadaire des prévisions : passer en quotidien si le coût le permet
+- (idea by coach) Le rapport statistique (Mann-Whitney, Holm) est solide : en tirer 3 messages simples pour la direction
+- (idea by coach) La charte graphique stricte (accessibilité, sans rouge/vert) : la formaliser en fichier de règles pour les agents IA
+- (idea by coach) Le vérificateur d'installation : l'étendre en contrôle de santé quotidien (données à jour ? prévisions récentes ?)
+- (idea by coach) Les logs de chargement (chargement_log) : afficher un bandeau « données à jour au … » dans l'app
+- (idea by coach) Le notebook de synthèse : le garder comme référence d'analyse, l'app comme produit
+- (idea by coach) Les tests manuels faits à la main (routes Flask 200/400) : les transformer en tests automatisés
+- (idea by coach) Mettre le projet sous Git (il ne l'est pas) : condition de base pour travailler avec des agents IA
+- (idea by coach) La sauvegarde avant migration a sauvé la mise : automatiser une sauvegarde hebdomadaire de la base
+- (idea by coach) Le site Flask est déjà interactif : ajouter une page « mes stations » enregistrée par l'utilisateur
+- (idea by coach) Le cache pickle accélère l'app : le remplacer par des vues matérialisées PostgreSQL rafraîchies après chargement
+- (idea by coach) Les ruptures sont déjà suivies : en faire une alerte proactive par département
+- (idea by coach) Le diagnostic Brent / taxes existe : l'enrichir avec le taux de change euro/dollar
+- (idea by coach) L'historique depuis 2025 est chargé : charger 2007-2024 pour des prévisions saisonnières plus robustes
+- (idea by coach) Les tests statistiques par région : en tirer une carte des départements « chers » et « bon marché »
+- (idea by coach) Réutiliser le lanceur « Lancer le site.command » comme modèle d'installation en un clic pour les autres postes
+- (idea by coach) Documenter dans le README ce qui marche, comme base des specs de référence (OpenSpec / BMAD)
+- (technique) started Worst Possible Idea — les pires idées, puis leur inverse
+- (idea by coach) PIRE : recommander une station fermée depuis 3 mois -> INVERSE : exclure toute station sans mise à jour depuis 14 jours et toute station fermée
+- (idea by coach) PIRE : afficher un prix de 0,01 € saisi par erreur comme « meilleur prix » -> INVERSE : bornes de plausibilité (0,3-4 €) et écart à la médiane locale
+- (idea by coach) PIRE : prévision présentée comme certaine et fausse de 10 c€ -> INVERSE : toujours afficher l'erreur moyenne et un intervalle
+- (idea by coach) PIRE : le chargement échoue en silence pendant une semaine -> INVERSE : alerte si aucune donnée OK depuis 36 h
+- (idea by coach) PIRE : envoyer un 38 tonnes dans une station sans piste poids lourds -> INVERSE : filtre gabarit obligatoire pour les PL
+- (idea by coach) PIRE : détour de 20 km pour économiser 3 c€ -> INVERSE : calculer l'économie NETTE (litres x écart - coût du détour)
+- (idea by coach) PIRE : une alerte par minute -> INVERSE : un seul récapitulatif quotidien, alertes rares et seuillées
+- (idea by coach) PIRE : mot de passe de la base dans le code -> INVERSE : secrets dans .env, jamais versionnés (déjà le cas, à garder)
+- (idea by coach) PIRE : tout re-spécifier avant de toucher une ligne -> INVERSE : specs courtes par changement
+- (idea by coach) PIRE : un agent IA modifie le schéma de la base sans sauvegarde -> INVERSE : migration = sauvegarde + relecture humaine obligatoires
+- (idea by coach) PIRE : interface pleine de jargon statistique -> INVERSE : une consigne en français simple, les détails derrière un lien
+- (idea by coach) PIRE : app accessible seulement sur le Mac du développeur -> INVERSE : déploiement serveur avec accès authentifié
+- (idea by coach) PIRE : données personnelles des chauffeurs collectées sans raison -> INVERSE : aucune donnée nominative tant qu'elle n'est pas nécessaire (RGPD)
+- (idea by coach) PIRE : dépendre d'une API non documentée qui change -> INVERSE : source officielle + repli sur le flux XML quotidien
+- (idea by coach) PIRE : ignorer les DOM-TOM ou la Corse -> INVERSE : tester les codes département 2A/2B et 97x
+- (idea by coach) PIRE : promettre « 3 300 €/an d'économie » sans dire d'où vient le chiffre -> INVERSE : afficher l'hypothèse (litres, écart) et la rendre modifiable
+- (idea by coach) PIRE : app lente car elle recalcule 10 M de lignes à chaque clic -> INVERSE : agrégats pré-calculés après chaque chargement
+- (idea by coach) PIRE : personne ne sait qui valide une évolution -> INVERSE : un responsable produit nommé, une colonne « spec validée »
+- (idea by coach) PIRE : copier un concurrent existant -> INVERSE : se différencier par la prévision et la consigne flotte
+- (idea by coach) PIRE : afficher des prix d'hier comme ceux d'aujourd'hui -> INVERSE : date de mise à jour visible sur chaque prix
+- (idea by coach) PIRE : supprimer l'historique pour gagner de la place -> INVERSE : partitionner par année, garder l'historique
+- (idea by coach) PIRE : aucune mesure de l'usage -> INVERSE : suivre combien de consignes sont consultées/copiées (sans traceur tiers)
+- (technique) started SCAMPER — transformer l'existant selon 7 angles
+- (idea by coach) S (Substituer) : remplacer le Mac + launchd par un petit serveur ou un conteneur Docker planifié
+- (idea by coach) S : remplacer les caches pickle par des tables d'agrégats dans PostgreSQL
+- (idea by coach) C (Combiner) : combiner prix + itinéraires des tournées pour une recommandation sur trajet
+- (idea by coach) C : combiner prévision + seuil budget pour une alerte « fais le plein aujourd'hui »
+- (idea by coach) C : combiner les cartes carburant de la flotte (relevés de transactions) avec les prix publics pour mesurer l'écart payé
+- (idea by coach) A (Adapter) : adapter le principe des alertes de prix des comparateurs de billets d'avion au carburant
+- (idea by coach) A : adapter l'app au format d'une page imprimable hebdomadaire pour les dépôts sans écran
+- (idea by coach) M (Modifier) : passer la prévision de 7 jours à 3 jours si l'erreur diminue fortement
+- (idea by coach) M : afficher par défaut le département du dépôt de l'utilisateur, pas la France entière
+- (idea by coach) P (Autre usage) : vendre ou partager l'indice de prix départemental à d'autres PME
+- (idea by coach) P : utiliser les données de ruptures pour un indicateur de tension d'approvisionnement
+- (idea by coach) P : servir de support pédagogique (statistiques, tests) pour la formation interne
+- (idea by coach) E (Éliminer) : supprimer les graphiques peu consultés, garder la consigne + 1 courbe
+- (idea by coach) E : éliminer les étapes manuelles d'installation (un seul script ou conteneur)
+- (idea by coach) E : supprimer la dépendance au notebook pour les prévisions (script Python planifié)
+- (idea by coach) R (Inverser) : au lieu que le gestionnaire vienne chercher l'info, l'info vient à lui (e-mail du matin)
+- (idea by coach) R : au lieu de prédire le prix, prédire le meilleur jour de la semaine pour faire le plein
+- (idea by coach) R : demander aux chauffeurs de signaler un prix erroné (boucle de retour)
+- (idea by coach) Idée transversale : API REST interne de DataCarbu pour que d'autres outils (ERP, logiciel de tournées) consomment la consigne
+- (idea by coach) Idée transversale : mode hors connexion pour la consigne du jour (page en cache sur mobile)
+- (idea by coach) Idée transversale : comparaison avant/après sur 3 mois pour prouver l'économie (A/B par dépôt)
+- (idea by coach) Idée transversale : intégrer le prix de l'électricité des bornes pour une future flotte électrique
+- (idea by coach) Idée transversale : rapport mensuel PDF automatique pour la direction
+- (idea by coach) Idée transversale : accessibilité vérifiée (WCAG AA) comme critère d'acceptation systématique
+- (idea by coach) Idée transversale : journal des décisions produit (ADR courts) dans le dépôt
+- (question by coach) Question ouverte : qui est vraiment l'utilisateur — un gestionnaire de flotte réel interrogé, ou un persona supposé ?
+- (question by coach) Question ouverte : taille de la flotte cible (10 véhicules ? 500 ?) — change tout le calcul d'économie
+- (question by coach) Question ouverte : les chauffeurs ont-ils une carte carburant liée à un réseau (Total, AS24…) qui limite le choix des stations ?
+- (question by coach) Question ouverte : budget et hébergement disponibles pour un serveur
+- (question by coach) Question ouverte : l'économie de 3 300 €/an repose sur quelles hypothèses de litres et d'écart ?
+- (question by coach) Réduire le risque : interroger 2-3 gestionnaires de flotte avant d'écrire le PRD (Design Thinking ponctuel)
+- (insight by coach) Groupe A « Consigne actionnable » : où et quand faire le plein, alertes, e-mail du matin, économie nette
+- (insight by coach) Groupe B « Fiabilité des données » : fraîcheur, plausibilité, ruptures, fermetures, API live/Géo/Adresse, alerte de chargement
+- (insight by coach) Groupe C « Preuve de valeur » : économie mesurée, rapport direction, avant/après, hypothèses visibles
+- (insight by coach) Groupe D « Industrialisation » : Git, tests, serveur, sauvegardes, agrégats SQL, accès authentifié
+- (insight by coach) Groupe E « Paris » à plus long terme : itinéraires, cartes carburant, multi-flottes, électrique, API interne, revente d'indice
+- (decision by coach) MUST (impact fort, effort faible-moyen) : fiabilité des prix recommandés (fraîcheur 14 j, plausibilité, stations fermées exclues) + date visible
+- (decision by coach) MUST : mettre le projet sous Git + tests automatisés minimum avant d'ajouter des fonctions avec des agents IA
+- (decision by coach) MUST : finir l'intégration API Géo / Adresse dans le chargement (rattacher 9 stations, géocoder 69)
+- (decision by coach) MUST : alerte si le chargement quotidien n'a rien produit depuis 36 h
+- (decision by coach) SHOULD : consigne du jour par département de dépôt + récapitulatif e-mail quotidien
+- (decision by coach) SHOULD : économie nette avec hypothèses modifiables (litres/an, écart) affichées
+- (decision by coach) SHOULD : rapport mensuel pour la direction
+- (decision by coach) COULD : recommandation sur itinéraire, filtre poids lourds, carte des départements
+- (decision by coach) WON'T (cette fois) : multi-flottes, rapprochement cartes carburant, électrique, revente d'indice — à revoir après validation utilisateur
+- (decision by coach) Décision : valider le besoin auprès d'au moins un gestionnaire de flotte réel avant de figer le PRD
+- (insight by coach) Fil rouge : DataCarbu a déjà les données et les analyses ; ce qui manque, c'est la CONFIANCE (données fiables, preuve d'économie) et la CONSIGNE (actionnable, poussée)
+- (insight by coach) Lien non évident : la fiabilité des données (groupe B) est la condition de la consigne (groupe A) — une mauvaise recommandation détruit la confiance plus vite que dix bonnes ne la construisent
+- (insight by coach) Lien non évident : l'industrialisation (Git, tests) n'est pas un « plus » technique, c'est ce qui rend sûr le travail avec des agents IA
+- (insight by coach) Limite de la séance : 100 % des idées viennent de l'IA (mode « Idéer pour moi »), sans utilisateur réel — à confronter à l'équipe et au gestionnaire de flotte

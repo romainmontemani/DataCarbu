@@ -1,0 +1,48 @@
+champ,type,libelle
+id,int,id
+latitude,text,latitude
+longitude,text,longitude
+cp,text,Code postal
+pop,text,pop
+adresse,text,Adresse
+ville,text,Ville
+horaires,text,horaires
+services,text,services
+prix,text,prix
+rupture,text,rupture
+geom,geo_point_2d,geom
+gazole_maj,datetime,Prix Gazole mis à jour le
+gazole_prix,double,Prix Gazole
+sp95_maj,datetime,Prix SP95 mis à jour le
+sp95_prix,double,Prix SP95
+e85_maj,datetime,Prix E85 mis à jour le
+e85_prix,double,Prix E85
+gplc_maj,datetime,Prix GPLc mis à jour le
+gplc_prix,double,Prix GPLc
+e10_maj,datetime,Prix E10 mis à jour le
+e10_prix,double,Prix E10
+sp98_maj,datetime,Prix SP98 mis à jour le
+sp98_prix,double,Prix SP98
+e10_rupture_debut,datetime,Début rupture e10 (si temporaire)
+e10_rupture_type,text,Type rupture e10
+sp98_rupture_debut,datetime,Début rupture sp98 (si temporaire)
+sp98_rupture_type,text,Type rupture sp98
+sp95_rupture_debut,datetime,Début rupture sp95 (si temporaire)
+sp95_rupture_type,text,Type rupture sp95
+e85_rupture_debut,datetime,Début rupture e85 (si temporaire)
+e85_rupture_type,text,Type rupture e85
+gplc_rupture_debut,datetime,Début rupture GPLc (si temporaire)
+gplc_rupture_type,text,Type rupture GPLc
+gazole_rupture_debut,datetime,Début rupture gazole (si temporaire)
+gazole_rupture_type,text,Type rupture gazole
+carburants_disponibles,text,Carburants disponibles
+carburants_indisponibles,text,Carburants indisponibles
+carburants_rupture_temporaire,text,Carburants en rupture temporaire
+carburants_rupture_definitive,text,Carburants en rupture definitive
+horaires_automate_24_24,text,Automate 24-24 (oui/non)
+services_service,text,Services proposés
+departement,text,Département
+code_departement,text,code_departement
+region,text,Région
+code_region,text,code_region
+horaires_jour,text,horaires détaillés
