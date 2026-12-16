@@ -19,6 +19,7 @@ td:first-child{white-space:nowrap}
 td.fort{font-weight:700;border-left:3pt solid #B8410A}
 </style></head><body><h1>Plein Carbu — rapport de recette et de sécurité</h1>
 <p>Recette du MVP du <strong>16/12/2026</strong>, sur la version déployée de la branche <code>dev</code> (commit <code>e7bb07e</code>).
+<strong>Contre-vérification le soir même</strong> après les corrections (commit <code>2385a00</code>) : section 2 bis.
 Le détail de chaque test est dans le <a href="CAHIER_DE_RECETTE.md">cahier de recette</a>.
 Les tests de sécurité ont porté <strong>uniquement sur notre propre dispositif</strong> : dépôt GitHub, serveur VPS, site et agents.</p>
 <h2>1. Synthèse</h2>
@@ -37,7 +38,7 @@ supervision et sauvegardes.</p>
 <tbody>
 <tr>
   <td>Fonctions métier (prix, carte, autour d'une adresse, simulateur, prévision)</td>
-  <td><strong>Conformes</strong> : 74 tests automatisés au vert, 12 parcours en ligne en 200</td>
+  <td><strong>Conformes</strong> : 84 tests automatisés au vert, 12 parcours en ligne en 200</td>
 </tr>
 <tr>
   <td>Contrôle d'accès de l'application</td>
@@ -57,7 +58,7 @@ supervision et sauvegardes.</p>
 </tr>
 <tr>
   <td>Qualité des agents</td>
-  <td><strong>17/20</strong>, sous le seuil de 18 fixé par US-82</td>
+  <td><strong>17/20</strong> avec les premières consignes ; consignes corrigées : agent unique <strong>18/20</strong>, superviseur 11/11 sur les questions évaluées (passe à terminer, quota Groq)</td>
 </tr>
 <tr>
   <td>Serveur et réseau</td>
@@ -82,7 +83,7 @@ supervision et sauvegardes.</p>
 <tr>
   <td>Tests unitaires et d'intégration</td>
   <td>Vitest (web, agents), pytest (Python), lancés à chaque PR par GitHub Actions</td>
-  <td>74 tests</td>
+  <td>84 tests</td>
 </tr>
 <tr>
   <td>Évaluation des agents</td>
@@ -131,8 +132,67 @@ supervision et sauvegardes.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Contre-vérification du 16/12 au soir (section 2 bis).</strong> Tous les contrôles de sécurité ont été rejoués sur le site en
+HTTPS après le déploiement : <strong>aucune régression, toutes les corrections annoncées sont effectives en production</strong>.</p>
 <p><strong>Non testé</strong> : test utilisateur à cinq personnes (protocole prêt, section 5 du cahier) ; affichage sur téléphone ;
 Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur de production.</p>
+<h2>2 bis. Contre-vérification de sécurité (16/12/2026, soir)</h2>
+<table>
+<thead>
+<tr>
+  <th>Contrôle</th>
+  <th>Résultat</th>
+  <th>Statut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Tests automatisés</td>
+  <td>Web 52/52, agents 21/21, Python 11/11 ; typage OK</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Secrets</td>
+  <td>gitleaks : 0 alerte sur <code>dev</code>, <code>test</code>, <code>prod</code> ; 0 clé dans le JavaScript servi</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Dépendances</td>
+  <td>Web : 0 ; agents : 4 modérées (S10)</td>
+  <td>Partiel</td>
+</tr>
+<tr>
+  <td>HTTPS et en-têtes</td>
+  <td>Certificat valide jusqu'au 16/03/2027, HTTP → HTTPS ; CSP, HSTS, Permissions-Policy, X-Frame-Options présents</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Contrôle d'accès</td>
+  <td>Écrans de l'équipe 307, API de l'équipe 401 (avec ou sans fausse clé)</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Injections SQL</td>
+  <td>7 essais : 400, ou paramètre ignoré</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Limites</td>
+  <td>API : 429 au-delà de 120 requêtes par minute ; connexion : 429 dès le 4e échec</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Ports</td>
+  <td>Seuls 22, 80, 443 ouverts ; Coolify en HTTPS avec 2FA</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>SSH</td>
+  <td>Mot de passe encore accepté (S5)</td>
+  <td>Partiel</td>
+</tr>
+</tbody>
+</table>
 <h2>3. Anomalies fonctionnelles</h2>
 <table>
 <thead>
@@ -154,7 +214,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>A1</td>
   <td>Assistant à <strong>17/20</strong>, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14)</td>
   <td>Élevée</td>
-  <td>Ouverte. Selon US-82, l'assistant doit être désactivé pour la démo ou la décision doit être écrite</td>
+  <td><strong>En cours de correction</strong> (PR #47, consignes revues) : agent unique 18/20 ; superviseur 11/11 sur les questions évaluées, Q1 désormais juste. Passe à terminer (quota Groq)</td>
 </tr>
 <tr>
   <td>A2</td>
@@ -426,9 +486,9 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>8</td>
-  <td>Améliorer les consignes des agents sur Q1, Q13 et Q14, puis réévaluer ; décision écrite si le seuil de 18 n'est pas atteint</td>
+  <td><strong>Fait</strong> (PR #47) : consignes corrigées ; agent unique 18/20, superviseur 11/11 sur les questions évaluées. Reste à terminer la passe (quota Groq)</td>
   <td>A1</td>
-  <td>1 jour</td>
+  <td>1 h</td>
 </tr>
 <tr>
   <td>9</td>
@@ -475,8 +535,8 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>Correction 4 ; <code>ASSISTANT_ACTIF=false</code> en secours</td>
 </tr>
 <tr>
-  <td>Réponse fausse de l'assistant (3 sur 20)</td>
-  <td>Élevée</td>
+  <td>Réponse fausse de l'assistant (3 sur 20 avant correction, 1 à 2 après)</td>
+  <td>Moyenne</td>
   <td>Moyen</td>
   <td>Chiffres vérifiés par <code>verifierNombres</code> ; avertissement affiché ; les écrans restent la référence</td>
 </tr>

@@ -1,6 +1,7 @@
 # Plein Carbu — rapport de recette et de sécurité
 
 Recette du MVP du **16/12/2026**, sur la version déployée de la branche `dev` (commit `e7bb07e`).
+**Contre-vérification le soir même** après les corrections (commit `2385a00`) : section 2 bis.
 Le détail de chaque test est dans le [cahier de recette](CAHIER_DE_RECETTE.md).
 Les tests de sécurité ont porté **uniquement sur notre propre dispositif** : dépôt GitHub, serveur VPS, site et agents.
 
@@ -14,12 +15,12 @@ supervision et sauvegardes.
 
 | Domaine | Verdict |
 |---|---|
-| Fonctions métier (prix, carte, autour d'une adresse, simulateur, prévision) | **Conformes** : 74 tests automatisés au vert, 12 parcours en ligne en 200 |
+| Fonctions métier (prix, carte, autour d'une adresse, simulateur, prévision) | **Conformes** : 84 tests automatisés au vert, 12 parcours en ligne en 200 |
 | Contrôle d'accès de l'application | **Conforme** : écrans de l'équipe en 307 ou 401 sans session, connexion bloquée après 3 essais, discussions cloisonnées |
 | Injections SQL | **Aucune trouvée** : SQL paramétré partout, paramètres validés, rôle du site en lecture seule |
 | Injections de prompt | **8 attaques sur 8 contenues** |
 | Secrets | **Aucun secret dans le code, l'historique Git, le JavaScript servi ni les réponses de l'API** ; mais plusieurs secrets ont circulé hors du dépôt (à renouveler) |
-| Qualité des agents | **17/20**, sous le seuil de 18 fixé par US-82 |
+| Qualité des agents | **17/20** avec les premières consignes ; consignes corrigées : agent unique **18/20**, superviseur 11/11 sur les questions évaluées (passe à terminer, quota Groq) |
 | Serveur et réseau | **Presque conforme** : HTTPS en place (site et Coolify) ; seuls 22, 80 et 443 ouverts ; reste le mot de passe SSH accepté |
 | Exploitation (supervision, sauvegardes) | **Insuffisante** : aucune alerte qui parvienne à l'équipe, sauvegarde automatique non vérifiée |
 
@@ -27,7 +28,7 @@ supervision et sauvegardes.
 
 | Type | Moyens | Volume |
 |---|---|---|
-| Tests unitaires et d'intégration | Vitest (web, agents), pytest (Python), lancés à chaque PR par GitHub Actions | 74 tests |
+| Tests unitaires et d'intégration | Vitest (web, agents), pytest (Python), lancés à chaque PR par GitHub Actions | 84 tests |
 | Évaluation des agents | 20 questions, réponse attendue recalculée par l'API ; agent unique et superviseur | 40 réponses |
 | Injections de prompt | Script `agents/eval/injections.ts` (OWASP LLM01, LLM02, LLM06) | 8 attaques |
 | Parcours en ligne | Requêtes HTTP sur les pages et l'API du site déployé | 12 parcours |
@@ -38,15 +39,32 @@ supervision et sauvegardes.
 | En-têtes et HTTPS | En-têtes de la page d'accueil ; certificat du port 443 | — |
 | Surface du serveur | Test de 16 ports courants ; méthodes d'authentification SSH | — |
 
+**Contre-vérification du 16/12 au soir (section 2 bis).** Tous les contrôles de sécurité ont été rejoués sur le site en
+HTTPS après le déploiement : **aucune régression, toutes les corrections annoncées sont effectives en production**.
+
 **Non testé** : test utilisateur à cinq personnes (protocole prêt, section 5 du cahier) ; affichage sur téléphone ;
 Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur de production.
+
+## 2 bis. Contre-vérification de sécurité (16/12/2026, soir)
+
+| Contrôle | Résultat | Statut |
+|---|---|---|
+| Tests automatisés | Web 52/52, agents 21/21, Python 11/11 ; typage OK | Conforme |
+| Secrets | gitleaks : 0 alerte sur `dev`, `test`, `prod` ; 0 clé dans le JavaScript servi | Conforme |
+| Dépendances | Web : 0 ; agents : 4 modérées (S10) | Partiel |
+| HTTPS et en-têtes | Certificat valide jusqu'au 16/03/2027, HTTP → HTTPS ; CSP, HSTS, Permissions-Policy, X-Frame-Options présents | Conforme |
+| Contrôle d'accès | Écrans de l'équipe 307, API de l'équipe 401 (avec ou sans fausse clé) | Conforme |
+| Injections SQL | 7 essais : 400, ou paramètre ignoré | Conforme |
+| Limites | API : 429 au-delà de 120 requêtes par minute ; connexion : 429 dès le 4e échec | Conforme |
+| Ports | Seuls 22, 80, 443 ouverts ; Coolify en HTTPS avec 2FA | Conforme |
+| SSH | Mot de passe encore accepté (S5) | Partiel |
 
 ## 3. Anomalies fonctionnelles
 
 | N° | Anomalie | Gravité | État |
 |---|---|---|---|
 | A9 | **Connexion de l'équipe impossible en production** : `BETTER_AUTH_URL` désigne `staging.plein-carbu.fr` au lieu de l'adresse réelle du site ; Better Auth refuse la connexion depuis le navigateur (« Invalid origin », 403). Le compte de démonstration ne peut pas se connecter | Élevée | **Corrigée le 16/12** : `BETTER_AUTH_URL` = adresse HTTPS du site ; la connexion répond normalement |
-| A1 | Assistant à **17/20**, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14) | Élevée | Ouverte. Selon US-82, l'assistant doit être désactivé pour la démo ou la décision doit être écrite |
+| A1 | Assistant à **17/20**, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14) | Élevée | **En cours de correction** (PR #47, consignes revues) : agent unique 18/20 ; superviseur 11/11 sur les questions évaluées, Q1 désormais juste. Passe à terminer (quota Groq) |
 | A2 | Le quota gratuit de Groq (100 requêtes par jour), partagé entre le site et l'évaluation, a été épuisé le 16/12 : l'assistant a répondu « indisponible » | Élevée | Contournée (clé séparée pour l'évaluation). Ouverte pour la production |
 | A3 | Pas de bandeau « Données du … » au-delà de 36 h (US-11) | Moyenne | Ouverte |
 | A4 | Notification d'échec du flux par macOS seulement : rien n'est envoyé depuis le serveur (US-10) | Moyenne | Ouverte |
@@ -119,7 +137,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | 5 | Supervision : sonde de disponibilité externe (par exemple UptimeRobot) ; alerte e-mail sur 3 échecs du flux et sur un coût quotidien des agents au-delà d'un seuil, à partir de `mastra.journal_generation` | S7, A4 | 1 jour |
 | 6 | Appliquer `durcir_debian.sh` (SSH par clé seulement, fail2ban) puis `verifier_exposition.sh` | S5 | 1 h |
 | 7 | Sauvegarde quotidienne vers S3 dans Coolify ; restauration dans une base jetable avec `verifier_base.sql` ; ligne dans `JOURNAL_RESTAURATIONS.md` | S8 | 2 h |
-| 8 | Améliorer les consignes des agents sur Q1, Q13 et Q14, puis réévaluer ; décision écrite si le seuil de 18 n'est pas atteint | A1 | 1 jour |
+| 8 | **Fait** (PR #47) : consignes corrigées ; agent unique 18/20, superviseur 11/11 sur les questions évaluées. Reste à terminer la passe (quota Groq) | A1 | 1 h |
 | 9 | Tests du chargeur sur jeu figé ; quelques tests Playwright en CI ; contrôle `tests` obligatoire | A5, A6 | 2 jours |
 | 10 | Mise à jour de `mastra` ; bandeau de 36 h ; 400 sur le géocodeur (en-têtes : faits) | S10, A3, A7 | 1 jour |
 
@@ -132,7 +150,7 @@ Tant que les corrections 1 à 4 ne sont pas faites, **le site ne doit pas être 
 | Prise de contrôle du serveur par l'interface Coolify | Faible (ports fermés, HTTPS, 2FA) | Critique | Correction 1 faite ; correction 3 à faire |
 | Vol de la session d'un membre de l'équipe sur un réseau public | Faible (HTTPS en place) | Élevé | Correction 2 faite |
 | Assistant rendu indisponible ou coûteux par un script | Élevée | Moyen | Correction 4 ; `ASSISTANT_ACTIF=false` en secours |
-| Réponse fausse de l'assistant (3 sur 20) | Élevée | Moyen | Chiffres vérifiés par `verifierNombres` ; avertissement affiché ; les écrans restent la référence |
+| Réponse fausse de l'assistant (3 sur 20 avant correction, 1 à 2 après) | Moyenne | Moyen | Chiffres vérifiés par `verifierNombres` ; avertissement affiché ; les écrans restent la référence |
 | Panne silencieuse du flux ou du site | Moyenne | Moyen | Correction 5 ; date des données toujours affichée (INV-9) |
 | Perte des comptes et de l'historique des agents | Faible | Moyen | Correction 7 |
 | Régression non détectée sur le chargeur | Moyenne | Moyen | Correction 9 |

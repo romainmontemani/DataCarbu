@@ -55,3 +55,7 @@ agents/.env
 /export*.sql
 deploiement/base/*.local.sql*
 sauvegardes/
+
+# Copies créées par macOS ou iCloud (« fichier 2.ts ») : jamais dans le dépôt
+* 2.*
+* 3.*
