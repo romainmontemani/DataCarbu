@@ -66,7 +66,7 @@ que par le Dockerfile, pas par la CI.
 | Story | Critère d'acceptation | Test réalisé | Résultat attendu | Résultat obtenu | Statut |
 |---|---|---|---|---|---|
 | US-71 | Ports 22, 80, 443 seulement | Test de 16 ports courants depuis l'extérieur | 22, 80, 443 | **Aussi 8000 (Coolify), 6001, 6002** | Non conforme |
-| US-71 | Site et Coolify en HTTPS | `curl` et certificat du port 443 | Certificat valide | Site en **HTTP** ; certificat par défaut de Traefik | Non conforme |
+| US-71 | Site et Coolify en HTTPS | `curl` et certificat du port 443 | Certificat valide | Site en **HTTP** ; certificat par défaut de Traefik. **Corrigé le 16/12** : certificat Let's Encrypt (nom DuckDNS), redirection HTTP → HTTPS | Conforme |
 | US-72 | Base non publique ; 5432 fermé | Test du port 5432 | Fermé | Fermé | Conforme |
 | US-73 | Restauration testée et journalisée | `JOURNAL_RESTAURATIONS.md` | Une ligne | Restauration réelle du 16/12 (import de la sauvegarde dans la base de production : 12 tables, 10,5 M de prix) ; **journal vide, pas de sauvegarde S3 vérifiée** | Partiel |
 | US-74 | `dev` → staging, `prod` → production | Configuration Coolify | Deux environnements | **Un seul**, alimenté par `dev` | Partiel |

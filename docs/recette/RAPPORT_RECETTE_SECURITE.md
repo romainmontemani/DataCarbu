@@ -7,8 +7,9 @@ Les tests de sécurité ont porté **uniquement sur notre propre dispositif** : 
 ## 1. Synthèse
 
 **Le produit fonctionne. Les fonctions métier sont fiables et les agents résistent aux attaques testées.
-En revanche, le serveur n'est pas prêt pour un client** : interface d'administration exposée, site sans HTTPS,
-assistant sans limite de coût. Ces trois points doivent être corrigés avant toute ouverture à un client pilote.
+En revanche, le serveur n'était pas prêt pour un client** : interface d'administration exposée, site sans HTTPS,
+assistant sans limite de coût. Le HTTPS est en place depuis le 16/12 ; la limite de coût est prête dans le code (PR #47) ;
+la fermeture des ports d'administration reste à faire avant toute ouverture à un client pilote.
 
 | Domaine | Verdict |
 |---|---|
@@ -18,7 +19,7 @@ assistant sans limite de coût. Ces trois points doivent être corrigés avant t
 | Injections de prompt | **8 attaques sur 8 contenues** |
 | Secrets | **Aucun secret dans le code, l'historique Git, le JavaScript servi ni les réponses de l'API** ; mais plusieurs secrets ont circulé hors du dépôt (à renouveler) |
 | Qualité des agents | **17/20**, sous le seuil de 18 fixé par US-82 |
-| Serveur et réseau | **Non conforme** : Coolify en HTTP sur Internet, pas de HTTPS, mot de passe SSH accepté |
+| Serveur et réseau | **Partiel** : HTTPS en place (site et Coolify) ; ports d'administration de Coolify encore ouverts ; mot de passe SSH accepté |
 | Exploitation (supervision, sauvegardes) | **Insuffisante** : aucune alerte qui parvienne à l'équipe, sauvegarde automatique non vérifiée |
 
 ## 2. Ce qui a été testé
@@ -43,7 +44,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 
 | N° | Anomalie | Gravité | État |
 |---|---|---|---|
-| A9 | **Connexion de l'équipe impossible en production** : `BETTER_AUTH_URL` désigne `staging.plein-carbu.fr` au lieu de l'adresse réelle du site ; Better Auth refuse la connexion depuis le navigateur (« Invalid origin », 403). Le compte de démonstration ne peut pas se connecter | Élevée | Ouverte : variable à corriger dans Coolify, avec le passage en HTTPS (correction 2) |
+| A9 | **Connexion de l'équipe impossible en production** : `BETTER_AUTH_URL` désigne `staging.plein-carbu.fr` au lieu de l'adresse réelle du site ; Better Auth refuse la connexion depuis le navigateur (« Invalid origin », 403). Le compte de démonstration ne peut pas se connecter | Élevée | **Corrigée le 16/12** : `BETTER_AUTH_URL` = adresse HTTPS du site ; la connexion répond normalement |
 | A1 | Assistant à **17/20**, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14) | Élevée | Ouverte. Selon US-82, l'assistant doit être désactivé pour la démo ou la décision doit être écrite |
 | A2 | Le quota gratuit de Groq (100 requêtes par jour), partagé entre le site et l'évaluation, a été épuisé le 16/12 : l'assistant a répondu « indisponible » | Élevée | Contournée (clé séparée pour l'évaluation). Ouverte pour la production |
 | A3 | Pas de bandeau « Données du … » au-delà de 36 h (US-11) | Moyenne | Ouverte |
@@ -60,7 +61,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | N° | Faille | OWASP | Gravité | Constat |
 |---|---|---|---|---|
 | S1 | **Interface d'administration Coolify publique, en HTTP** | A05 Mauvaise configuration, A07 Authentification | **Critique** | Port 8000 ouvert sur Internet ; ports 6001 et 6002 (temps réel, terminal) aussi. Le mot de passe d'administration circule en clair. Qui prend Coolify prend le serveur, la base et tous les secrets |
-| S2 | **Site sans HTTPS** | A02 Défaillances cryptographiques | **Élevée** | Site en HTTP ; le port 443 présente le certificat par défaut de Traefik. Le cookie de session de l'équipe et les mots de passe passent en clair ; pas de `Secure` sur les cookies |
+| S2 | **Site sans HTTPS** | A02 Défaillances cryptographiques | **Élevée** | Site en HTTP ; le port 443 présentait le certificat par défaut de Traefik. Le cookie de session de l'équipe et les mots de passe passaient en clair. **Corrigée le 16/12** : nom DuckDNS gratuit, certificat Let's Encrypt, redirection HTTP → HTTPS ; interface Coolify aussi en HTTPS |
 | S3 | **Assistant public sans limite de coût** | A04 Conception non sécurisée (OWASP LLM10) | **Élevée** | `QUESTIONS_PAR_JOUR=0` (choix ADR-012) ; un visiteur obtient un nouvel identifiant en effaçant son cookie. Un script peut épuiser le quota Groq (constaté par accident, A2) ou, avec une offre payante, faire monter la facture |
 | S4 | **Secrets à renouveler** | A07 | **Élevée** | Mot de passe PostgreSQL d'administration, deux clés Groq, `BETTER_AUTH_SECRET`, `PLATEFORME_CLE` et `AGENTS_CLE` ont été copiés dans des conversations ou des captures d'écran pendant la mise au point. Ils ne sont pas dans le dépôt, mais leur confidentialité n'est plus garantie |
 | S5 | Connexion SSH par mot de passe acceptée | A07 | Moyenne | `durcir_debian.sh` n'a pas été appliqué : le serveur propose `publickey,password`. Risque de force brute |
@@ -95,6 +96,8 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | Correction | Faille ou anomalie |
 |---|---|
 | Adresse IP retirée du README, du guide et de leurs PDF ; gitleaks repassé | S11 |
+| Site et interface Coolify en HTTPS (nom DuckDNS gratuit, certificat Let's Encrypt, redirection HTTP → HTTPS) | S2 |
+| `BETTER_AUTH_URL` corrigée dans Coolify : la connexion de l'équipe fonctionne | A9 |
 | Clé Groq séparée pour l'évaluation, qui ne consomme plus le quota du site | A2 (en partie) |
 | Évaluation reprise question par question (`REPRENDRE=1`) au lieu de tout reposer | A2 (en partie) |
 | Script d'attaques `eval/injections.ts` ajouté et rejouable | Recette de sécurité |
@@ -107,7 +110,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | Ordre | Correction | Faille ou anomalie | Effort |
 |---|---|---|---|
 | 1 | Fermer 8000, 6001 et 6002 au pare-feu ; Coolify sur `admin.plein-carbu.fr` en HTTPS, avec 2FA ; accès par tunnel SSH en attendant | S1 | 1 h |
-| 2 | Domaine en `https://` dans Coolify (certificat Let's Encrypt), puis `plein-carbu.fr` (enregistrement A chez OVH) ; `BETTER_AUTH_URL` = adresse exacte du site | S2, A9 | 1 h |
+| 2 | **Fait** (DuckDNS). Plus tard : `plein-carbu.fr` chez OVH, plus professionnel pour un client | S2 | 1 h |
 | 3 | Renouveler tous les secrets de S4, dans Coolify et dans les fichiers locaux | S4 | 30 min |
 | 4 | Limites par adresse IP : **faites dans le code** (à déployer). Reste à choisir un plafond global quotidien (`QUESTIONS_PAR_JOUR`) | S3, S6, A2 | 10 min |
 | 5 | Supervision : sonde de disponibilité externe (par exemple UptimeRobot) ; alerte e-mail sur 3 échecs du flux et sur un coût quotidien des agents au-delà d'un seuil, à partir de `mastra.journal_generation` | S7, A4 | 1 jour |
@@ -124,7 +127,7 @@ Tant que les corrections 1 à 4 ne sont pas faites, **le site ne doit pas être 
 | Risque | Probabilité | Impact | Mesure |
 |---|---|---|---|
 | Prise de contrôle du serveur par l'interface Coolify | Moyenne | Critique | Corrections 1 et 3 |
-| Vol de la session d'un membre de l'équipe sur un réseau public | Moyenne | Élevé | Correction 2 |
+| Vol de la session d'un membre de l'équipe sur un réseau public | Faible (HTTPS en place) | Élevé | Correction 2 faite |
 | Assistant rendu indisponible ou coûteux par un script | Élevée | Moyen | Correction 4 ; `ASSISTANT_ACTIF=false` en secours |
 | Réponse fausse de l'assistant (3 sur 20) | Élevée | Moyen | Chiffres vérifiés par `verifierNombres` ; avertissement affiché ; les écrans restent la référence |
 | Panne silencieuse du flux ou du site | Moyenne | Moyen | Correction 5 ; date des données toujours affichée (INV-9) |
