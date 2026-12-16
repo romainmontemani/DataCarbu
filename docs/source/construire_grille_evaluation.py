@@ -39,10 +39,14 @@ def questions() -> list[dict]:
 
 
 def resultats() -> dict[str, dict[int, dict]]:
+    # Dernière évaluation complète (eval/resultats/AAAA-MM-JJ.json), sinon résultats partiels d'une passe en cours.
+    finales = sorted((EVAL / "resultats").glob("20??-??-??.json"))
+    finale = json.loads(finales[-1].read_text(encoding="utf-8")) if finales else {}
     res = {}
     for s in SYSTEMES:
         f = EVAL / "resultats" / f"partiel-{s}.json"
-        res[s] = {x["id"]: x for x in json.loads(f.read_text(encoding="utf-8"))} if f.exists() else {}
+        lignes = finale.get(s) or (json.loads(f.read_text(encoding="utf-8")) if f.exists() else [])
+        res[s] = {x["id"]: x for x in lignes}
     return res
 
 
