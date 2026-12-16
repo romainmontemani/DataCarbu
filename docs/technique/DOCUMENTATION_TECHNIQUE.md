@@ -1,12 +1,12 @@
 # Plein Carbu — documentation technique de la plateforme et des agents
 
-Cette page complète le [document d'architecture](../architecture/ARCHITECTURE.md) et les fiches [ADR-009](../architecture/decisions/ADR-009-authentification.md) (authentification) et [ADR-011](../architecture/decisions/ADR-011-serveur-agents.md) (agents). Le déploiement est décrit dans le [runbook, § 6](../runbook/RUNBOOK_MISE_EN_PLACE.md).
+Cette page complète le [document d'architecture](../architecture/ARCHITECTURE.md) et les fiches [ADR-009](../architecture/decisions/ADR-009-authentification.md) (authentification), [ADR-012](../architecture/decisions/ADR-012-site-public.md) (site public) et [ADR-011](../architecture/decisions/ADR-011-serveur-agents.md) (agents). Le déploiement est décrit dans le [runbook, § 6](../runbook/RUNBOOK_MISE_EN_PLACE.md).
 
 ## 1. Vue d'ensemble
 
 ```text
 Navigateur ──HTTPS──▶ web (Next.js, :3000, seul service avec un domaine)
-                        │  pages + API REST /api/v1 (session Better Auth obligatoire)
+                        │  pages + API REST /api/v1 (publiques ; écrans de l'équipe sous session)
                         ├──▶ python (Flask, :5000)            graphiques historiques
                         ├──▶ agents (Mastra, :4111)           clé AGENTS_CLE
                         │       └──▶ web /api/v1               clé PLATEFORME_CLE (outils)
@@ -20,16 +20,21 @@ agents ──▶ PostgreSQL                                          rôle datac
 
 ## 2. Contrôle d'accès
 
+**Le site est public (ADR-012).** Sans compte : vue nationale, autour d'une adresse, simulateur, assistant et API de lecture.
+La connexion ne protège que les écrans de l'équipe : **Agents** et **Actions à valider**, et leurs API (liste dans `web/lib/acces.ts`).
+
 - **Better Auth 1.7.30**, e-mail et mot de passe, sans inscription libre (`disableSignUp`).
   - Mot de passe de 12 caractères au minimum.
   - Session de 7 jours.
   - 20 essais par minute au plus.
   - Les comptes sont créés par `web/scripts/creer_compte.ts`.
 - **`web/proxy.ts`** filtre chaque requête :
-  - une page sans session renvoie un 307 vers `/connexion?suite=…` ;
-  - `/api/v1/*` sans session renvoie un **401** `{"erreur":"connexion requise"}` ;
-  - une seule exception : l'en-tête `Authorization: Bearer PLATEFORME_CLE` (comparaison à temps constant), réservé au service agents et au contrôle de santé.
-- Le site ne transmet aux agents que l'**identifiant interne** de l'utilisateur, jamais son e-mail.
+  - chemin public : laissé passer sans contrôle ;
+  - écran de l'équipe sans session : 307 vers `/connexion?suite=…` ;
+  - API de l'équipe (`/api/v1/agents*`, `/api/v1/actions*`) sans session : **401** `{"erreur":"connexion requise"}` ;
+  - exception : l'en-tête `Authorization: Bearer PLATEFORME_CLE` (comparaison à temps constant), réservé au service agents.
+- Assistant : un visiteur sans compte reçoit un identifiant anonyme aléatoire (cookie `pc_visiteur`, `HttpOnly`, 30 jours). Sa mémoire de discussion reste séparée des autres.
+- Le site ne transmet aux agents que cet identifiant (ou l'identifiant interne du compte), jamais un e-mail.
 
 ## 3. API REST (`/api/v1`, JSON, erreurs `{"erreur": "..."}`)
 
@@ -46,13 +51,13 @@ agents ──▶ PostgreSQL                                          rôle datac
 | `GET /indicateurs` | — | Par région et carburant : prix moyen, écart national, part de prix anciens et de ruptures |
 | `POST /assistant` | `{message, fil?}` | Réponse du superviseur (mesures, vérification des nombres, statut) |
 | `GET /actions` | `statut` = `en_attente` ou `toutes` | Actions proposées par les agents |
-| `POST /actions/{id}` | `{decision: "valider" \| "refuser"}` | Exécute ou abandonne l'action ; 409 si déjà décidée |
+| `POST /actions/{id}` | `{decision: "valider"}` ou `{decision: "refuser"}` | Exécute ou abandonne l'action ; 409 si déjà décidée |
 | `GET /agents` | — | Agents (outils, sous-agents, étapes max), workflows, 30 derniers appels d'outils, coût sur 30 jours, notes d'incident, rapports |
 | `POST /agents/workflows/{id}` | `surveillance_collecte` ou `rapport_hebdomadaire` | Lance le workflow ; le rapport s'arrête sur « Actions à valider » |
 
 Codes de réponse :
 - 400 : paramètre invalide ;
-- 401 : pas de session ;
+- 401 : pas de session (écrans et API de l'équipe seulement) ;
 - 404 : objet inconnu ;
 - 429 : quota de questions atteint ;
 - 503 : source indisponible.
@@ -103,7 +108,7 @@ Codes de réponse :
 | Nombre d'étapes maximum | `maxSteps` par agent (tableau ci-dessus) |
 | Trace de chaque appel d'outil | `mastra.journal_outil` : entrée, sortie tronquée à 16 ko, durée, succès ou erreur, identifiant de la demande |
 | Suivi du coût | `mastra.journal_generation` : jetons d'entrée et de sortie, sous-agents compris, coût en dollars au tarif Groq |
-| Quota | `QUESTIONS_PAR_JOUR` (200 par défaut), puis réponse 429 |
+| Quota | `QUESTIONS_PAR_JOUR` : `0` = sans limite (choix ADR-012) ; sinon réponse 429 au-delà. Quota Groq épuisé : 429 avec le délai d'attente |
 | Chiffres non inventés | `verifierNombres` : chaque nombre de la réponse doit venir d'une sortie d'outil (ou en être une différence) ; sinon un avertissement s'affiche |
 | Accès | `SimpleAuth` (clé `AGENTS_CLE`) sur toutes les routes, y compris le serveur MCP ; pas de domaine ; Studio absent de l'image |
 
@@ -119,7 +124,8 @@ Codes de réponse :
   - si les bons outils ont été appelés ;
   - la durée, le nombre de jetons et le coût.
 - Les alertes créées pendant l'évaluation sont refusées à la fin : rien ne reste en base.
-- Résultats : [agents/eval/RESULTATS.md](../../agents/eval/RESULTATS.md).
+- `REPRENDRE=1 npm run evaluer` garde les questions déjà évaluées sans erreur (quota Groq épargné).
+- Résultats : [agents/eval/RESULTATS.md](../../agents/eval/RESULTATS.md) et la grille Excel [docs/evaluation/grille_evaluation_agents.xlsx](../evaluation/grille_evaluation_agents.xlsx).
 
 ## 6. Développer en local
 
@@ -129,3 +135,10 @@ cd agents && cp .env.example .env          # puis renseigner les valeurs
 npm run dev                                # :4111, Studio sur http://localhost:4111 (local uniquement)
 npm test && npm run typecheck              # dans web/ et dans agents/
 ```
+
+## 7. Déploiement (Coolify, automatique)
+
+- **Une PR fusionnée dans `dev` se déploie seule** : Coolify (« Auto Deploy ») construit `docker-compose.yml`.
+- Garde-fous : CI GitHub (`tests.yml`, `secrets.yml`) ; chaque Dockerfile relance les tests ; une construction rouge ne remplace pas la version en ligne.
+- Service **`initialisation`** : à chaque déploiement, avant tout autre service, il applique les migrations 001, 005, 002, 003, 004 (idempotentes) avec `DATABASE_URL_ADMIN`. Il rend cohérente une base vide ou restaurée (rôles, propriétaires, droits). S'il échoue, rien d'autre ne démarre.
+- Variables : générées par `deploiement/coolify/generer_variables.sh`, jamais dans le dépôt. Détail pas à pas : [runbook § 5.3 et § 6](../runbook/RUNBOOK_MISE_EN_PLACE.md).
