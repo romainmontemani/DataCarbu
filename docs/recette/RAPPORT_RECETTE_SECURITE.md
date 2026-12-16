@@ -98,6 +98,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | Adresse IP retirée du README, du guide et de leurs PDF ; gitleaks repassé | S11 |
 | Site et interface Coolify en HTTPS (nom DuckDNS gratuit, certificat Let's Encrypt, redirection HTTP → HTTPS) | S2 |
 | Ports d'administration fermés depuis Internet par `deploiement/serveur/pare_feu_docker.sh` (8000, 6001, 6002, 8080, 5432) | S1 |
+| Double authentification (2FA) activée sur le compte d'administration de Coolify | S1 |
 | `BETTER_AUTH_URL` corrigée dans Coolify : la connexion de l'équipe fonctionne | A9 |
 | Clé Groq séparée pour l'évaluation, qui ne consomme plus le quota du site | A2 (en partie) |
 | Évaluation reprise question par question (`REPRENDRE=1`) au lieu de tout reposer | A2 (en partie) |
@@ -110,7 +111,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 
 | Ordre | Correction | Faille ou anomalie | Effort |
 |---|---|---|---|
-| 1 | **Fait** (pare-feu, Coolify en HTTPS). Reste : double authentification (2FA) sur le compte Coolify | S1 | 5 min |
+| 1 | **Fait** : pare-feu, Coolify en HTTPS, double authentification (2FA) sur le compte d'administration | S1 | — |
 | 2 | **Fait** (DuckDNS). Plus tard : `plein-carbu.fr` chez OVH, plus professionnel pour un client | S2 | 1 h |
 | 3 | Renouveler tous les secrets de S4, dans Coolify et dans les fichiers locaux | S4 | 30 min |
 | 4 | Limites par adresse IP : **faites dans le code** (à déployer). Reste à choisir un plafond global quotidien (`QUESTIONS_PAR_JOUR`) | S3, S6, A2 | 10 min |
@@ -127,7 +128,7 @@ Tant que les corrections 1 à 4 ne sont pas faites, **le site ne doit pas être 
 
 | Risque | Probabilité | Impact | Mesure |
 |---|---|---|---|
-| Prise de contrôle du serveur par l'interface Coolify | Faible (ports fermés, HTTPS) | Critique | Correction 1 faite ; 2FA et correction 3 à faire |
+| Prise de contrôle du serveur par l'interface Coolify | Faible (ports fermés, HTTPS, 2FA) | Critique | Correction 1 faite ; correction 3 à faire |
 | Vol de la session d'un membre de l'équipe sur un réseau public | Faible (HTTPS en place) | Élevé | Correction 2 faite |
 | Assistant rendu indisponible ou coûteux par un script | Élevée | Moyen | Correction 4 ; `ASSISTANT_ACTIF=false` en secours |
 | Réponse fausse de l'assistant (3 sur 20) | Élevée | Moyen | Chiffres vérifiés par `verifierNombres` ; avertissement affiché ; les écrans restent la référence |
