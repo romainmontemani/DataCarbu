@@ -8,6 +8,7 @@
 | `simulateur-v0.png` | Simulateur d'économies pour N véhicules | **À valider par Léa** |
 | `assistant-v0.png` | Discussion avec l'agent superviseur | **À valider par Léa** |
 | `actions-v0.png` | Validation des actions proposées par les agents | **À valider par Léa** |
+| `agents-v0.png` | Agents : usage et coût sur 30 jours, équipe d'agents et outils, workflows (lancement à la demande), derniers appels d'outils | **À valider par Léa** |
 
 Règles :
 - Une maquette passe au statut **Validée** par une pull request approuvée ; la date et le valideur sont notés ici.
@@ -16,7 +17,7 @@ Règles :
 
 ## Écarts assumés sur les écrans du 16/12/2026
 
-Les cinq nouveaux écrans ont été codés **avant** leur maquette, à cause du délai de la partie 3 : c'est une exception à la règle ci-dessus. Les captures v0 servent donc de maquettes à valider. Leurs écarts et leurs justifications :
+Les six nouveaux écrans ont été codés **avant** leur maquette, à cause du délai de la partie 3 : c'est une exception à la règle ci-dessus. Les captures v0 servent donc de maquettes à valider. Leurs écarts et leurs justifications :
 
 | Écart | Justification |
 |---|---|
@@ -26,3 +27,4 @@ Les cinq nouveaux écrans ont été codés **avant** leur maquette, à cause du 
 | Tendance avec flèche et mot (→ Stable, ↗ Hausse, ↘ Baisse) | Ni rouge ni vert (charte) ; l'état n'est jamais porté par la seule couleur (INV-8). |
 | Ouverture en toutes lettres (« Ouverte », « Fermée à cette heure », « Horaires inconnus ») | Même raison ; « inconnu » est distinct de « fermé » (INV-4). |
 | Messages de l'assistant en blocs bordés, sans bulle ni ombre | Charte : bordures de 2 px, coins de 4 px, pas d'ombre. |
+| Écran « Agents » plus dense (tableaux techniques, identifiants d'outils en police à chasse fixe) | Écran de contrôle (audit, coût), pas un écran de décision au dépôt : la règle des 5 secondes s'applique aux écrans de prix. |

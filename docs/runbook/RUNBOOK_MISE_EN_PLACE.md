@@ -327,6 +327,23 @@ Une application Coolify par environnement : **staging**, construite depuis la br
 
 ### 6.1 Variables (toutes cochées « secret », valeurs différentes par environnement)
 
+Symptôme si elles manquent : le déploiement s'arrête avant la construction, avec `required variable DATABASE_URL_LECTURE is missing a value`. C'est voulu (`${VAR:?}` dans `docker-compose.yml`) : sans base, l'application ne démarre jamais à moitié.
+
+Méthode rapide :
+1. Base créée et migrée (§ 5).
+2. Lancer :
+   ```bash
+   bash deploiement/coolify/generer_variables.sh staging <hote_interne>
+   ```
+   - `<hote_interne>` : Coolify → `plein-carbu-db` → « Postgres URL (internal) », la partie entre `@` et `:5432`.
+   - Le script écrit `deploiement/coolify/variables.staging.local.env` (ignoré par Git) et n'affiche aucune valeur.
+3. Y remplacer `GROQ_API_KEY=A_SAISIR` par une clé neuve.
+4. Coolify → application → Environment Variables → **Developer view** : coller le contenu, Save, cocher « secret », puis **Redeploy**.
+5. Vérifier la branche suivie par l'application : `test` pour staging, `prod` pour la production (`dev` n'est pas déployée).
+
+Modèle commenté : `deploiement/coolify/variables.env.example`.
+
+
 | Variable | Valeur |
 |---|---|
 | `DATABASE_URL_LECTURE`, `DATABASE_URL_CHARGEUR`, `DATABASE_URL_AUTH`, `DATABASE_URL_MASTRA` | Une chaîne par rôle (mots de passe de `deploiement/.base.env`, hôte interne de `plein-carbu-db`) |

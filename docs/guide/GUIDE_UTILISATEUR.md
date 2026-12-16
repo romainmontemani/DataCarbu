@@ -8,7 +8,7 @@
 - Les comptes sont créés par l'équipe : il n'y a pas d'inscription en ligne.
 - Mot de passe perdu ? Écrivez à l'équipe, qui vous en donnera un nouveau.
 
-## 2. Les cinq écrans
+## 2. Les six écrans
 
 | Écran | À quoi il sert |
 |---|---|
@@ -17,6 +17,7 @@
 | **Simulateur** | Indiquez votre dépôt, le nombre de véhicules, les kilomètres et la consommation. Il calcule l'**économie par mois et par an** si vous faites le plein à la station conseillée plutôt qu'à une station moyenne du rayon. |
 | **Assistant** | Posez votre question en français : « gazole le moins cher près de la gare de Lyon-Part-Dieu ? », « le SP95 va-t-il baisser en Gironde ? ». Comptez 10 à 40 secondes pour la réponse. |
 | **Actions à valider** | Les propositions de l'assistant (alerte de prix) et le rapport hebdomadaire attendent ici votre **Valider** ou **Refuser**. |
+| **Agents** | Ce que font les agents, leur coût, les derniers appels aux données ; bouton « Lancer maintenant » pour le contrôle de la collecte ou le rapport hebdomadaire. |
 
 ## 3. Lire les résultats
 
