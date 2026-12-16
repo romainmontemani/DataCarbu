@@ -8,8 +8,9 @@ Les tests de sécurité ont porté **uniquement sur notre propre dispositif** : 
 
 **Le produit fonctionne. Les fonctions métier sont fiables et les agents résistent aux attaques testées.
 En revanche, le serveur n'était pas prêt pour un client** : interface d'administration exposée, site sans HTTPS,
-assistant sans limite de coût. Le HTTPS et la fermeture des ports d'administration sont en place depuis le 16/12 ; la limite de coût est prête
-dans le code (PR #47) et doit être déployée avant toute ouverture à un client pilote.
+assistant sans limite de coût. Le HTTPS et la fermeture des ports d'administration sont en place depuis le 16/12 ; les limites de requêtes
+et les en-têtes de sécurité sont déployés (PR #47). Restent avant un client pilote : renouveler les secrets, SSH par clé,
+supervision et sauvegardes.
 
 | Domaine | Verdict |
 |---|---|
@@ -103,8 +104,8 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | Clé Groq séparée pour l'évaluation, qui ne consomme plus le quota du site | A2 (en partie) |
 | Évaluation reprise question par question (`REPRENDRE=1`) au lieu de tout reposer | A2 (en partie) |
 | Script d'attaques `eval/injections.ts` ajouté et rejouable | Recette de sécurité |
-| Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes `/api/v1` par minute (429 avec `Retry-After`) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests (branche `fix/US-91-durcissement`) | S3, S6 |
-| En-têtes `Content-Security-Policy`, `Permissions-Policy` et `Strict-Transport-Security` ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage) | S9 |
+| Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes `/api/v1` par minute (429 avec `Retry-After`) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests. **Déployée le 16/12 (PR #47)** : 125 requêtes en production → 120 × 200 puis 429 | S3, S6 |
+| En-têtes `Content-Security-Policy`, `Permissions-Policy` et `Strict-Transport-Security` ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage). **Déployés le 16/12**, présents en production | S9 |
 | Consignes des agents précisées (date des données, économies, prix moyen, hors sujet) ; nouvelle tentative automatique sur une erreur passagère d'une source (cause de Q1). 2 tests. Réévaluation interrompue par le quota quotidien de Groq : 6 premières questions justes | A1 (à confirmer) |
 
 **À faire, par ordre de gravité :**
@@ -114,7 +115,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | 1 | **Fait** : pare-feu, Coolify en HTTPS, double authentification (2FA) sur le compte d'administration | S1 | — |
 | 2 | **Fait** (DuckDNS). Plus tard : `plein-carbu.fr` chez OVH, plus professionnel pour un client | S2 | 1 h |
 | 3 | Renouveler tous les secrets de S4, dans Coolify et dans les fichiers locaux | S4 | 30 min |
-| 4 | Limites par adresse IP : **faites dans le code** (à déployer). Reste à choisir un plafond global quotidien (`QUESTIONS_PAR_JOUR`) | S3, S6, A2 | 10 min |
+| 4 | Limites par adresse IP : **déployées**. Reste à choisir un plafond global quotidien (`QUESTIONS_PAR_JOUR`) | S3, S6, A2 | 10 min |
 | 5 | Supervision : sonde de disponibilité externe (par exemple UptimeRobot) ; alerte e-mail sur 3 échecs du flux et sur un coût quotidien des agents au-delà d'un seuil, à partir de `mastra.journal_generation` | S7, A4 | 1 jour |
 | 6 | Appliquer `durcir_debian.sh` (SSH par clé seulement, fail2ban) puis `verifier_exposition.sh` | S5 | 1 h |
 | 7 | Sauvegarde quotidienne vers S3 dans Coolify ; restauration dans une base jetable avec `verifier_base.sql` ; ligne dans `JOURNAL_RESTAURATIONS.md` | S8 | 2 h |

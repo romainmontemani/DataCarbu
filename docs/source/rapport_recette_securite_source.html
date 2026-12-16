@@ -24,8 +24,9 @@ Les tests de sécurité ont porté <strong>uniquement sur notre propre dispositi
 <h2>1. Synthèse</h2>
 <p><strong>Le produit fonctionne. Les fonctions métier sont fiables et les agents résistent aux attaques testées.
 En revanche, le serveur n'était pas prêt pour un client</strong> : interface d'administration exposée, site sans HTTPS,
-assistant sans limite de coût. Le HTTPS et la fermeture des ports d'administration sont en place depuis le 16/12 ; la limite de coût est prête
-dans le code (PR #47) et doit être déployée avant toute ouverture à un client pilote.</p>
+assistant sans limite de coût. Le HTTPS et la fermeture des ports d'administration sont en place depuis le 16/12 ; les limites de requêtes
+et les en-têtes de sécurité sont déployés (PR #47). Restent avant un client pilote : renouveler les secrets, SSH par clé,
+supervision et sauvegardes.</p>
 <table>
 <thead>
 <tr>
@@ -357,11 +358,11 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>Recette de sécurité</td>
 </tr>
 <tr>
-  <td>Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes <code>/api/v1</code> par minute (429 avec <code>Retry-After</code>) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests (branche <code>fix/US-91-durcissement</code>)</td>
+  <td>Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes <code>/api/v1</code> par minute (429 avec <code>Retry-After</code>) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests. <strong>Déployée le 16/12 (PR #47)</strong> : 125 requêtes en production → 120 × 200 puis 429</td>
   <td>S3, S6</td>
 </tr>
 <tr>
-  <td>En-têtes <code>Content-Security-Policy</code>, <code>Permissions-Policy</code> et <code>Strict-Transport-Security</code> ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage)</td>
+  <td>En-têtes <code>Content-Security-Policy</code>, <code>Permissions-Policy</code> et <code>Strict-Transport-Security</code> ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage). <strong>Déployés le 16/12</strong>, présents en production</td>
   <td>S9</td>
 </tr>
 <tr>
@@ -401,7 +402,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>4</td>
-  <td>Limites par adresse IP : <strong>faites dans le code</strong> (à déployer). Reste à choisir un plafond global quotidien (<code>QUESTIONS_PAR_JOUR</code>)</td>
+  <td>Limites par adresse IP : <strong>déployées</strong>. Reste à choisir un plafond global quotidien (<code>QUESTIONS_PAR_JOUR</code>)</td>
   <td>S3, S6, A2</td>
   <td>10 min</td>
 </tr>
