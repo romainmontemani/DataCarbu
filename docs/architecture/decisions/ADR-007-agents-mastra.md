@@ -1,6 +1,6 @@
 # ADR-007 — Agents et workflows d'IA : Mastra, intégré à l'application Next.js
 
-**Statut :** acceptée, **Mastra imposé par l'entreprise** · **Date :** 15/12/2026
+**Statut :** acceptée, **Mastra imposé par l'entreprise** ; lieu d'exécution et périmètre **remplacés par [ADR-011](ADR-011-serveur-agents.md)** (16/12/2026) · **Date :** 15/12/2026
 
 ## Contexte
 

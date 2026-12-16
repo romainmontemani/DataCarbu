@@ -321,6 +321,57 @@ En continu : la base `public` de staging est restaurée chaque nuit depuis la de
 
 ---
 
+## 6. Application, comptes clients et agents (Coolify)
+
+Une application Coolify par environnement : **staging**, construite depuis la branche `test`, et **production**, construite depuis la branche `prod`. Type : **Docker Compose**, fichier `docker-compose.yml`.
+
+### 6.1 Variables (toutes cochées « secret », valeurs différentes par environnement)
+
+| Variable | Valeur |
+|---|---|
+| `DATABASE_URL_LECTURE`, `DATABASE_URL_CHARGEUR`, `DATABASE_URL_AUTH`, `DATABASE_URL_MASTRA` | Une chaîne par rôle (mots de passe de `deploiement/.base.env`, hôte interne de `plein-carbu-db`) |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | `https://staging.plein-carbu.fr` ou `https://plein-carbu.fr` |
+| `PLATEFORME_CLE`, `AGENTS_CLE` | `openssl rand -hex 32` chacune, distinctes |
+| `GROQ_API_KEY` | Clé Groq **neuve** (console.groq.com → API Keys). Ne jamais réutiliser une clé qui a circulé dans un message |
+
+### 6.2 Domaine et exposition
+
+- Domaine sur le service **web** seulement : port 3000.
+- Les services **agents**, **python** et **pipeline** n'ont **ni domaine ni port publié**. Ils se joignent par leur nom (`http://agents:4111`) sur le réseau Docker.
+- Mastra Studio n'est pas dans l'image (`mastra build` sans `--studio`). On ne l'utilise qu'en local, avec `cd agents && npm run dev`.
+- Cocher « Connect to Predefined Network » pour joindre la base.
+
+### 6.3 Premier déploiement
+
+1. Les migrations `003` et `004` ont été appliquées par `migrer_base.sh` (§ 5.3). Sur une base existante, les lancer à la main, après un `pg_dump` (INV-7) :
+   ```bash
+   psql "$URL_ADMIN" -v ON_ERROR_STOP=1 -f etl/migrations/003_assistant_mastra.sql
+   psql "$URL_ADMIN" -v ON_ERROR_STOP=1 -f etl/migrations/004_auth.sql
+   ```
+2. Créer chaque compte client depuis le Mac, par le tunnel (§ 5.2), avec `DATABASE_URL_AUTH` pointant sur `localhost:15432` :
+   ```bash
+   cd web && npx tsx --env-file=.env.production.local scripts/creer_compte.ts client@entreprise.fr "Nom Prénom"
+   ```
+   - Le mot de passe s'affiche **une seule fois**. Le transmettre par un canal séparé de l'e-mail.
+   - Il n'y a pas d'inscription libre : la route d'inscription répond « désactivée ».
+
+### 6.4 Vérifications
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://plein-carbu.fr/autour              # 307 vers /connexion
+curl -s -o /dev/null -w "%{http_code}\n" https://plein-carbu.fr/api/v1/stations     # 401
+curl -s -o /dev/null -w "%{http_code}\n" --max-time 5 http://plein-carbu.fr:4111/   # échec : port fermé
+```
+
+Dans Coolify, les 4 services doivent être **healthy**. Ensuite, côté navigateur :
+
+1. Se connecter.
+2. Assistant : « Préviens-moi si le gazole passe sous 1,60 € dans le Rhône ».
+3. L'action apparaît dans « Actions à valider ». La refuser.
+
+Coût et traces : table `mastra.journal_generation` (jetons, coût en dollars) et `mastra.journal_outil`.
+
 ## Récapitulatif des contrôles
 
 | # | Contrôle | Commande ou lieu | Attendu |
@@ -337,3 +388,6 @@ En continu : la base `public` de staging est restaurée chaque nuit depuis la de
 | 5 | Base non publique | `verifier_exposition.sh` | 5432 fermé |
 | 5 | Données migrées | `verifier_base.sql` | Tout `conforme` |
 | 5 | Restauration | § 5.5 | Tout `conforme` |
+| 6 | Pages et API sans session | § 6.4 | 307 / 401 |
+| 6 | Service agents non exposé | § 6.4 | Port 4111 fermé, pas de domaine |
+| 6 | Action d'agent | Assistant puis « Actions à valider » | Rien d'écrit avant « Valider » |
