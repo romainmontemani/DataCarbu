@@ -4,9 +4,8 @@ Plein Carbu dit **où et quand faire le plein**, à partir des prix officiels de
 mis à jour toutes les 10 minutes : prix, carte, stations les moins chères autour d'une adresse, prévision à 7 jours,
 simulateur d'économies et assistant IA.
 
-**Plateforme en ligne (publique, sans compte) :** http://bpfxug9l93ok4apahzgeayt8.151.80.143.204.sslip.io
-(bientôt `plein-carbu.fr`). Les identifiants de démonstration des écrans de l'équipe sont transmis à part :
-aucun mot de passe n'est écrit dans ce dépôt.
+**Plateforme en ligne, publique et sans compte :** son adresse et les identifiants de démonstration des écrans de l'équipe
+sont transmis avec le rendu (bientôt `plein-carbu.fr`). Aucune adresse de serveur ni aucun mot de passe n'est écrit dans ce dépôt.
 
 ## Les trois parties
 

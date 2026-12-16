@@ -4,7 +4,7 @@
 
 ## 1. Accéder au site
 
-- Ouvrez **http://bpfxug9l93ok4apahzgeayt8.151.80.143.204.sslip.io** (bientôt **plein-carbu.fr**). **Aucun compte n'est nécessaire.**
+- Ouvrez l'adresse du site communiquée par l'équipe (bientôt **plein-carbu.fr**). **Aucun compte n'est nécessaire.**
 - « **Connexion équipe** », en haut, sert seulement à l'équipe : écrans **Actions à valider** et **Agents**. Ces comptes sont créés par l'équipe, sans inscription en ligne.
 
 ## 2. Les écrans
