@@ -9,6 +9,7 @@ const LIENS = [
   ["/simulateur", "Simulateur"],
   ["/assistant", "Assistant"],
   ["/actions", "Actions à valider"],
+  ["/agents", "Agents"],
 ] as const;
 
 export default function EnTete({ sousTitre }: { sousTitre: string }) {

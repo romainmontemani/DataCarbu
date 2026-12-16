@@ -29,3 +29,6 @@ export async function appelerAgents(chemin: string, init: { method?: string; cor
     return NextResponse.json({ erreur: "assistant indisponible pour le moment" }, { status: 503 });
   }
 }
+
+/** Workflows que le site peut lancer à la demande (en plus de leur calendrier). */
+export const WORKFLOWS_LANCABLES = ["surveillance_collecte", "rapport_hebdomadaire"] as const;

@@ -3,6 +3,7 @@ import type { Agent } from "@mastra/core/agent";
 import type { Mastra } from "@mastra/core";
 import { RequestContext } from "@mastra/core/request-context";
 import { registerApiRoute } from "@mastra/core/server";
+import { AGENTS } from "./agents";
 import { base } from "./base";
 import { ETAPES_MAX, QUESTIONS_PAR_JOUR } from "./config";
 import { questionsDuJour, tracerGeneration } from "./journal";
@@ -82,6 +83,12 @@ export async function discuter(mastra: Mastra, agentId: "superviseur" | "agent_u
   };
 }
 
+/** Workflows lançables depuis le site : identifiant public, clé d'enregistrement dans Mastra, calendrier. */
+const WORKFLOWS = [
+  { id: "surveillance_collecte", cle: "surveillanceCollecte", horaire: "Chaque jour à 8 h 30" },
+  { id: "rapport_hebdomadaire", cle: "rapportHebdomadaire", horaire: "Chaque lundi à 9 h" },
+] as const;
+
 const erreur = (c: { json: (b: unknown, s: number) => Response }, message: string, status = 400) => c.json({ erreur: message }, status);
 
 export const routes = [
@@ -158,12 +165,42 @@ export const routes = [
   registerApiRoute("/plateforme/workflows/:id/lancer", {
     method: "POST",
     handler: async (c) => {
-      const noms: Record<string, string> = { surveillance_collecte: "surveillanceCollecte", rapport_hebdomadaire: "rapportHebdomadaire" };
-      const nom = noms[c.req.param("id")];
+      const nom = WORKFLOWS.find((w) => w.id === c.req.param("id"))?.cle;
       if (!nom) return erreur(c, "workflow inconnu", 404);
       const run = await c.get("mastra").getWorkflow(nom).createRun();
       const r = await run.start({ inputData: {} });
       return c.json({ run_id: run.runId, statut: r.status, resultat: r.status === "success" ? r.result : null });
+    },
+  }),
+
+  // Tableau de bord des agents pour l'écran « Agents » du site : catalogue, workflows, traces, coût, incidents
+  registerApiRoute("/plateforme/tableau", {
+    method: "GET",
+    handler: async (c) => {
+      const mastra = c.get("mastra");
+      const agents = await Promise.all(Object.entries(AGENTS).map(async ([id, a]) => ({
+        id, nom: a.name, description: await a.getDescription(),
+        outils: Object.values(await a.listTools()).map((t) => (t as { id: string }).id),
+        sous_agents: Object.keys(await a.listAgents()),
+        etapes_max: id === "superviseur" ? ETAPES_MAX.superviseur : id === "agent_unique" ? ETAPES_MAX.unique : ETAPES_MAX.specialiste,
+        validation_humaine: Object.values(await a.listTools()).some((t) => (t as { requireApproval?: boolean }).requireApproval === true),
+      })));
+      const workflows = WORKFLOWS.map((w) => ({ id: w.id, horaire: w.horaire, description: mastra.getWorkflow(w.cle).description ?? "" }));
+      const b = base();
+      const [traces, cout, notes, rapports] = await Promise.all([
+        b.query(`SELECT id, to_char(cree_le AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD"T"HH24:MI:SS') AS cree_le, agent, outil,
+                        left(entree::text, 200) AS entree, duree_ms, ok, erreur
+                 FROM mastra.journal_outil ORDER BY id DESC LIMIT 30`),
+        b.query(`SELECT origine, count(*)::int AS generations, coalesce(sum(tokens_entree + tokens_sortie), 0)::int AS jetons,
+                        coalesce(round(sum(cout_usd), 4), 0)::float8 AS cout_usd, coalesce(round(avg(duree_ms)), 0)::int AS duree_moyenne_ms,
+                        count(*) FILTER (WHERE statut = 'erreur')::int AS erreurs
+                 FROM mastra.journal_generation WHERE cree_le > now() - interval '30 days' GROUP BY origine ORDER BY origine`),
+        b.query(`SELECT id, to_char(cree_le AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD"T"HH24:MI') AS cree_le, gravite, note
+                 FROM mastra.note_incident ORDER BY id DESC LIMIT 5`),
+        b.query(`SELECT id, to_char(cree_le AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD"T"HH24:MI') AS cree_le, semaine, statut
+                 FROM mastra.rapport ORDER BY id DESC LIMIT 5`),
+      ]);
+      return c.json({ agents, workflows, traces: traces.rows, cout_30_jours: cout.rows, notes_incident: notes.rows, rapports: rapports.rows });
     },
   }),
 
