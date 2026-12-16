@@ -49,3 +49,30 @@ describe("proxy (accès)", () => {
     expect((await proxy(requete("/api/v1/agents"))).status).toBe(200);
   });
 });
+
+describe("proxy (limites par adresse IP, recette S3 et S6)", () => {
+  beforeEach(() => { session.valeur = null; process.env.PLATEFORME_CLE = "cle-interne-de-test-32-caracteres"; });
+  const question = (ip: string, entetes: Record<string, string> = {}) =>
+    new NextRequest(new URL("/api/v1/assistant", "http://localhost:3000"), { method: "POST", headers: { "x-forwarded-for": ip, ...entetes } });
+
+  it("assistant : 20 questions par heure et par adresse, puis 429 avec Retry-After ; les autres adresses passent", async () => {
+    for (let i = 0; i < 20; i++) expect((await proxy(question("192.168.100.1"))).status).toBe(200);
+    const r = await proxy(question("192.168.100.1"));
+    expect(r.status).toBe(429);
+    expect(Number(r.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect((await r.json()).erreur).toMatch(/réessayez/);
+    expect((await proxy(question("192.168.100.2"))).status).toBe(200);
+  });
+  it("une fausse adresse écrite par le client en tête de X-Forwarded-For ne contourne pas la limite", async () => {
+    for (let i = 0; i < 20; i++) await proxy(question(`10.0.0.${i}, 192.168.100.3`));
+    expect((await proxy(question("10.9.9.9, 192.168.100.3"))).status).toBe(429);
+  });
+  it("API publique : 120 requêtes par minute et par adresse ; le service agents (clé interne) n'est pas limité", async () => {
+    const api = (ip: string, entetes: Record<string, string> = {}) =>
+      new NextRequest(new URL("/api/v1/prix", "http://localhost:3000"), { headers: { "x-forwarded-for": ip, ...entetes } });
+    for (let i = 0; i < 120; i++) await proxy(api("192.168.100.4"));
+    expect((await proxy(api("192.168.100.4"))).status).toBe(429);
+    const cle = { authorization: "Bearer cle-interne-de-test-32-caracteres" };
+    for (let i = 0; i < 130; i++) expect((await proxy(api("192.168.100.5", cle))).status).toBe(200);
+  });
+});
