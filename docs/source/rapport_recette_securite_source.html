@@ -143,6 +143,12 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </thead>
 <tbody>
 <tr>
+  <td>A9</td>
+  <td><strong>Connexion de l'équipe impossible en production</strong> : <code>BETTER_AUTH_URL</code> désigne <code>staging.plein-carbu.fr</code> au lieu de l'adresse réelle du site ; Better Auth refuse la connexion depuis le navigateur (« Invalid origin », 403). Le compte de démonstration ne peut pas se connecter</td>
+  <td>Élevée</td>
+  <td>Ouverte : variable à corriger dans Coolify, avec le passage en HTTPS (correction 2)</td>
+</tr>
+<tr>
   <td>A1</td>
   <td>Assistant à <strong>17/20</strong>, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14)</td>
   <td>Élevée</td>
@@ -333,6 +339,18 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>Script d'attaques <code>eval/injections.ts</code> ajouté et rejouable</td>
   <td>Recette de sécurité</td>
 </tr>
+<tr>
+  <td>Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes <code>/api/v1</code> par minute (429 avec <code>Retry-After</code>) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests (branche <code>fix/US-91-durcissement</code>)</td>
+  <td>S3, S6</td>
+</tr>
+<tr>
+  <td>En-têtes <code>Content-Security-Policy</code>, <code>Permissions-Policy</code> et <code>Strict-Transport-Security</code> ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage)</td>
+  <td>S9</td>
+</tr>
+<tr>
+  <td>Consignes des agents précisées (date des données, économies, prix moyen, hors sujet) ; nouvelle tentative automatique sur une erreur passagère d'une source (cause de Q1). 2 tests. Réévaluation interrompue par le quota quotidien de Groq : 6 premières questions justes</td>
+  <td>A1 (à confirmer)</td>
+</tr>
 </tbody>
 </table>
 <p><strong>À faire, par ordre de gravité :</strong></p>
@@ -354,8 +372,8 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>2</td>
-  <td>Domaine <code>plein-carbu.fr</code> (enregistrement A chez OVH) et certificat Let's Encrypt par Coolify ; redirection HTTP → HTTPS ; HSTS</td>
-  <td>S2, S9</td>
+  <td>Domaine en <code>https://</code> dans Coolify (certificat Let's Encrypt), puis <code>plein-carbu.fr</code> (enregistrement A chez OVH) ; <code>BETTER_AUTH_URL</code> = adresse exacte du site</td>
+  <td>S2, A9</td>
   <td>1 h</td>
 </tr>
 <tr>
@@ -366,9 +384,9 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>4</td>
-  <td>Limiter l'assistant par adresse IP (par exemple 20 questions par heure) et poser un plafond global quotidien (<code>QUESTIONS_PAR_JOUR</code>) ; limiter l'API publique par adresse IP</td>
+  <td>Limites par adresse IP : <strong>faites dans le code</strong> (à déployer). Reste à choisir un plafond global quotidien (<code>QUESTIONS_PAR_JOUR</code>)</td>
   <td>S3, S6, A2</td>
-  <td>1 jour</td>
+  <td>10 min</td>
 </tr>
 <tr>
   <td>5</td>
@@ -402,8 +420,8 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>10</td>
-  <td><code>Content-Security-Policy</code>, <code>Permissions-Policy</code> ; mise à jour de <code>mastra</code> ; bandeau de 36 h ; 400 sur le géocodeur</td>
-  <td>S9, S10, A3, A7</td>
+  <td>Mise à jour de <code>mastra</code> ; bandeau de 36 h ; 400 sur le géocodeur (en-têtes : faits)</td>
+  <td>S10, A3, A7</td>
   <td>1 jour</td>
 </tr>
 </tbody>

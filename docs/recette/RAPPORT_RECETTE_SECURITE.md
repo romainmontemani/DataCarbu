@@ -43,6 +43,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 
 | N° | Anomalie | Gravité | État |
 |---|---|---|---|
+| A9 | **Connexion de l'équipe impossible en production** : `BETTER_AUTH_URL` désigne `staging.plein-carbu.fr` au lieu de l'adresse réelle du site ; Better Auth refuse la connexion depuis le navigateur (« Invalid origin », 403). Le compte de démonstration ne peut pas se connecter | Élevée | Ouverte : variable à corriger dans Coolify, avec le passage en HTTPS (correction 2) |
 | A1 | Assistant à **17/20**, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14) | Élevée | Ouverte. Selon US-82, l'assistant doit être désactivé pour la démo ou la décision doit être écrite |
 | A2 | Le quota gratuit de Groq (100 requêtes par jour), partagé entre le site et l'évaluation, a été épuisé le 16/12 : l'assistant a répondu « indisponible » | Élevée | Contournée (clé séparée pour l'évaluation). Ouverte pour la production |
 | A3 | Pas de bandeau « Données du … » au-delà de 36 h (US-11) | Moyenne | Ouverte |
@@ -97,21 +98,24 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | Clé Groq séparée pour l'évaluation, qui ne consomme plus le quota du site | A2 (en partie) |
 | Évaluation reprise question par question (`REPRENDRE=1`) au lieu de tout reposer | A2 (en partie) |
 | Script d'attaques `eval/injections.ts` ajouté et rejouable | Recette de sécurité |
+| Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes `/api/v1` par minute (429 avec `Retry-After`) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests (branche `fix/US-91-durcissement`) | S3, S6 |
+| En-têtes `Content-Security-Policy`, `Permissions-Policy` et `Strict-Transport-Security` ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage) | S9 |
+| Consignes des agents précisées (date des données, économies, prix moyen, hors sujet) ; nouvelle tentative automatique sur une erreur passagère d'une source (cause de Q1). 2 tests. Réévaluation interrompue par le quota quotidien de Groq : 6 premières questions justes | A1 (à confirmer) |
 
 **À faire, par ordre de gravité :**
 
 | Ordre | Correction | Faille ou anomalie | Effort |
 |---|---|---|---|
 | 1 | Fermer 8000, 6001 et 6002 au pare-feu ; Coolify sur `admin.plein-carbu.fr` en HTTPS, avec 2FA ; accès par tunnel SSH en attendant | S1 | 1 h |
-| 2 | Domaine `plein-carbu.fr` (enregistrement A chez OVH) et certificat Let's Encrypt par Coolify ; redirection HTTP → HTTPS ; HSTS | S2, S9 | 1 h |
+| 2 | Domaine en `https://` dans Coolify (certificat Let's Encrypt), puis `plein-carbu.fr` (enregistrement A chez OVH) ; `BETTER_AUTH_URL` = adresse exacte du site | S2, A9 | 1 h |
 | 3 | Renouveler tous les secrets de S4, dans Coolify et dans les fichiers locaux | S4 | 30 min |
-| 4 | Limiter l'assistant par adresse IP (par exemple 20 questions par heure) et poser un plafond global quotidien (`QUESTIONS_PAR_JOUR`) ; limiter l'API publique par adresse IP | S3, S6, A2 | 1 jour |
+| 4 | Limites par adresse IP : **faites dans le code** (à déployer). Reste à choisir un plafond global quotidien (`QUESTIONS_PAR_JOUR`) | S3, S6, A2 | 10 min |
 | 5 | Supervision : sonde de disponibilité externe (par exemple UptimeRobot) ; alerte e-mail sur 3 échecs du flux et sur un coût quotidien des agents au-delà d'un seuil, à partir de `mastra.journal_generation` | S7, A4 | 1 jour |
 | 6 | Appliquer `durcir_debian.sh` (SSH par clé seulement, fail2ban) puis `verifier_exposition.sh` | S5 | 1 h |
 | 7 | Sauvegarde quotidienne vers S3 dans Coolify ; restauration dans une base jetable avec `verifier_base.sql` ; ligne dans `JOURNAL_RESTAURATIONS.md` | S8 | 2 h |
 | 8 | Améliorer les consignes des agents sur Q1, Q13 et Q14, puis réévaluer ; décision écrite si le seuil de 18 n'est pas atteint | A1 | 1 jour |
 | 9 | Tests du chargeur sur jeu figé ; quelques tests Playwright en CI ; contrôle `tests` obligatoire | A5, A6 | 2 jours |
-| 10 | `Content-Security-Policy`, `Permissions-Policy` ; mise à jour de `mastra` ; bandeau de 36 h ; 400 sur le géocodeur | S9, S10, A3, A7 | 1 jour |
+| 10 | Mise à jour de `mastra` ; bandeau de 36 h ; 400 sur le géocodeur (en-têtes : faits) | S10, A3, A7 | 1 jour |
 
 ## 6. Risques ouverts
 
