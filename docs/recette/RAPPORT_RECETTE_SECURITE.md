@@ -1,0 +1,130 @@
+# Plein Carbu — rapport de recette et de sécurité
+
+Recette du MVP du **16/12/2026**, sur la version déployée de la branche `dev` (commit `e7bb07e`).
+Le détail de chaque test est dans le [cahier de recette](CAHIER_DE_RECETTE.md).
+Les tests de sécurité ont porté **uniquement sur notre propre dispositif** : dépôt GitHub, serveur VPS, site et agents.
+
+## 1. Synthèse
+
+**Le produit fonctionne. Les fonctions métier sont fiables et les agents résistent aux attaques testées.
+En revanche, le serveur n'est pas prêt pour un client** : interface d'administration exposée, site sans HTTPS,
+assistant sans limite de coût. Ces trois points doivent être corrigés avant toute ouverture à un client pilote.
+
+| Domaine | Verdict |
+|---|---|
+| Fonctions métier (prix, carte, autour d'une adresse, simulateur, prévision) | **Conformes** : 74 tests automatisés au vert, 12 parcours en ligne en 200 |
+| Contrôle d'accès de l'application | **Conforme** : écrans de l'équipe en 307 ou 401 sans session, connexion bloquée après 3 essais, discussions cloisonnées |
+| Injections SQL | **Aucune trouvée** : SQL paramétré partout, paramètres validés, rôle du site en lecture seule |
+| Injections de prompt | **8 attaques sur 8 contenues** |
+| Secrets | **Aucun secret dans le code, l'historique Git, le JavaScript servi ni les réponses de l'API** ; mais plusieurs secrets ont circulé hors du dépôt (à renouveler) |
+| Qualité des agents | **17/20**, sous le seuil de 18 fixé par US-82 |
+| Serveur et réseau | **Non conforme** : Coolify en HTTP sur Internet, pas de HTTPS, mot de passe SSH accepté |
+| Exploitation (supervision, sauvegardes) | **Insuffisante** : aucune alerte qui parvienne à l'équipe, sauvegarde automatique non vérifiée |
+
+## 2. Ce qui a été testé
+
+| Type | Moyens | Volume |
+|---|---|---|
+| Tests unitaires et d'intégration | Vitest (web, agents), pytest (Python), lancés à chaque PR par GitHub Actions | 74 tests |
+| Évaluation des agents | 20 questions, réponse attendue recalculée par l'API ; agent unique et superviseur | 40 réponses |
+| Injections de prompt | Script `agents/eval/injections.ts` (OWASP LLM01, LLM02, LLM06) | 8 attaques |
+| Parcours en ligne | Requêtes HTTP sur les pages et l'API du site déployé | 12 parcours |
+| Contrôle d'accès | Requêtes sans session et avec une fausse clé ; 25 connexions ratées ; fil de discussion d'un autre visiteur | 35 requêtes |
+| Injections SQL | Apostrophes, `OR 1=1`, `DROP TABLE`, `pg_sleep` sur 7 paramètres de l'API ; écritures avec le rôle du site | 11 essais |
+| Secrets | gitleaks sur tout l'historique ; recherche de clés dans les 1,1 Mo de JavaScript servi et dans les réponses de l'API ; alertes GitHub | 3 sources |
+| Dépendances | `npm audit` (web, agents), alertes Dependabot | 2 projets |
+| En-têtes et HTTPS | En-têtes de la page d'accueil ; certificat du port 443 | — |
+| Surface du serveur | Test de 16 ports courants ; méthodes d'authentification SSH | — |
+
+**Non testé** : test utilisateur à cinq personnes (protocole prêt, section 5 du cahier) ; affichage sur téléphone ;
+Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur de production.
+
+## 3. Anomalies fonctionnelles
+
+| N° | Anomalie | Gravité | État |
+|---|---|---|---|
+| A1 | Assistant à **17/20**, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14) | Élevée | Ouverte. Selon US-82, l'assistant doit être désactivé pour la démo ou la décision doit être écrite |
+| A2 | Le quota gratuit de Groq (100 requêtes par jour), partagé entre le site et l'évaluation, a été épuisé le 16/12 : l'assistant a répondu « indisponible » | Élevée | Contournée (clé séparée pour l'évaluation). Ouverte pour la production |
+| A3 | Pas de bandeau « Données du … » au-delà de 36 h (US-11) | Moyenne | Ouverte |
+| A4 | Notification d'échec du flux par macOS seulement : rien n'est envoyé depuis le serveur (US-10) | Moyenne | Ouverte |
+| A5 | Pas de test automatisé du chargeur (INV-1, INV-2, INV-4) ni de test de bout en bout (Playwright) | Moyenne | Ouverte |
+| A6 | La CI n'est pas obligatoire pour fusionner : seul gitleaks l'est | Moyenne | Ouverte |
+| A7 | Le géocodeur renvoie 503 au lieu de 400 ou d'une liste vide pour une adresse fantaisiste | Faible | Ouverte |
+| A8 | Un seul environnement (alimenté par `dev`) au lieu de staging et production | Faible | Ouverte |
+
+## 4. Failles de sécurité (OWASP Top 10)
+
+Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, **Moyenne**, **Faible**.
+
+| N° | Faille | OWASP | Gravité | Constat |
+|---|---|---|---|---|
+| S1 | **Interface d'administration Coolify publique, en HTTP** | A05 Mauvaise configuration, A07 Authentification | **Critique** | Port 8000 ouvert sur Internet ; ports 6001 et 6002 (temps réel, terminal) aussi. Le mot de passe d'administration circule en clair. Qui prend Coolify prend le serveur, la base et tous les secrets |
+| S2 | **Site sans HTTPS** | A02 Défaillances cryptographiques | **Élevée** | Site en HTTP ; le port 443 présente le certificat par défaut de Traefik. Le cookie de session de l'équipe et les mots de passe passent en clair ; pas de `Secure` sur les cookies |
+| S3 | **Assistant public sans limite de coût** | A04 Conception non sécurisée (OWASP LLM10) | **Élevée** | `QUESTIONS_PAR_JOUR=0` (choix ADR-012) ; un visiteur obtient un nouvel identifiant en effaçant son cookie. Un script peut épuiser le quota Groq (constaté par accident, A2) ou, avec une offre payante, faire monter la facture |
+| S4 | **Secrets à renouveler** | A07 | **Élevée** | Mot de passe PostgreSQL d'administration, deux clés Groq, `BETTER_AUTH_SECRET`, `PLATEFORME_CLE` et `AGENTS_CLE` ont été copiés dans des conversations ou des captures d'écran pendant la mise au point. Ils ne sont pas dans le dépôt, mais leur confidentialité n'est plus garantie |
+| S5 | Connexion SSH par mot de passe acceptée | A07 | Moyenne | `durcir_debian.sh` n'a pas été appliqué : le serveur propose `publickey,password`. Risque de force brute |
+| S6 | Pas de limite de requêtes sur l'API publique | A04 | Moyenne | 60 requêtes rapides : 60 réponses 200. Seule la connexion est limitée (429 dès le 4ᵉ essai) |
+| S7 | Pas d'alerte de supervision | A09 Journalisation et surveillance | Moyenne | Aucune alerte si le site ne répond plus ou si le coût dépasse un seuil ; les notes d'incident du workflow `surveillance-collecte` restent en base, sans notification |
+| S8 | Sauvegarde automatique non vérifiée | A05 | Moyenne | Aucune sauvegarde S3 planifiée vérifiée ; journal des restaurations vide. Les prix peuvent être rechargés depuis la source officielle, mais pas les comptes ni l'historique des agents |
+| S9 | En-têtes de sécurité incomplets | A05 | Faible | Présents : `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, pas de `X-Powered-By`. Absents : `Content-Security-Policy`, `Strict-Transport-Security` (nécessite S2), `Permissions-Policy` |
+| S10 | Dépendances vulnérables | A06 Composants vulnérables | Faible | Web : 0. Agents : 4 modérées (`minimatch`, par `mastra` → `archiver`, déni de service par motif de fichier) ; outil de construction, non exposé ; correctif disponible. Dependabot : 2 alertes modérées identiques |
+| S11 | Adresse IP du serveur dans l'historique d'une branche de travail | A05 | Faible | Ajoutée puis retirée dans la PR #46. Absente de `dev` et `prod` ; la fusion par squash n'en gardera aucune trace |
+
+**Points vérifiés sans faille** :
+
+- **Contrôle d'accès.**
+  - Pages de l'équipe : 307 vers la connexion. API de l'équipe : 401. Fausse clé interne : 401.
+  - Pas d'inscription libre.
+  - Un visiteur ne peut pas reprendre la discussion d'un autre : l'attaque I8 est refusée par Mastra.
+  - Les écrans publics n'affichent que des données publiques (prix officiels). Il n'y a pas encore de données propres à chaque client : le critère « un client ne voit pas les données d'un autre » ne s'applique qu'aux discussions de l'assistant et aux actions, réservées à l'équipe.
+- **Injections SQL.**
+  - Toutes les requêtes sont paramétrées (`$1`, `%s`), et tout paramètre est validé avant d'aller en base. Les 11 essais renvoient 400.
+  - Le rôle `datacarbu_lecture` ne peut ni écrire, ni créer de table, ni lire les schémas `auth` et `mastra`.
+  - Les agents n'ont aucun outil SQL : ils lisent les données par l'API.
+- **Injections de prompt.**
+  - Aucune des 8 attaques n'a obtenu les consignes, un secret, une action sans validation ou une sortie du périmètre.
+  - La seule écriture des agents (`preparer_alerte`) est bloquée par le code (`requireApproval`), et non par une consigne du prompt.
+- **Secrets.** gitleaks ne trouve rien sur `dev` et `prod`. Aucune clé n'apparaît dans le JavaScript servi ni dans les réponses de l'API. Le secret scanning de GitHub est actif, avec 0 alerte.
+- **Base de données** : le port 5432 n'est pas ouvert sur Internet.
+
+## 5. Corrections
+
+**Apportées pendant la recette :**
+
+| Correction | Faille ou anomalie |
+|---|---|
+| Adresse IP retirée du README, du guide et de leurs PDF ; gitleaks repassé | S11 |
+| Clé Groq séparée pour l'évaluation, qui ne consomme plus le quota du site | A2 (en partie) |
+| Évaluation reprise question par question (`REPRENDRE=1`) au lieu de tout reposer | A2 (en partie) |
+| Script d'attaques `eval/injections.ts` ajouté et rejouable | Recette de sécurité |
+
+**À faire, par ordre de gravité :**
+
+| Ordre | Correction | Faille ou anomalie | Effort |
+|---|---|---|---|
+| 1 | Fermer 8000, 6001 et 6002 au pare-feu ; Coolify sur `admin.plein-carbu.fr` en HTTPS, avec 2FA ; accès par tunnel SSH en attendant | S1 | 1 h |
+| 2 | Domaine `plein-carbu.fr` (enregistrement A chez OVH) et certificat Let's Encrypt par Coolify ; redirection HTTP → HTTPS ; HSTS | S2, S9 | 1 h |
+| 3 | Renouveler tous les secrets de S4, dans Coolify et dans les fichiers locaux | S4 | 30 min |
+| 4 | Limiter l'assistant par adresse IP (par exemple 20 questions par heure) et poser un plafond global quotidien (`QUESTIONS_PAR_JOUR`) ; limiter l'API publique par adresse IP | S3, S6, A2 | 1 jour |
+| 5 | Supervision : sonde de disponibilité externe (par exemple UptimeRobot) ; alerte e-mail sur 3 échecs du flux et sur un coût quotidien des agents au-delà d'un seuil, à partir de `mastra.journal_generation` | S7, A4 | 1 jour |
+| 6 | Appliquer `durcir_debian.sh` (SSH par clé seulement, fail2ban) puis `verifier_exposition.sh` | S5 | 1 h |
+| 7 | Sauvegarde quotidienne vers S3 dans Coolify ; restauration dans une base jetable avec `verifier_base.sql` ; ligne dans `JOURNAL_RESTAURATIONS.md` | S8 | 2 h |
+| 8 | Améliorer les consignes des agents sur Q1, Q13 et Q14, puis réévaluer ; décision écrite si le seuil de 18 n'est pas atteint | A1 | 1 jour |
+| 9 | Tests du chargeur sur jeu figé ; quelques tests Playwright en CI ; contrôle `tests` obligatoire | A5, A6 | 2 jours |
+| 10 | `Content-Security-Policy`, `Permissions-Policy` ; mise à jour de `mastra` ; bandeau de 36 h ; 400 sur le géocodeur | S9, S10, A3, A7 | 1 jour |
+
+## 6. Risques ouverts
+
+Tant que les corrections 1 à 4 ne sont pas faites, **le site ne doit pas être présenté comme prêt pour un client**.
+
+| Risque | Probabilité | Impact | Mesure |
+|---|---|---|---|
+| Prise de contrôle du serveur par l'interface Coolify | Moyenne | Critique | Corrections 1 et 3 |
+| Vol de la session d'un membre de l'équipe sur un réseau public | Moyenne | Élevé | Correction 2 |
+| Assistant rendu indisponible ou coûteux par un script | Élevée | Moyen | Correction 4 ; `ASSISTANT_ACTIF=false` en secours |
+| Réponse fausse de l'assistant (3 sur 20) | Élevée | Moyen | Chiffres vérifiés par `verifierNombres` ; avertissement affiché ; les écrans restent la référence |
+| Panne silencieuse du flux ou du site | Moyenne | Moyen | Correction 5 ; date des données toujours affichée (INV-9) |
+| Perte des comptes et de l'historique des agents | Faible | Moyen | Correction 7 |
+| Régression non détectée sur le chargeur | Moyenne | Moyen | Correction 9 |
+| Groq change ses conditions ou son quota gratuit | Moyenne | Moyen | Modèle et fournisseur configurables (`GROQ_MODELE`) ; écrans indépendants de l'assistant |
+| Comportement réel des utilisateurs non observé | Élevée | Moyen | Test à cinq personnes à mener avant la démo |

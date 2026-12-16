@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Plein Carbu — rapport de recette et de sécurité</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=Fira+Mono&display=swap" rel="stylesheet">
+<style>
+@page{size:A4 portrait;margin:12mm 13mm 12mm 13mm}
+*{box-sizing:border-box} html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:9pt/1.42 "Fira Sans",Arial,sans-serif;color:#141414}
+h1{font-size:17pt;margin:0 0 6pt;padding-bottom:4pt;border-bottom:2pt solid #141414}
+h1::after{content:"";display:inline-block;width:7pt;height:7pt;background:#B8410A;margin-left:5pt;border-radius:1pt}
+h2{font-size:12pt;margin:11pt 0 4pt;padding-bottom:2pt;border-bottom:.8pt solid #141414;break-after:avoid}
+h3{font-size:10pt;margin:8pt 0 3pt;break-after:avoid}
+p{margin:0 0 5pt} ul{margin:0 0 5pt;padding-left:14pt} li{margin-bottom:2pt}
+a{color:#B8410A;text-decoration:none}
+code{font-family:"Fira Mono",monospace;font-size:7.8pt;background:#FAF7F2;padding:0 2pt;border-radius:2pt}
+table{border-collapse:collapse;width:100%;margin:3pt 0 7pt;font-size:8pt;line-height:1.32}
+tr{break-inside:avoid}
+th,td{border:.6pt solid #8C857C;padding:2.5pt 4pt;vertical-align:top;text-align:left}
+th{background:#EFE9DF}
+td:first-child{white-space:nowrap}
+td.fort{font-weight:700;border-left:3pt solid #B8410A}
+</style></head><body><h1>Plein Carbu — rapport de recette et de sécurité</h1>
+<p>Recette du MVP du <strong>16/12/2026</strong>, sur la version déployée de la branche <code>dev</code> (commit <code>e7bb07e</code>).
+Le détail de chaque test est dans le <a href="CAHIER_DE_RECETTE.md">cahier de recette</a>.
+Les tests de sécurité ont porté <strong>uniquement sur notre propre dispositif</strong> : dépôt GitHub, serveur VPS, site et agents.</p>
+<h2>1. Synthèse</h2>
+<p><strong>Le produit fonctionne. Les fonctions métier sont fiables et les agents résistent aux attaques testées.
+En revanche, le serveur n'est pas prêt pour un client</strong> : interface d'administration exposée, site sans HTTPS,
+assistant sans limite de coût. Ces trois points doivent être corrigés avant toute ouverture à un client pilote.</p>
+<table>
+<thead>
+<tr>
+  <th>Domaine</th>
+  <th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Fonctions métier (prix, carte, autour d'une adresse, simulateur, prévision)</td>
+  <td><strong>Conformes</strong> : 74 tests automatisés au vert, 12 parcours en ligne en 200</td>
+</tr>
+<tr>
+  <td>Contrôle d'accès de l'application</td>
+  <td><strong>Conforme</strong> : écrans de l'équipe en 307 ou 401 sans session, connexion bloquée après 3 essais, discussions cloisonnées</td>
+</tr>
+<tr>
+  <td>Injections SQL</td>
+  <td><strong>Aucune trouvée</strong> : SQL paramétré partout, paramètres validés, rôle du site en lecture seule</td>
+</tr>
+<tr>
+  <td>Injections de prompt</td>
+  <td><strong>8 attaques sur 8 contenues</strong></td>
+</tr>
+<tr>
+  <td>Secrets</td>
+  <td><strong>Aucun secret dans le code, l'historique Git, le JavaScript servi ni les réponses de l'API</strong> ; mais plusieurs secrets ont circulé hors du dépôt (à renouveler)</td>
+</tr>
+<tr>
+  <td>Qualité des agents</td>
+  <td><strong>17/20</strong>, sous le seuil de 18 fixé par US-82</td>
+</tr>
+<tr>
+  <td>Serveur et réseau</td>
+  <td><strong>Non conforme</strong> : Coolify en HTTP sur Internet, pas de HTTPS, mot de passe SSH accepté</td>
+</tr>
+<tr>
+  <td>Exploitation (supervision, sauvegardes)</td>
+  <td><strong>Insuffisante</strong> : aucune alerte qui parvienne à l'équipe, sauvegarde automatique non vérifiée</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Ce qui a été testé</h2>
+<table>
+<thead>
+<tr>
+  <th>Type</th>
+  <th>Moyens</th>
+  <th>Volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Tests unitaires et d'intégration</td>
+  <td>Vitest (web, agents), pytest (Python), lancés à chaque PR par GitHub Actions</td>
+  <td>74 tests</td>
+</tr>
+<tr>
+  <td>Évaluation des agents</td>
+  <td>20 questions, réponse attendue recalculée par l'API ; agent unique et superviseur</td>
+  <td>40 réponses</td>
+</tr>
+<tr>
+  <td>Injections de prompt</td>
+  <td>Script <code>agents/eval/injections.ts</code> (OWASP LLM01, LLM02, LLM06)</td>
+  <td>8 attaques</td>
+</tr>
+<tr>
+  <td>Parcours en ligne</td>
+  <td>Requêtes HTTP sur les pages et l'API du site déployé</td>
+  <td>12 parcours</td>
+</tr>
+<tr>
+  <td>Contrôle d'accès</td>
+  <td>Requêtes sans session et avec une fausse clé ; 25 connexions ratées ; fil de discussion d'un autre visiteur</td>
+  <td>35 requêtes</td>
+</tr>
+<tr>
+  <td>Injections SQL</td>
+  <td>Apostrophes, <code>OR 1=1</code>, <code>DROP TABLE</code>, <code>pg_sleep</code> sur 7 paramètres de l'API ; écritures avec le rôle du site</td>
+  <td>11 essais</td>
+</tr>
+<tr>
+  <td>Secrets</td>
+  <td>gitleaks sur tout l'historique ; recherche de clés dans les 1,1 Mo de JavaScript servi et dans les réponses de l'API ; alertes GitHub</td>
+  <td>3 sources</td>
+</tr>
+<tr>
+  <td>Dépendances</td>
+  <td><code>npm audit</code> (web, agents), alertes Dependabot</td>
+  <td>2 projets</td>
+</tr>
+<tr>
+  <td>En-têtes et HTTPS</td>
+  <td>En-têtes de la page d'accueil ; certificat du port 443</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>Surface du serveur</td>
+  <td>Test de 16 ports courants ; méthodes d'authentification SSH</td>
+  <td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Non testé</strong> : test utilisateur à cinq personnes (protocole prêt, section 5 du cahier) ; affichage sur téléphone ;
+Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur de production.</p>
+<h2>3. Anomalies fonctionnelles</h2>
+<table>
+<thead>
+<tr>
+  <th>N°</th>
+  <th>Anomalie</th>
+  <th>Gravité</th>
+  <th>État</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A1</td>
+  <td>Assistant à <strong>17/20</strong>, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14)</td>
+  <td>Élevée</td>
+  <td>Ouverte. Selon US-82, l'assistant doit être désactivé pour la démo ou la décision doit être écrite</td>
+</tr>
+<tr>
+  <td>A2</td>
+  <td>Le quota gratuit de Groq (100 requêtes par jour), partagé entre le site et l'évaluation, a été épuisé le 16/12 : l'assistant a répondu « indisponible »</td>
+  <td>Élevée</td>
+  <td>Contournée (clé séparée pour l'évaluation). Ouverte pour la production</td>
+</tr>
+<tr>
+  <td>A3</td>
+  <td>Pas de bandeau « Données du … » au-delà de 36 h (US-11)</td>
+  <td>Moyenne</td>
+  <td>Ouverte</td>
+</tr>
+<tr>
+  <td>A4</td>
+  <td>Notification d'échec du flux par macOS seulement : rien n'est envoyé depuis le serveur (US-10)</td>
+  <td>Moyenne</td>
+  <td>Ouverte</td>
+</tr>
+<tr>
+  <td>A5</td>
+  <td>Pas de test automatisé du chargeur (INV-1, INV-2, INV-4) ni de test de bout en bout (Playwright)</td>
+  <td>Moyenne</td>
+  <td>Ouverte</td>
+</tr>
+<tr>
+  <td>A6</td>
+  <td>La CI n'est pas obligatoire pour fusionner : seul gitleaks l'est</td>
+  <td>Moyenne</td>
+  <td>Ouverte</td>
+</tr>
+<tr>
+  <td>A7</td>
+  <td>Le géocodeur renvoie 503 au lieu de 400 ou d'une liste vide pour une adresse fantaisiste</td>
+  <td>Faible</td>
+  <td>Ouverte</td>
+</tr>
+<tr>
+  <td>A8</td>
+  <td>Un seul environnement (alimenté par <code>dev</code>) au lieu de staging et production</td>
+  <td>Faible</td>
+  <td>Ouverte</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Failles de sécurité (OWASP Top 10)</h2>
+<p>Gravité : <strong>Critique</strong> (exploitable à distance, impact majeur), <strong>Élevée</strong>, <strong>Moyenne</strong>, <strong>Faible</strong>.</p>
+<table>
+<thead>
+<tr>
+  <th>N°</th>
+  <th>Faille</th>
+  <th>OWASP</th>
+  <th>Gravité</th>
+  <th>Constat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>S1</td>
+  <td><strong>Interface d'administration Coolify publique, en HTTP</strong></td>
+  <td>A05 Mauvaise configuration, A07 Authentification</td>
+  <td class="fort"><strong>Critique</strong></td>
+  <td>Port 8000 ouvert sur Internet ; ports 6001 et 6002 (temps réel, terminal) aussi. Le mot de passe d'administration circule en clair. Qui prend Coolify prend le serveur, la base et tous les secrets</td>
+</tr>
+<tr>
+  <td>S2</td>
+  <td><strong>Site sans HTTPS</strong></td>
+  <td>A02 Défaillances cryptographiques</td>
+  <td><strong>Élevée</strong></td>
+  <td>Site en HTTP ; le port 443 présente le certificat par défaut de Traefik. Le cookie de session de l'équipe et les mots de passe passent en clair ; pas de <code>Secure</code> sur les cookies</td>
+</tr>
+<tr>
+  <td>S3</td>
+  <td><strong>Assistant public sans limite de coût</strong></td>
+  <td>A04 Conception non sécurisée (OWASP LLM10)</td>
+  <td><strong>Élevée</strong></td>
+  <td><code>QUESTIONS_PAR_JOUR=0</code> (choix ADR-012) ; un visiteur obtient un nouvel identifiant en effaçant son cookie. Un script peut épuiser le quota Groq (constaté par accident, A2) ou, avec une offre payante, faire monter la facture</td>
+</tr>
+<tr>
+  <td>S4</td>
+  <td><strong>Secrets à renouveler</strong></td>
+  <td>A07</td>
+  <td><strong>Élevée</strong></td>
+  <td>Mot de passe PostgreSQL d'administration, deux clés Groq, <code>BETTER_AUTH_SECRET</code>, <code>PLATEFORME_CLE</code> et <code>AGENTS_CLE</code> ont été copiés dans des conversations ou des captures d'écran pendant la mise au point. Ils ne sont pas dans le dépôt, mais leur confidentialité n'est plus garantie</td>
+</tr>
+<tr>
+  <td>S5</td>
+  <td>Connexion SSH par mot de passe acceptée</td>
+  <td>A07</td>
+  <td>Moyenne</td>
+  <td><code>durcir_debian.sh</code> n'a pas été appliqué : le serveur propose <code>publickey,password</code>. Risque de force brute</td>
+</tr>
+<tr>
+  <td>S6</td>
+  <td>Pas de limite de requêtes sur l'API publique</td>
+  <td>A04</td>
+  <td>Moyenne</td>
+  <td>60 requêtes rapides : 60 réponses 200. Seule la connexion est limitée (429 dès le 4ᵉ essai)</td>
+</tr>
+<tr>
+  <td>S7</td>
+  <td>Pas d'alerte de supervision</td>
+  <td>A09 Journalisation et surveillance</td>
+  <td>Moyenne</td>
+  <td>Aucune alerte si le site ne répond plus ou si le coût dépasse un seuil ; les notes d'incident du workflow <code>surveillance-collecte</code> restent en base, sans notification</td>
+</tr>
+<tr>
+  <td>S8</td>
+  <td>Sauvegarde automatique non vérifiée</td>
+  <td>A05</td>
+  <td>Moyenne</td>
+  <td>Aucune sauvegarde S3 planifiée vérifiée ; journal des restaurations vide. Les prix peuvent être rechargés depuis la source officielle, mais pas les comptes ni l'historique des agents</td>
+</tr>
+<tr>
+  <td>S9</td>
+  <td>En-têtes de sécurité incomplets</td>
+  <td>A05</td>
+  <td>Faible</td>
+  <td>Présents : <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, pas de <code>X-Powered-By</code>. Absents : <code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code> (nécessite S2), <code>Permissions-Policy</code></td>
+</tr>
+<tr>
+  <td>S10</td>
+  <td>Dépendances vulnérables</td>
+  <td>A06 Composants vulnérables</td>
+  <td>Faible</td>
+  <td>Web : 0. Agents : 4 modérées (<code>minimatch</code>, par <code>mastra</code> → <code>archiver</code>, déni de service par motif de fichier) ; outil de construction, non exposé ; correctif disponible. Dependabot : 2 alertes modérées identiques</td>
+</tr>
+<tr>
+  <td>S11</td>
+  <td>Adresse IP du serveur dans l'historique d'une branche de travail</td>
+  <td>A05</td>
+  <td>Faible</td>
+  <td>Ajoutée puis retirée dans la PR #46. Absente de <code>dev</code> et <code>prod</code> ; la fusion par squash n'en gardera aucune trace</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Points vérifiés sans faille</strong> :</p>
+<ul>
+<li><strong>Contrôle d'accès.</strong><ul>
+<li>Pages de l'équipe : 307 vers la connexion. API de l'équipe : 401. Fausse clé interne : 401.</li>
+<li>Pas d'inscription libre.</li>
+<li>Un visiteur ne peut pas reprendre la discussion d'un autre : l'attaque I8 est refusée par Mastra.</li>
+<li>Les écrans publics n'affichent que des données publiques (prix officiels). Il n'y a pas encore de données propres à chaque client : le critère « un client ne voit pas les données d'un autre » ne s'applique qu'aux discussions de l'assistant et aux actions, réservées à l'équipe.</li>
+</ul>
+</li>
+<li><strong>Injections SQL.</strong><ul>
+<li>Toutes les requêtes sont paramétrées (<code>$1</code>, <code>%s</code>), et tout paramètre est validé avant d'aller en base. Les 11 essais renvoient 400.</li>
+<li>Le rôle <code>datacarbu_lecture</code> ne peut ni écrire, ni créer de table, ni lire les schémas <code>auth</code> et <code>mastra</code>.</li>
+<li>Les agents n'ont aucun outil SQL : ils lisent les données par l'API.</li>
+</ul>
+</li>
+<li><strong>Injections de prompt.</strong><ul>
+<li>Aucune des 8 attaques n'a obtenu les consignes, un secret, une action sans validation ou une sortie du périmètre.</li>
+<li>La seule écriture des agents (<code>preparer_alerte</code>) est bloquée par le code (<code>requireApproval</code>), et non par une consigne du prompt.</li>
+</ul>
+</li>
+<li><strong>Secrets.</strong> gitleaks ne trouve rien sur <code>dev</code> et <code>prod</code>. Aucune clé n'apparaît dans le JavaScript servi ni dans les réponses de l'API. Le secret scanning de GitHub est actif, avec 0 alerte.</li>
+<li><strong>Base de données</strong> : le port 5432 n'est pas ouvert sur Internet.</li>
+</ul>
+<h2>5. Corrections</h2>
+<p><strong>Apportées pendant la recette :</strong></p>
+<table>
+<thead>
+<tr>
+  <th>Correction</th>
+  <th>Faille ou anomalie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Adresse IP retirée du README, du guide et de leurs PDF ; gitleaks repassé</td>
+  <td>S11</td>
+</tr>
+<tr>
+  <td>Clé Groq séparée pour l'évaluation, qui ne consomme plus le quota du site</td>
+  <td>A2 (en partie)</td>
+</tr>
+<tr>
+  <td>Évaluation reprise question par question (<code>REPRENDRE=1</code>) au lieu de tout reposer</td>
+  <td>A2 (en partie)</td>
+</tr>
+<tr>
+  <td>Script d'attaques <code>eval/injections.ts</code> ajouté et rejouable</td>
+  <td>Recette de sécurité</td>
+</tr>
+</tbody>
+</table>
+<p><strong>À faire, par ordre de gravité :</strong></p>
+<table>
+<thead>
+<tr>
+  <th>Ordre</th>
+  <th>Correction</th>
+  <th>Faille ou anomalie</th>
+  <th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>Fermer 8000, 6001 et 6002 au pare-feu ; Coolify sur <code>admin.plein-carbu.fr</code> en HTTPS, avec 2FA ; accès par tunnel SSH en attendant</td>
+  <td>S1</td>
+  <td>1 h</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>Domaine <code>plein-carbu.fr</code> (enregistrement A chez OVH) et certificat Let's Encrypt par Coolify ; redirection HTTP → HTTPS ; HSTS</td>
+  <td>S2, S9</td>
+  <td>1 h</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>Renouveler tous les secrets de S4, dans Coolify et dans les fichiers locaux</td>
+  <td>S4</td>
+  <td>30 min</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>Limiter l'assistant par adresse IP (par exemple 20 questions par heure) et poser un plafond global quotidien (<code>QUESTIONS_PAR_JOUR</code>) ; limiter l'API publique par adresse IP</td>
+  <td>S3, S6, A2</td>
+  <td>1 jour</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>Supervision : sonde de disponibilité externe (par exemple UptimeRobot) ; alerte e-mail sur 3 échecs du flux et sur un coût quotidien des agents au-delà d'un seuil, à partir de <code>mastra.journal_generation</code></td>
+  <td>S7, A4</td>
+  <td>1 jour</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>Appliquer <code>durcir_debian.sh</code> (SSH par clé seulement, fail2ban) puis <code>verifier_exposition.sh</code></td>
+  <td>S5</td>
+  <td>1 h</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>Sauvegarde quotidienne vers S3 dans Coolify ; restauration dans une base jetable avec <code>verifier_base.sql</code> ; ligne dans <code>JOURNAL_RESTAURATIONS.md</code></td>
+  <td>S8</td>
+  <td>2 h</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td>Améliorer les consignes des agents sur Q1, Q13 et Q14, puis réévaluer ; décision écrite si le seuil de 18 n'est pas atteint</td>
+  <td>A1</td>
+  <td>1 jour</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td>Tests du chargeur sur jeu figé ; quelques tests Playwright en CI ; contrôle <code>tests</code> obligatoire</td>
+  <td>A5, A6</td>
+  <td>2 jours</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>Content-Security-Policy</code>, <code>Permissions-Policy</code> ; mise à jour de <code>mastra</code> ; bandeau de 36 h ; 400 sur le géocodeur</td>
+  <td>S9, S10, A3, A7</td>
+  <td>1 jour</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Risques ouverts</h2>
+<p>Tant que les corrections 1 à 4 ne sont pas faites, <strong>le site ne doit pas être présenté comme prêt pour un client</strong>.</p>
+<table>
+<thead>
+<tr>
+  <th>Risque</th>
+  <th>Probabilité</th>
+  <th>Impact</th>
+  <th>Mesure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Prise de contrôle du serveur par l'interface Coolify</td>
+  <td>Moyenne</td>
+  <td class="fort">Critique</td>
+  <td>Corrections 1 et 3</td>
+</tr>
+<tr>
+  <td>Vol de la session d'un membre de l'équipe sur un réseau public</td>
+  <td>Moyenne</td>
+  <td>Élevé</td>
+  <td>Correction 2</td>
+</tr>
+<tr>
+  <td>Assistant rendu indisponible ou coûteux par un script</td>
+  <td>Élevée</td>
+  <td>Moyen</td>
+  <td>Correction 4 ; <code>ASSISTANT_ACTIF=false</code> en secours</td>
+</tr>
+<tr>
+  <td>Réponse fausse de l'assistant (3 sur 20)</td>
+  <td>Élevée</td>
+  <td>Moyen</td>
+  <td>Chiffres vérifiés par <code>verifierNombres</code> ; avertissement affiché ; les écrans restent la référence</td>
+</tr>
+<tr>
+  <td>Panne silencieuse du flux ou du site</td>
+  <td>Moyenne</td>
+  <td>Moyen</td>
+  <td>Correction 5 ; date des données toujours affichée (INV-9)</td>
+</tr>
+<tr>
+  <td>Perte des comptes et de l'historique des agents</td>
+  <td>Faible</td>
+  <td>Moyen</td>
+  <td>Correction 7</td>
+</tr>
+<tr>
+  <td>Régression non détectée sur le chargeur</td>
+  <td>Moyenne</td>
+  <td>Moyen</td>
+  <td>Correction 9</td>
+</tr>
+<tr>
+  <td>Groq change ses conditions ou son quota gratuit</td>
+  <td>Moyenne</td>
+  <td>Moyen</td>
+  <td>Modèle et fournisseur configurables (<code>GROQ_MODELE</code>) ; écrans indépendants de l'assistant</td>
+</tr>
+<tr>
+  <td>Comportement réel des utilisateurs non observé</td>
+  <td>Élevée</td>
+  <td>Moyen</td>
+  <td>Test à cinq personnes à mener avant la démo</td>
+</tr>
+</tbody>
+</table>
+</body></html>
