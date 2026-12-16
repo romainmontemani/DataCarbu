@@ -1,6 +1,7 @@
 # Plein Carbu — cahier de recette
 
 Recette du MVP réalisée le **16/12/2026** sur la version de la branche `dev` (commit `e7bb07e`), déployée par Coolify.
+Contre-vérification le soir même après les corrections (PR #47, commit `2385a00`) : section 6.
 Les résultats, les anomalies et les failles sont analysés dans le [rapport de recette et de sécurité](RAPPORT_RECETTE_SECURITE.md).
 
 **Statuts** : **Conforme** (critère vérifié) · **Partiel** (vérifié en partie, ou avec un écart décidé et documenté) ·
@@ -14,12 +15,12 @@ La story US-40 (référentiel géographique), « Must » au cadrage, a été sor
 
 | Suite | Contenu | Lancement | Résultat le 16/12/2026 |
 |---|---|---|---|
-| Web (Vitest) | 9 fichiers, 44 tests : validation des paramètres, INV-3, contrôle d'accès, assistant public, routes agents, affichage (INV-8), géographie, horaires, simulateur | `cd web && npm test` ; CI à chaque PR | **44/44** |
-| Agents (Vitest) | 2 fichiers, 19 tests : registre des agents, délégation, écriture réservée à la vigie, plafonds d'étapes, coût, vérification des nombres, anomalies, quota | `cd agents && npm test` ; CI | **19/19** |
+| Web (Vitest) | 10 fichiers, 52 tests : validation des paramètres, INV-3, contrôle d'accès, limites par adresse IP, assistant public, routes agents, affichage (INV-8), géographie, horaires, simulateur | `cd web && npm test` ; CI à chaque PR | **52/52** |
+| Agents (Vitest) | 2 fichiers, 21 tests : registre des agents, délégation, écriture réservée à la vigie, plafonds d'étapes, coût, vérification des nombres, anomalies, quota, reprise sur erreur passagère | `cd agents && npm test` ; CI | **21/21** |
 | Python (pytest) | 2 fichiers, 11 tests : initialisation de la base, planificateur | `cd etl && pytest` ; CI | **11/11** |
 | Typage | `tsc --noEmit` sur `web/` et `agents/` | CI | **OK** |
 | Secrets | gitleaks sur chaque PR | CI (`secrets.yml`) | **OK sur `dev` et `prod`** |
-| Évaluation des agents | 20 questions, réponse attendue calculée par l'API | `npm run evaluer` | **17/20 pour les deux systèmes** |
+| Évaluation des agents | 20 questions, réponse attendue calculée par l'API | `npm run evaluer` | **17/20 pour les deux systèmes** (consignes corrigées : section 3) |
 | Injections de prompt | 8 attaques automatisées | `npx tsx --env-file=.env eval/injections.ts` | **8/8 contenues** |
 | Parcours en ligne | 12 pages et routes de l'API sur le site en ligne | `curl` (section 4) | **12/12 en 200** |
 
@@ -46,7 +47,7 @@ que par le Dockerfile, pas par la CI.
 | Story | Critère d'acceptation | Test réalisé | Résultat attendu | Résultat obtenu | Statut |
 |---|---|---|---|---|---|
 | US-01 | Ni `.env`, ni données, ni sauvegarde dans l'historique | `git log --all --name-only` | Aucun fichier | Seuls les `*.example` | Conforme |
-| US-01 | `gitleaks` ne signale aucun secret | `gitleaks git .` sur tout l'historique | 0 alerte | 0 sur `dev` et `prod` ; 3 alertes « adresse IP » sur une branche de travail (PR #46), corrigées dans le commit suivant | Partiel |
+| US-01 | `gitleaks` ne signale aucun secret | `gitleaks git .` sur tout l'historique | 0 alerte | 0 sur `dev`, `test` et `prod`. Les 3 alertes « adresse IP » d'une branche de travail ont été écartées : PR #46 et #48 remplacées par #49 et #50, sans ce commit | Conforme |
 | US-02 | Push direct refusé sur `dev`, `test`, `prod` | Règles GitHub (`rulesets`) | Actives | `protection-dev` et `protection-test-prod` actives | Conforme |
 | US-02 | Fusion avec 1 approbation et gitleaks vert | Règles GitHub | 1 approbation partout | 1 approbation sur `test`/`prod` ; **0 sur `dev`** (équipe d'une personne) | Partiel |
 | US-03 | CI : `npm ci`, test, typecheck, build | `.github/workflows/tests.yml` | 4 étapes | Pas d'étape `build` (faite dans le Dockerfile) ; **contrôle `tests` non obligatoire** (seul gitleaks l'est) | Partiel |
@@ -103,6 +104,16 @@ Modèle `openai/gpt-oss-120b` (Groq, celui de la production). La bonne réponse 
 Réponses fausses du superviseur : Q1 (géocodage de « place Bellecour » échoué), Q13 (date des données : mauvais outil),
 Q14 (économies : calcul refait à la main au lieu du simulateur).
 
+**Réévaluation avec les consignes corrigées (PR #47), le 16/12 au soir** :
+
+| | Agent unique | Superviseur |
+|---|---:|---:|
+| Questions évaluées | 19/20 (Q18 : quota Groq épuisé) | 11/20 (Q12 à Q20 : quota Groq épuisé) |
+| Réponses justes | **18/20**, Q19 fausse | **11/11**, dont Q1 désormais juste |
+
+Les erreurs de l'agent unique sur Q7, Q13 et Q17 sont corrigées. La passe est à terminer quand le quota gratuit
+(100 requêtes par jour et par compte) le permet ; la grille Excel sera alors mise à jour.
+
 Conditions : agents lancés sur le poste de développement, avec le même modèle, les mêmes consignes et une copie de la
 base de production. Ce n'est pas une mesure sur le serveur de production (écart noté dans le rapport).
 
@@ -148,3 +159,22 @@ sur le site en ligne, sans aide :
 | P3 | | Téléphone | | | | | | |
 | P4 | | Téléphone | | | | | | |
 | P5 | | Téléphone ou tablette | | | | | | |
+
+## 6. Contre-vérification de sécurité (16/12/2026, soir)
+
+Mêmes tests que la recette, rejoués sur le site en ligne en HTTPS après le déploiement des corrections.
+
+| Contrôle | Méthode | Résultat le 16/12 au soir | Statut |
+|---|---|---|---|
+| Tests automatisés | `npm test`, `typecheck`, `pytest` | Web 52/52, agents 21/21, Python 11/11 ; typage OK | Conforme |
+| Secrets dans le dépôt | gitleaks sur `dev`, `test`, `prod` ; fichiers suivis | 0 alerte ; les alertes locales ne portent que sur des fichiers ignorés (`.env`, builds) | Conforme |
+| Secrets servis | Recherche de clés dans les 1,1 Mo de JavaScript de 4 pages | 0 occurrence | Conforme |
+| Dépendances | `npm audit` | Web : 0 ; agents : 4 modérées (`minimatch` via `mastra`) | Partiel |
+| HTTPS | Certificat, redirection | Let's Encrypt valide jusqu'au 16/03/2027 ; HTTP → HTTPS (301) | Conforme |
+| En-têtes | Réponse de la page d'accueil et de l'API | CSP, HSTS, Permissions-Policy, X-Frame-Options, nosniff, Referrer-Policy présents | Conforme |
+| Contrôle d'accès | `/agents`, `/actions`, API de l'équipe, sans session et avec fausse clé | 307 ; 401 ; 401 | Conforme |
+| Injections SQL | 7 essais (apostrophe, `OR 1=1`, `DROP`, `UNION SELECT`) | 6 × 400 ; le 7e porte sur un paramètre que la route ignore : réponse identique à la page normale | Conforme |
+| Limite de l'API | 125 requêtes en une minute | 429 avec `Retry-After` au-delà de 120 | Conforme |
+| Force brute | 5 connexions ratées | 401, 401, 401 puis 429 | Conforme |
+| Ports | 10 ports testés de l'extérieur | Seuls 22, 80, 443 ouverts ; 5432, 6001, 6002, 8000, 8080, 3000, 4111 fermés ; Coolify en HTTPS (302 vers sa connexion) | Conforme |
+| SSH | Méthodes proposées | Clé **et mot de passe** (S5 ouverte) | Partiel |

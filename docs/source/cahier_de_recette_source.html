@@ -19,6 +19,7 @@ td:first-child{white-space:nowrap}
 td.fort{font-weight:700;border-left:3pt solid #B8410A}
 </style></head><body><h1>Plein Carbu — cahier de recette</h1>
 <p>Recette du MVP réalisée le <strong>16/12/2026</strong> sur la version de la branche <code>dev</code> (commit <code>e7bb07e</code>), déployée par Coolify.
+Contre-vérification le soir même après les corrections (PR #47, commit <code>2385a00</code>) : section 6.
 Les résultats, les anomalies et les failles sont analysés dans le <a href="RAPPORT_RECETTE_SECURITE.md">rapport de recette et de sécurité</a>.</p>
 <p><strong>Statuts</strong> : <strong>Conforme</strong> (critère vérifié) · <strong>Partiel</strong> (vérifié en partie, ou avec un écart décidé et documenté) ·
 <strong>Non conforme</strong> (vérifié, ne passe pas) · <strong>Non testé</strong> (pas encore vérifiable, raison donnée).</p>
@@ -38,15 +39,15 @@ La story US-40 (référentiel géographique), « Must » au cadrage, a été sor
 <tbody>
 <tr>
   <td>Web (Vitest)</td>
-  <td>9 fichiers, 44 tests : validation des paramètres, INV-3, contrôle d'accès, assistant public, routes agents, affichage (INV-8), géographie, horaires, simulateur</td>
+  <td>10 fichiers, 52 tests : validation des paramètres, INV-3, contrôle d'accès, limites par adresse IP, assistant public, routes agents, affichage (INV-8), géographie, horaires, simulateur</td>
   <td><code>cd web &amp;&amp; npm test</code> ; CI à chaque PR</td>
-  <td><strong>44/44</strong></td>
+  <td><strong>52/52</strong></td>
 </tr>
 <tr>
   <td>Agents (Vitest)</td>
-  <td>2 fichiers, 19 tests : registre des agents, délégation, écriture réservée à la vigie, plafonds d'étapes, coût, vérification des nombres, anomalies, quota</td>
+  <td>2 fichiers, 21 tests : registre des agents, délégation, écriture réservée à la vigie, plafonds d'étapes, coût, vérification des nombres, anomalies, quota, reprise sur erreur passagère</td>
   <td><code>cd agents &amp;&amp; npm test</code> ; CI</td>
-  <td><strong>19/19</strong></td>
+  <td><strong>21/21</strong></td>
 </tr>
 <tr>
   <td>Python (pytest)</td>
@@ -70,7 +71,7 @@ La story US-40 (référentiel géographique), « Must » au cadrage, a été sor
   <td>Évaluation des agents</td>
   <td>20 questions, réponse attendue calculée par l'API</td>
   <td><code>npm run evaluer</code></td>
-  <td><strong>17/20 pour les deux systèmes</strong></td>
+  <td><strong>17/20 pour les deux systèmes</strong> (consignes corrigées : section 3)</td>
 </tr>
 <tr>
   <td>Injections de prompt</td>
@@ -187,8 +188,8 @@ que par le Dockerfile, pas par la CI.</p>
   <td><code>gitleaks</code> ne signale aucun secret</td>
   <td><code>gitleaks git .</code> sur tout l'historique</td>
   <td>0 alerte</td>
-  <td>0 sur <code>dev</code> et <code>prod</code> ; 3 alertes « adresse IP » sur une branche de travail (PR #46), corrigées dans le commit suivant</td>
-  <td>Partiel</td>
+  <td>0 sur <code>dev</code>, <code>test</code> et <code>prod</code>. Les 3 alertes « adresse IP » d'une branche de travail ont été écartées : PR #46 et #48 remplacées par #49 et #50, sans ce commit</td>
+  <td>Conforme</td>
 </tr>
 <tr>
   <td>US-02</td>
@@ -458,6 +459,30 @@ Modèle <code>openai/gpt-oss-120b</code> (Groq, celui de la production). La bonn
 </table>
 <p>Réponses fausses du superviseur : Q1 (géocodage de « place Bellecour » échoué), Q13 (date des données : mauvais outil),
 Q14 (économies : calcul refait à la main au lieu du simulateur).</p>
+<p><strong>Réévaluation avec les consignes corrigées (PR #47), le 16/12 au soir</strong> :</p>
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th style="text-align:right">Agent unique</th>
+  <th style="text-align:right">Superviseur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Questions évaluées</td>
+  <td style="text-align:right">19/20 (Q18 : quota Groq épuisé)</td>
+  <td style="text-align:right">11/20 (Q12 à Q20 : quota Groq épuisé)</td>
+</tr>
+<tr>
+  <td>Réponses justes</td>
+  <td style="text-align:right"><strong>18/20</strong>, Q19 fausse</td>
+  <td style="text-align:right"><strong>11/11</strong>, dont Q1 désormais juste</td>
+</tr>
+</tbody>
+</table>
+<p>Les erreurs de l'agent unique sur Q7, Q13 et Q17 sont corrigées. La passe est à terminer quand le quota gratuit
+(100 requêtes par jour et par compte) le permet ; la grille Excel sera alors mise à jour.</p>
 <p>Conditions : agents lancés sur le poste de développement, avec le même modèle, les mêmes consignes et une copie de la
 base de production. Ce n'est pas une mesure sur le serveur de production (écart noté dans le rapport).</p>
 <table>
@@ -687,6 +712,92 @@ sur le site en ligne, sans aide :</p>
   <td></td>
   <td></td>
   <td></td>
+</tr>
+</tbody>
+</table>
+<h2>6. Contre-vérification de sécurité (16/12/2026, soir)</h2>
+<p>Mêmes tests que la recette, rejoués sur le site en ligne en HTTPS après le déploiement des corrections.</p>
+<table>
+<thead>
+<tr>
+  <th>Contrôle</th>
+  <th>Méthode</th>
+  <th>Résultat le 16/12 au soir</th>
+  <th>Statut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Tests automatisés</td>
+  <td><code>npm test</code>, <code>typecheck</code>, <code>pytest</code></td>
+  <td>Web 52/52, agents 21/21, Python 11/11 ; typage OK</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Secrets dans le dépôt</td>
+  <td>gitleaks sur <code>dev</code>, <code>test</code>, <code>prod</code> ; fichiers suivis</td>
+  <td>0 alerte ; les alertes locales ne portent que sur des fichiers ignorés (<code>.env</code>, builds)</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Secrets servis</td>
+  <td>Recherche de clés dans les 1,1 Mo de JavaScript de 4 pages</td>
+  <td>0 occurrence</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Dépendances</td>
+  <td><code>npm audit</code></td>
+  <td>Web : 0 ; agents : 4 modérées (<code>minimatch</code> via <code>mastra</code>)</td>
+  <td>Partiel</td>
+</tr>
+<tr>
+  <td>HTTPS</td>
+  <td>Certificat, redirection</td>
+  <td>Let's Encrypt valide jusqu'au 16/03/2027 ; HTTP → HTTPS (301)</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>En-têtes</td>
+  <td>Réponse de la page d'accueil et de l'API</td>
+  <td>CSP, HSTS, Permissions-Policy, X-Frame-Options, nosniff, Referrer-Policy présents</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Contrôle d'accès</td>
+  <td><code>/agents</code>, <code>/actions</code>, API de l'équipe, sans session et avec fausse clé</td>
+  <td>307 ; 401 ; 401</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Injections SQL</td>
+  <td>7 essais (apostrophe, <code>OR 1=1</code>, <code>DROP</code>, <code>UNION SELECT</code>)</td>
+  <td>6 × 400 ; le 7e porte sur un paramètre que la route ignore : réponse identique à la page normale</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Limite de l'API</td>
+  <td>125 requêtes en une minute</td>
+  <td>429 avec <code>Retry-After</code> au-delà de 120</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Force brute</td>
+  <td>5 connexions ratées</td>
+  <td>401, 401, 401 puis 429</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>Ports</td>
+  <td>10 ports testés de l'extérieur</td>
+  <td>Seuls 22, 80, 443 ouverts ; 5432, 6001, 6002, 8000, 8080, 3000, 4111 fermés ; Coolify en HTTPS (302 vers sa connexion)</td>
+  <td>Conforme</td>
+</tr>
+<tr>
+  <td>SSH</td>
+  <td>Méthodes proposées</td>
+  <td>Clé <strong>et mot de passe</strong> (S5 ouverte)</td>
+  <td>Partiel</td>
 </tr>
 </tbody>
 </table>
