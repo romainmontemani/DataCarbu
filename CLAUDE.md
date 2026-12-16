@@ -53,7 +53,7 @@ _bmad-output/   brief, PRD, journal de revue
 | Tester Python | `cd etl && ../.venv/bin/pip install -r requirements-dev.txt && ../.venv/bin/python -m pytest` (suite à compléter : US-03) |
 | Charger le flux maintenant | `cd etl && ../.venv/bin/python automatisation/mise_a_jour.py temps_reel` |
 | Secrets | `gitleaks git . --no-banner` avant chaque push |
-| Déployer | **jamais à la main** : PR `dev` → `test` → staging ; PR `test` → `prod` → production (Coolify construit `docker-compose.yml`) |
+| Déployer | **jamais à la main** : PR `dev` → `test` → staging ; PR `test` → `prod` → production (Coolify « Auto Deploy » construit `docker-compose.yml` ; le service `initialisation` met la base en ordre) |
 
 ## Conventions
 

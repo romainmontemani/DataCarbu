@@ -259,7 +259,26 @@ La base répond alors sur `localhost:15432`, côté Mac uniquement.
 
 ### 5.3 Migration
 
-**Méthode recommandée (testée le 16/12/2026 sur un PostgreSQL 18 vide)** : un fichier d'import, puis un chargement par le tunnel.
+**Méthode directe : `export.sql` importé dans Coolify (testée le 16/12/2026 sur un PostgreSQL 18 vide, sans rôles).**
+Plus rien à faire à la main sur la base : le service `initialisation` de `docker-compose.yml` la remet en ordre à chaque déploiement.
+
+1. Importer `export.sql` dans la base Coolify, en `postgres` : Coolify → `plein-carbu-db` → **Import Backup**, ou par le tunnel (§ 5.2) :
+   ```bash
+   psql "postgresql://postgres@localhost:15432/postgres" -f export.sql    # mot de passe demandé
+   ```
+   - Environ 80 erreurs `role "…" does not exist` sont **normales** : les rôles n'existent pas encore.
+   - Les données sont dans la base `postgres` (ou celle choisie) : c'est son nom qui ira dans les variables.
+2. Générer les variables (§ 6.1), coller, déployer. Au déploiement, `initialisation` (migrations 001, 005, 002, 003, 004) :
+   - crée les 4 rôles avec les mots de passe des variables ;
+   - donne les tables `public` au chargeur, `auth` à `datacarbu_auth`, `mastra` à `datacarbu_mastra` (005) ;
+   - pose les droits : lecture seule pour le site, chaque rôle limité à son schéma ;
+   - s'arrête ; si elle échoue, aucun autre service ne démarre et l'ancienne version reste en ligne.
+3. **Vérification** : journal du service `initialisation` dans Coolify → `base prête`, `tables : auth 4, mastra 47, public 12`.
+4. `export.sql` contient le compte de test (`@exemple.test`) et 3 sessions : il fonctionne donc en ligne avec son mot de passe local.
+   Pour la démonstration, c'est pratique ; avant d'ouvrir aux pilotes, préférer la méthode par fichier préparé ci-dessous
+   (sans aucun compte) et créer les vrais comptes (§ 6.3). Ne jamais copier `export.sql` ailleurs que sur le Mac et le serveur.
+
+**Méthode par fichier préparé (testée le 16/12/2026 sur un PostgreSQL 18 vide)** : données `public` seules, sans comptes ni traces.
 
 1. Fabriquer le fichier sur le Mac :
    ```bash
@@ -267,7 +286,7 @@ La base répond alors sur `localhost:15432`, côté Mac uniquement.
    ```
    - Le script crée `deploiement/.base.env`, avec 4 mots de passe aléatoires, s'il n'existe pas.
    - Il écrit `deploiement/base/import_coolify.local.sql.gz` (environ 57 Mo, ignoré par Git, droits 600). Le fichier contient : rôles et schémas, données du schéma `public` seulement, droits, tables vides `auth` et `mastra`, contrôle des comptes.
-   - **Ne pas utiliser un `pg_dump` complet de la base locale** (`export.sql`). Il contient le compte de test, des jetons de session et les traces d'essai des agents, et il suppose que les rôles existent déjà.
+   - Contrairement à `export.sql`, il ne contient ni le compte de test, ni des jetons de session, ni les traces d'essai des agents.
 2. Ouvrir le tunnel (§ 5.2). Dans `deploiement/.base.env`, remplacer `MOT_DE_PASSE_COOLIFY` par le mot de passe `postgres` de Coolify.
 3. Charger :
    ```bash
@@ -345,29 +364,33 @@ En continu : la base `public` de staging est restaurée chaque nuit depuis la de
 ## 6. Application, comptes clients et agents (Coolify)
 
 Une application Coolify par environnement : **staging**, construite depuis la branche `test`, et **production**, construite depuis la branche `prod`. Type : **Docker Compose**, fichier `docker-compose.yml`.
+Tant que staging n'existe pas, l'application unique peut suivre `dev` ; la repasser sur `test` dès que staging est créé.
+
+Ordre de démarrage à chaque déploiement : `initialisation` (base, puis s'arrête) → `python`, `pipeline`, `agents` → `web`.
 
 ### 6.1 Variables (toutes cochées « secret », valeurs différentes par environnement)
 
 Symptôme si elles manquent : le déploiement s'arrête avant la construction, avec `required variable DATABASE_URL_LECTURE is missing a value`. C'est voulu (`${VAR:?}` dans `docker-compose.yml`) : sans base, l'application ne démarre jamais à moitié.
 
 Méthode rapide :
-1. Base créée et migrée (§ 5).
-2. Lancer :
+1. Base créée (§ 5) : vide, importée depuis `export.sql`, ou migrée.
+2. Lancer, puis coller l'adresse demandée (saisie masquée) : Coolify → `plein-carbu-db` → « Postgres URL (internal) », en entier.
    ```bash
-   bash deploiement/coolify/generer_variables.sh staging <hote_interne>
+   bash deploiement/coolify/generer_variables.sh staging
    ```
-   - `<hote_interne>` : Coolify → `plein-carbu-db` → « Postgres URL (internal) », la partie entre `@` et `:5432`.
    - Le script écrit `deploiement/coolify/variables.staging.local.env` (ignoré par Git) et n'affiche aucune valeur.
+   - Les 4 adresses des rôles reprennent l'hôte et la **base** de cette adresse ; relancé, il garde les secrets déjà générés.
 3. Y remplacer `GROQ_API_KEY=A_SAISIR` par une clé neuve.
 4. Coolify → application → Environment Variables → **Developer view** : coller le contenu, Save, cocher « secret », puis **Redeploy**.
-5. Vérifier la branche suivie par l'application : `test` pour staging, `prod` pour la production (`dev` n'est pas déployée).
+5. Vérifier la branche suivie par l'application : `test` pour staging, `prod` pour la production.
 
 Modèle commenté : `deploiement/coolify/variables.env.example`.
 
 
 | Variable | Valeur |
 |---|---|
-| `DATABASE_URL_LECTURE`, `DATABASE_URL_CHARGEUR`, `DATABASE_URL_AUTH`, `DATABASE_URL_MASTRA` | Une chaîne par rôle (mots de passe de `deploiement/.base.env`, hôte interne de `plein-carbu-db`) |
+| `DATABASE_URL_ADMIN` | « Postgres URL (internal) » de `plein-carbu-db`, telle quelle ; utilisée seulement par `initialisation` |
+| `DATABASE_URL_LECTURE`, `DATABASE_URL_CHARGEUR`, `DATABASE_URL_AUTH`, `DATABASE_URL_MASTRA` | Une chaîne par rôle, même hôte et même base que l'admin ; le mot de passe est posé sur le rôle à chaque déploiement |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | `https://staging.plein-carbu.fr` ou `https://plein-carbu.fr` |
 | `PLATEFORME_CLE`, `AGENTS_CLE` | `openssl rand -hex 32` chacune, distinctes |
@@ -382,11 +405,8 @@ Modèle commenté : `deploiement/coolify/variables.env.example`.
 
 ### 6.3 Premier déploiement
 
-1. Les migrations `003` et `004` ont été appliquées par `migrer_base.sh` (§ 5.3). Sur une base existante, les lancer à la main, après un `pg_dump` (INV-7) :
-   ```bash
-   psql "$URL_ADMIN" -v ON_ERROR_STOP=1 -f etl/migrations/003_assistant_mastra.sql
-   psql "$URL_ADMIN" -v ON_ERROR_STOP=1 -f etl/migrations/004_auth.sql
-   ```
+1. Rien à lancer à la main : le service `initialisation` applique les migrations à chaque déploiement (toutes idempotentes).
+   Une **nouvelle** migration s'ajoute à `ORDRE` dans `etl/automatisation/initialiser_base.py`, après un `pg_dump` (INV-7) via une sauvegarde Coolify.
 2. Créer chaque compte client depuis le Mac, par le tunnel (§ 5.2), avec `DATABASE_URL_AUTH` pointant sur `localhost:15432` :
    ```bash
    cd web && npx tsx --env-file=.env.production.local scripts/creer_compte.ts client@entreprise.fr "Nom Prénom"
@@ -394,7 +414,17 @@ Modèle commenté : `deploiement/coolify/variables.env.example`.
    - Le mot de passe s'affiche **une seule fois**. Le transmettre par un canal séparé de l'e-mail.
    - Il n'y a pas d'inscription libre : la route d'inscription répond « désactivée ».
 
-### 6.4 Vérifications
+### 6.4 Déploiement automatique depuis GitHub
+
+1. Coolify → application → **Configuration** → source GitHub (GitHub App Coolify installée sur le dépôt) → branche suivie.
+2. **Advanced** → cocher **Auto Deploy** : chaque push sur la branche suivie (donc chaque PR fusionnée) déploie seul.
+3. Garde-fous, sans rien à faire :
+   - la CI (`.github/workflows/tests.yml` et `secrets.yml`) bloque la PR si un test ou gitleaks échoue ;
+   - chaque Dockerfile relance les tests : une construction rouge ne remplace pas la version en ligne ;
+   - `initialisation` en échec : aucun service applicatif ne redémarre sur une base incohérente.
+4. Promotion : PR `dev` → `test` (staging se déploie), puis PR `test` → `prod` (production se déploie). Jamais de push direct.
+
+### 6.5 Vérifications
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://plein-carbu.fr/autour              # 307 vers /connexion
@@ -426,6 +456,6 @@ Coût et traces : table `mastra.journal_generation` (jetons, coût en dollars) e
 | 5 | Base non publique | `verifier_exposition.sh` | 5432 fermé |
 | 5 | Données migrées | `verifier_base.sql` | Tout `conforme` |
 | 5 | Restauration | § 5.5 | Tout `conforme` |
-| 6 | Pages et API sans session | § 6.4 | 307 / 401 |
-| 6 | Service agents non exposé | § 6.4 | Port 4111 fermé, pas de domaine |
+| 6 | Pages et API sans session | § 6.5 | 307 / 401 |
+| 6 | Service agents non exposé | § 6.5 | Port 4111 fermé, pas de domaine |
 | 6 | Action d'agent | Assistant puis « Actions à valider » | Rien d'écrit avant « Valider » |
