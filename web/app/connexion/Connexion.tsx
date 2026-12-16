@@ -23,13 +23,13 @@ export default function Connexion() {
 
   return (
     <main className="connexion">
-      <div className="marque"><h1>Plein Carbu</h1><p>Espace réservé aux clients</p></div>
+      <div className="marque"><h1>Plein Carbu</h1><p>Espace de l’équipe</p></div>
       <form className="bloc formulaire" onSubmit={envoyer}>
         <label>Adresse e-mail<input name="email" type="email" autoComplete="username" required /></label>
         <label>Mot de passe<input name="motdepasse" type="password" autoComplete="current-password" required minLength={12} /></label>
         {erreur && <p className="alerte" role="alert">{erreur}</p>}
         <button className="principal" disabled={envoi}>{envoi ? "Connexion…" : "Se connecter"}</button>
-        <p className="note">Pas encore de compte ? Votre accès est créé par l’équipe Plein Carbu.</p>
+        <p className="note">Les prix, la carte, le simulateur et l’assistant sont ouverts à tous, sans compte : <a href="/">retour au site</a>. La connexion sert à l’équipe (agents, actions à valider).</p>
       </form>
     </main>
   );

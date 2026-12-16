@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { auth } from "./auth";
+export { COOKIE_VISITEUR, visiteur } from "./visiteur";
 
 // Passerelle vers le service agents (Mastra), joignable seulement sur le réseau interne.
 // Le navigateur ne lui parle jamais directement ; seul l'identifiant interne de l'utilisateur est transmis.
@@ -11,6 +12,7 @@ export async function utilisateur(req: Request): Promise<string | null> {
   const s = await auth().api.getSession({ headers: req.headers }).catch(() => null);
   return s?.user.id ?? null;
 }
+
 
 export async function appelerAgents(chemin: string, init: { method?: string; corps?: unknown; delaiMs?: number } = {}) {
   if (!assistantActif()) return NextResponse.json({ erreur: "assistant désactivé" }, { status: 503 });

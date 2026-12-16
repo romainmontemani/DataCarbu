@@ -113,7 +113,7 @@ services:
       PLATEFORME_URL: http://web:3000
       PLATEFORME_CLE: ${PLATEFORME_CLE:?}
       AGENTS_CLE: ${AGENTS_CLE:?}
-      QUESTIONS_PAR_JOUR: ${QUESTIONS_PAR_JOUR:-200}
+      QUESTIONS_PAR_JOUR: ${QUESTIONS_PAR_JOUR:-0}
     depends_on:
       initialisation:
         condition: service_completed_successfully

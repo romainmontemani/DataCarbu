@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anomaliesCollecte, anomaliesRegion, coutUsd, nombresDecimaux, quotaModele, tauxNationaux, verifierNombres } from "../src/mastra/regles";
+import { anomaliesCollecte, anomaliesRegion, coutUsd, nombresDecimaux, plafondAtteint, quotaModele, tauxNationaux, verifierNombres } from "../src/mastra/regles";
 
 describe("coutUsd", () => {
   it("au tarif payant : 0,15 $ et 0,60 $ par million de jetons", () => {
@@ -74,5 +74,16 @@ describe("quotaModele", () => {
   it("ignore les autres erreurs", () => {
     expect(quotaModele(new Error("connexion refusée"))).toBeNull();
     expect(quotaModele(undefined)).toBeNull();
+  });
+});
+
+describe("plafondAtteint (questions du jour)", () => {
+  it("0 ou valeur invalide : sans limite", () => {
+    expect(plafondAtteint(10_000, 0)).toBe(false);
+    expect(plafondAtteint(10_000, Number.NaN)).toBe(false);
+  });
+  it("plafond positif : atteint à partir du plafond", () => {
+    expect(plafondAtteint(199, 200)).toBe(false);
+    expect(plafondAtteint(200, 200)).toBe(true);
   });
 });
