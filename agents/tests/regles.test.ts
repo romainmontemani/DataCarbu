@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anomaliesCollecte, anomaliesRegion, coutUsd, nombresDecimaux, plafondAtteint, quotaModele, tauxNationaux, verifierNombres } from "../src/mastra/regles";
+import { anomaliesCollecte, anomaliesRegion, avecReprise, coutUsd, ErreurPassagere, nombresDecimaux, plafondAtteint, quotaModele, tauxNationaux, verifierNombres } from "../src/mastra/regles";
 
 describe("coutUsd", () => {
   it("au tarif payant : 0,15 $ et 0,60 $ par million de jetons", () => {
@@ -85,5 +85,21 @@ describe("plafondAtteint (questions du jour)", () => {
   it("plafond positif : atteint à partir du plafond", () => {
     expect(plafondAtteint(199, 200)).toBe(false);
     expect(plafondAtteint(200, 200)).toBe(true);
+  });
+});
+
+describe("nouvelle tentative sur une source passagèrement indisponible", () => {
+  it("relance une erreur passagère et rend le résultat du second essai", async () => {
+    let n = 0;
+    const r = await avecReprise(async () => { n++; if (n === 1) throw new ErreurPassagere("503"); return "ok"; }, 2, 0);
+    expect([r, n]).toEqual(["ok", 2]);
+  });
+  it("ne relance pas une erreur définitive (400) et s'arrête après le dernier essai", async () => {
+    let n = 0;
+    await expect(avecReprise(async () => { n++; throw new Error("400"); }, 2, 0)).rejects.toThrow("400");
+    expect(n).toBe(1);
+    let m = 0;
+    await expect(avecReprise(async () => { m++; throw new ErreurPassagere("503"); }, 2, 0)).rejects.toThrow("503");
+    expect(m).toBe(2);
   });
 });
