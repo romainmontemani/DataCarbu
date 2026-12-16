@@ -43,3 +43,9 @@ web/out/
 _bmad/
 # Sorties générées par etl/explorer_api.py
 etl/exploration/
+
+# Fichiers locaux de secrets (rôles, base, équipe)
+*.local.env
+deploiement/.base.env
+deploiement/github/equipe.env
+agents/.env

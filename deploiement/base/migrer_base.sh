@@ -40,6 +40,11 @@ $PG/pg_restore --no-owner --no-acl --role=datacarbu_chargeur --single-transactio
 echo "== 5. Droits de lecture (002)"
 $PG/psql "$URL_BASE_ADMIN" -v ON_ERROR_STOP=1 -q -f etl/migrations/002_droits_lecture.sql 2>&1 | masque
 
+echo "== 5 bis. Schémas des agents (003) et des comptes (004) : vides, idempotents"
+for f in 003_assistant_mastra 004_auth; do
+  $PG/psql "$URL_BASE_ADMIN" -v ON_ERROR_STOP=1 -q -f "etl/migrations/$f.sql" 2>&1 | masque
+done
+
 echo "== 6. Vérification"
 $PG/psql "$URL_BASE_ADMIN" -f deploiement/base/verifier_base.sql 2>&1 | masque
 rm -rf "$(dirname "$DUMP")"
