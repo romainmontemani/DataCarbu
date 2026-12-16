@@ -83,7 +83,7 @@ Dépôt Git protégé, CI, règles pour les agents, tableau de suivi. Rien ne se
 
 *En tant que membre de l'équipe, je veux un dépôt GitHub unique pour partager le code et le faire relire.*
 
-Sprint **S0** · jalon **J0** · 2 pts · statut **À faire** · dépend de : aucune
+Sprint **S0** · jalon **J0** · 2 pts · statut **En revue** · dépend de : aucune
 
 Critères d'acceptation :
 
@@ -96,7 +96,7 @@ Critères d'acceptation :
 
 *En tant qu'équipe, je veux qu'aucun changement n'arrive sur main sans relecture, pour éviter les erreurs et les fuites.*
 
-Sprint **S0** · jalon **J0** · 2 pts · statut **À faire** · dépend de : US-01
+Sprint **S0** · jalon **J0** · 2 pts · statut **En revue** · dépend de : US-01
 
 Critères d'acceptation :
 
