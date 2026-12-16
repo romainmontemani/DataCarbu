@@ -11,7 +11,7 @@ Pour la revue d'architecture, avant toute commande. 15/12/2026. Complète l'[arc
 | | **Préproduction** | **Production** |
 |---|---|---|
 | Adresse | `staging.plein-carbu.fr` | **`plein-carbu.fr`** (`www.` redirigé) |
-| Branche Git déployée | `main`, automatiquement à chaque fusion | `production`, seulement par promotion |
+| Branche Git déployée | `test`, à chaque promotion depuis `dev` | `prod`, seulement par promotion depuis `test` |
 | Base de données | Ressource Coolify séparée. Schéma `public` restauré chaque nuit depuis la sauvegarde de la production (données publiques). Schémas `auth` et `mastra` **jamais copiés** | Ressource Coolify, sauvegardée chaque nuit |
 | Comptes | Comptes de test de l'équipe seulement | Gestionnaires réels |
 | Tâches planifiées | Chargement à 9 h, prévisions le mardi à 9 h : jamais en même temps que la production | Chargement à 7 h, prévisions le lundi à 8 h |
@@ -28,7 +28,7 @@ Pour la revue d'architecture, avant toute commande. 15/12/2026. Complète l'[arc
 
 ### Passer de la préproduction à la production
 
-1. **Pull request vers `main`.** Elle passe les tests de GitHub Actions (Python et TypeScript, base éphémère) et une relecture humaine.
+1. **Pull request vers `dev`, puis `dev` → `test`.** Elle passe les tests de GitHub Actions (Python et TypeScript, base éphémère) et une relecture humaine.
 2. **Fusion.** Coolify déploie automatiquement la préproduction, et les migrations SQL s'appliquent sur la copie des données de la nuit.
 3. **Vérification en préproduction**, avec une liste écrite dans `deploiement/RECETTE.md` :
     - connexion ;
@@ -36,7 +36,7 @@ Pour la revue d'architecture, avant toute commande. 15/12/2026. Complète l'[arc
     - `/api/v1/etat` ;
     - historique et prévisions ;
     - assistant, si le changement le touche (5 questions du jeu de test).
-4. **Promotion.** Pull request `main` → `production`, approuvée par une deuxième personne.
+4. **Promotion.** Pull request `test` → `prod`, approuvée par une deuxième personne.
 5. **Avant la fusion,** sauvegarde manuelle de la production depuis Coolify (`pg_dump`), si une migration est incluse.
 6. **Fusion.** Coolify déploie la production avec le même commit que celui testé en préproduction. Les migrations s'appliquent.
 7. **Contrôle rapide de la production :** connexion, `/api/v1/etat`, une page de stations.

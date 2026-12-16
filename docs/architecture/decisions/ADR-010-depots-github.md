@@ -36,9 +36,9 @@ datacarbu/
 ```
 
 **Règles :**
-- **branche `main` protégée** : passage obligatoire par une pull request, une relecture humaine et des tests au vert ;
+- **branches `dev` → `test` → `prod`** (intégration, staging, production), `test` et `prod` protégées : passage obligatoire par une pull request, une relecture humaine et des tests au vert ;
 - **intégration continue (GitHub Actions) filtrée par dossier** : un changement dans `etl/` lance les tests Python, un changement dans `web/` lance les tests TypeScript, et un changement dans `etl/migrations/` lance les deux ;
-- **déploiement :** Coolify est relié au dépôt par son application GitHub et déploie `main` ; l'application web est construite depuis `web/`, les tâches depuis `etl/` ;
+- **déploiement :** Coolify est relié au dépôt par son application GitHub et déploie `test` (staging) et `prod` (production) ; l'application web est construite depuis `web/`, les tâches depuis `etl/` ;
 - **Dependabot** pour npm, pip et les images Docker, avec une revue mensuelle groupée.
 
 ## Conséquences

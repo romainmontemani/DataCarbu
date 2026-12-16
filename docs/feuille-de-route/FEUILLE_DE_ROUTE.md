@@ -87,20 +87,20 @@ Sprint **S0** · jalon **J0** · 2 pts · statut **En revue** · dépend de : au
 
 Critères d'acceptation :
 
-- [ ] Le dépôt `plein-carbu` existe dans l'organisation, avec les branches `main` et `production`
+- [ ] Le dépôt `plein-carbu` existe dans l'organisation, avec les branches `dev`, `test` et `prod`
 - [ ] Le premier commit ne contient ni `.env`, ni CSV de données, ni sauvegarde (vérifié par `git ls-files`)
 - [ ] `gitleaks git .` ne signale aucun secret sur l'historique
 - [ ] La décision public / GitHub Team / Education est notée dans ADR-010
 
-#### US-02 — Protéger main et production, activer la détection de secrets
+#### US-02 — Protéger dev, test et prod, activer la détection de secrets
 
-*En tant qu'équipe, je veux qu'aucun changement n'arrive sur main sans relecture, pour éviter les erreurs et les fuites.*
+*En tant qu'équipe, je veux qu'aucun changement n'arrive en staging ou en production sans relecture, pour éviter les erreurs et les fuites.*
 
 Sprint **S0** · jalon **J0** · 2 pts · statut **En revue** · dépend de : US-01
 
 Critères d'acceptation :
 
-- [ ] Un `git push` direct sur `main` est refusé
+- [ ] Un `git push` direct sur `dev`, `test` ou `prod` est refusé
 - [ ] Une PR ne peut être fusionnée qu'avec 1 approbation d'un autre membre et le contrôle `gitleaks` au vert
 - [ ] Les professeurs ont un accès en lecture et peuvent commenter les PR
 - [ ] `configurer_github.sh` a été exécuté et sa sortie jointe à l'issue
@@ -431,7 +431,7 @@ Critères d'acceptation :
 - [ ] Restauration dans une base jetable : `verifier_base.sql` conforme
 - [ ] Ligne ajoutée dans `deploiement/JOURNAL_RESTAURATIONS.md`
 
-#### US-74 — Déploiement continu : main → staging, production → prod
+#### US-74 — Déploiement continu : test → staging, prod → production
 
 *En tant qu'équipe, nous voulons qu'une fusion déploie, sans geste manuel sur le serveur.*
 
@@ -440,7 +440,7 @@ Sprint **S4** · jalon **J3** · 3 pts · statut **À faire** · dépend de : US
 Critères d'acceptation :
 
 - [ ] GitHub App Coolify limitée au dépôt
-- [ ] Fusion sur `main` → déploiement de `staging.plein-carbu.fr` ; PR `main` → `production` → `plein-carbu.fr`
+- [ ] PR `dev` → `test` → déploiement de `staging.plein-carbu.fr` ; PR `test` → `prod` → `plein-carbu.fr`
 - [ ] Secrets saisis dans Coolify uniquement ; retour arrière testé une fois
 
 #### US-75 — Connexion par compte (Better Auth)

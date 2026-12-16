@@ -12,8 +12,9 @@ Règles valables pour toutes les étapes :
 
 | Adresse | Rôle | Branche |
 |---|---|---|
-| https://plein-carbu.fr | Production | `production` |
-| https://staging.plein-carbu.fr | Préproduction | `main` |
+| https://plein-carbu.fr | Production | `prod` |
+| https://staging.plein-carbu.fr | Préproduction | `test` |
+| — (non déployée) | Intégration | `dev` (branche par défaut) |
 | https://admin.plein-carbu.fr | Administration Coolify | — |
 
 ---
@@ -190,7 +191,8 @@ curl -sI http://plein-carbu.fr | grep -i location    # → https://plein-carbu.f
    | Équipe `professeurs` | Read | Lire le code et commenter les PR, sans pouvoir modifier |
    | Propriétaires de l'organisation (2 au plus) | Admin | Gérer les réglages |
 
-   Le ruleset `protection-main-production`, appliqué à `main` et `production`, impose :
+   Deux rulesets. `protection-dev` sur `dev` : PR obligatoire et `gitleaks` au vert, sans approbation (l'équipe avance vite).
+   `protection-test-prod`, appliqué à `test` et `prod`, impose :
    - pas de push direct, pas de suppression, pas de force-push ;
    - une PR avec **1 approbation d'un autre membre** (son dernier push doit être relu par quelqu'un d'autre) ;
    - toutes les discussions résolues ;
@@ -199,10 +201,10 @@ curl -sI http://plein-carbu.fr | grep -i location    # → https://plein-carbu.f
 
 4. **Premier envoi** :
    ```bash
-   git init -b main && git add . && git status    # vérifier : aucun .env, aucun .csv, aucun dump
+   git init -b dev && git add . && git status    # vérifier : aucun .env, aucun .csv, aucun dump
    gitleaks git . --no-banner || gitleaks dir . --no-banner
-   git commit -m "Import initial" && git remote add origin git@github.com:plein-carbu/plein-carbu.git && git push -u origin main
-   git switch -c production && git push -u origin production && git switch main
+   git commit -m "Import initial" && git remote add origin git@github.com:plein-carbu/plein-carbu.git && git push -u origin dev
+   git push origin dev:test dev:prod    # les trois branches partent du même commit
    ```
    Le ruleset est créé juste après ce premier envoi : relancer `configurer_github.sh` si la branche n'existait pas encore.
 5. **Détection de secrets en local** : `brew install gitleaks pre-commit && pre-commit install`. Le fichier `.pre-commit-config.yaml` lance gitleaks à chaque commit.
@@ -212,8 +214,8 @@ curl -sI http://plein-carbu.fr | grep -i location    # → https://plein-carbu.f
 
    | Application | Branche | Domaine | Déploiement automatique |
    |---|---|---|---|
-   | `plein-carbu-staging` | `main` | `https://staging.plein-carbu.fr` | Oui |
-   | `plein-carbu-prod` | `production` | `https://plein-carbu.fr`, `https://www.plein-carbu.fr` (redirection) | Oui |
+   | `plein-carbu-staging` | `test` | `https://staging.plein-carbu.fr` | Oui |
+   | `plein-carbu-prod` | `prod` | `https://plein-carbu.fr`, `https://www.plein-carbu.fr` (redirection) | Oui |
 
    - Type de ressource : **Docker Compose**, fichier `docker-compose.yml` à la racine. Il construit trois services :
      `web` (Next.js, port 3000, le seul qui reçoit le domaine), `python` (graphiques, interne) et `pipeline`
@@ -226,11 +228,11 @@ curl -sI http://plein-carbu.fr | grep -i location    # → https://plein-carbu.f
 
 **Vérification**
 ```bash
-gh api repos/plein-carbu/plein-carbu/rulesets --jq '.[].name'          # protection-main-production
-git push origin HEAD:main                                               # → refusé (« push declined due to repository rule »)
+gh api repos/plein-carbu/plein-carbu/rulesets --jq '.[].name'          # protection-dev, protection-test-prod
+git push origin HEAD:test                                               # → refusé (« push declined due to repository rule »)
 gh api orgs/plein-carbu/teams/professeurs/repos --jq '.[].permissions'  # pull: true, push: false
 ```
-Fusionner une PR de test sur `main` : Coolify → Deployments affiche un déploiement de `plein-carbu-staging` dans la minute.
+Fusionner une PR `dev` → `test` : Coolify → Deployments affiche un déploiement de `plein-carbu-staging` dans la minute.
 
 ## 5. Migration de la base
 
@@ -329,9 +331,9 @@ En continu : la base `public` de staging est restaurée chaque nuit depuis la de
 | 2 | Coolify en HTTPS avec 2FA | https://admin.plein-carbu.fr | Certificat valide, code 2FA demandé |
 | 3 | DNS propagé | `dig` sur 3 résolveurs | Adresse du VPS partout |
 | 3 | HTTPS sur les 3 noms | `openssl s_client` | Let's Encrypt |
-| 4 | Push direct sur `main` | `git push origin HEAD:main` | Refusé |
+| 4 | Push direct sur `test` | `git push origin HEAD:test` | Refusé |
 | 4 | Secret dans une PR | Ajouter une fausse clé `gsk_…` | Contrôle gitleaks rouge, fusion bloquée |
-| 4 | Fusion sur `main` | Coolify → Deployments | Déploiement de staging lancé |
+| 4 | Fusion sur `test` | Coolify → Deployments | Déploiement de staging lancé |
 | 5 | Base non publique | `verifier_exposition.sh` | 5432 fermé |
 | 5 | Données migrées | `verifier_base.sql` | Tout `conforme` |
 | 5 | Restauration | § 5.5 | Tout `conforme` |

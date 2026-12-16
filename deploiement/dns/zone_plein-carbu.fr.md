@@ -7,7 +7,7 @@
 | `@` (plein-carbu.fr) | A | `IPV4_VPS` | 300 → 3600 | Production. Le navigateur qui demande plein-carbu.fr reçoit l'adresse IPv4 du VPS ; Traefik (Coolify) sert l'application prod. |
 | `@` | AAAA | `IPV6_VPS` | 300 → 3600 | Même chose pour les clients en IPv6. À créer seulement si le VPS a une IPv6 active. |
 | `www` | A / AAAA | `IPV4_VPS` / `IPV6_VPS` | 300 → 3600 | Ceux qui tapent www. Traefik les redirige (301) vers plein-carbu.fr. |
-| `staging` | A / AAAA | `IPV4_VPS` / `IPV6_VPS` | 300 → 3600 | Préproduction (branche `main`). Même serveur ; Traefik choisit l'application selon le nom demandé. |
+| `staging` | A / AAAA | `IPV4_VPS` / `IPV6_VPS` | 300 → 3600 | Préproduction (branche `test`). Même serveur ; Traefik choisit l'application selon le nom demandé. |
 | `admin` | A / AAAA | `IPV4_VPS` / `IPV6_VPS` | 300 → 3600 | Interface d'administration de Coolify, en HTTPS. |
 | `@` | CAA | `0 issue "letsencrypt.org"` | 3600 | Seule Let's Encrypt peut émettre un certificat pour ce domaine : un tiers ne peut pas en obtenir un ailleurs. |
 | `@` | CAA | `0 iodef "mailto:<adresse de l'équipe>"` | 3600 | Optionnel : où signaler une demande de certificat refusée. |

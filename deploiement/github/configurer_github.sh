@@ -25,13 +25,13 @@ for u in $PROFESSEURS;  do gh api -X PUT "orgs/$ORG/teams/professeurs/membership
 # Rôle de base de l'organisation : aucun droit par défaut sur les dépôts
 gh api -X PATCH "orgs/$ORG" -f default_repository_permission=none >/dev/null
 
-echo "== 3. Protection de main et production (ruleset)"
+echo "== 3. Protection de test et prod (ruleset ; dev : voir runbook)"
 cat > /tmp/ruleset.json <<'EOF'
 {
-  "name": "protection-main-production",
+  "name": "protection-test-prod",
   "target": "branch",
   "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH", "refs/heads/production"], "exclude": [] } },
+  "conditions": { "ref_name": { "include": ["refs/heads/test", "refs/heads/prod"], "exclude": [] } },
   "rules": [
     { "type": "deletion" },
     { "type": "non_fast_forward" },
@@ -48,7 +48,7 @@ cat > /tmp/ruleset.json <<'EOF'
   "bypass_actors": []
 }
 EOF
-if gh api "repos/$ORG/$DEPOT/rulesets" --jq '.[].name' 2>/dev/null | grep -qx protection-main-production; then
+if gh api "repos/$ORG/$DEPOT/rulesets" --jq '.[].name' 2>/dev/null | grep -qx protection-test-prod; then
   echo "  ruleset déjà présent"
 else
   gh api -X POST "repos/$ORG/$DEPOT/rulesets" --input /tmp/ruleset.json >/dev/null \

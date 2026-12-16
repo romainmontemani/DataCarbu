@@ -146,7 +146,7 @@ Le chargement, l'historique et la reprise sur une base neuve sont décrits dans 
 | 11 | Équipe → tableau de bord Coolify, et SSH | Réglages, variables secrètes, journaux ; administration du système | rare | **entrant 443** (`deploiement.`), double authentification ; **SSH 22** par clé uniquement | Restreint à l'équipe |
 | 12 | Agents IA de développement → API Claude (accès de l'équipe) | Contexte de code (jamais `.env` ni données de production) | à la demande | sortant, depuis les postes | Non |
 | 13 | Agents IA de développement ↔ dépôt GitHub | Code, specs OpenSpec, documents BMAD, par pull request | à la demande | poste de l'équipe | Non |
-| 14 | Coolify → GitHub | Récupère `main` et construit les images, à chaque fusion | à chaque livraison | sortant HTTPS (application GitHub de Coolify) | Non |
+| 14 | Coolify → GitHub | Récupère `test` (staging) et `prod` (production) et construit les images, à chaque promotion | à chaque livraison | sortant HTTPS (application GitHub de Coolify) | Non |
 | 15 | Assistant Mastra → API Groq, offre gratuite (lot M6) | Question et résultats des outils (prix, stations, prévisions), **sans nom ni e-mail** | à la demande, 25 questions par jour au maximum | sortant HTTPS | Non |
 
 **Ce qui est exposé à Internet :** uniquement le proxy HTTPS de Coolify (443, avec 80 pour l'émission des certificats), qui sert le site et le tableau de bord de Coolify, plus SSH (22), qui n'accepte que les clés de l'équipe. Les ports d'installation de Coolify (8000, 6001, 6002) sont fermés au pare-feu réseau de l'hébergeur.

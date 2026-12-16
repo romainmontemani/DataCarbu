@@ -1,6 +1,7 @@
 # Plein Carbu — déploiement Coolify (Docker Compose). Une application Coolify par environnement :
-#   staging    ← branche main        → https://staging.plein-carbu.fr
-#   production ← branche production  → https://plein-carbu.fr
+#   staging    ← branche test  → https://staging.plein-carbu.fr
+#   production ← branche prod  → https://plein-carbu.fr
+# (la branche dev n'est pas déployée : intégration et tests en CI)
 # La base PostgreSQL 18 n'est PAS ici : c'est une ressource Coolify à part (sauvegardes S3, runbook §5).
 # Dans Coolify, cocher « Connect to Predefined Network » pour joindre la base par son nom interne.
 # Variables à saisir dans Coolify (cochées « secret ») ; aucune valeur dans ce fichier :

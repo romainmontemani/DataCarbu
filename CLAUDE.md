@@ -49,7 +49,7 @@ _bmad-output/   brief, PRD, journal de revue
 | Tester Python | `cd etl && ../.venv/bin/pip install -r requirements-dev.txt && ../.venv/bin/python -m pytest` (suite à compléter : US-03) |
 | Charger le flux maintenant | `cd etl && ../.venv/bin/python automatisation/mise_a_jour.py temps_reel` |
 | Secrets | `gitleaks git . --no-banner` avant chaque push |
-| Déployer | **jamais à la main** : fusion sur `main` → staging ; PR `main` → `production` → prod (Coolify construit `docker-compose.yml`) |
+| Déployer | **jamais à la main** : PR `dev` → `test` → staging ; PR `test` → `prod` → production (Coolify construit `docker-compose.yml`) |
 
 ## Conventions
 
@@ -61,8 +61,9 @@ _bmad-output/   brief, PRD, journal de revue
   → Un format d'erreur unique simplifie l'interface et les tests.
 - **Dates** : base en heure de Paris sans fuseau ; API en ISO 8601 ; affichage `15/12/2026`. Prix : `1,968 €`.
   → C'est le format de la source officielle ; le convertir partout serait une source d'erreurs.
-- **Branches** : `type/US-xx-description-courte` (ex. `feat/US-07-vue-prix-valide`).
-  → Chaque branche se rattache à une story du tableau.
+- **Branches** : trois branches longues `dev` (intégration, par défaut) → `test` (staging) → `prod` (production) ;
+  le travail se fait sur `type/US-xx-description-courte` (ex. `feat/US-07-vue-prix-valide`), partie de `dev`.
+  → Chaque branche de travail se rattache à une story ; chaque environnement a sa branche, la promotion est une PR.
 - **Commits** : Conventional Commits en français : `feat(web): exclure les stations fermées (US-07)`.
   Types : `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `ci`. Portée : `web`, `etl`, `base`, `deploiement`, `docs`.
   → Historique lisible, lien direct avec la story, et notes de version générables.
@@ -76,7 +77,7 @@ _bmad-output/   brief, PRD, journal de revue
    → Un secret poussé est public pour toujours (forks, caches) ; gitleaks bloque la PR, mais la règle passe avant l'outil.
    Si un secret fuit : le révoquer d'abord, nettoyer l'historique ensuite.
 2. **Aucune modification directe de la production** : pas de SSH pour éditer, pas de requête manuelle en base de prod,
-   pas de push sur `main` ou `production`. Tout passe par PR relue → staging → promotion.
+   pas de push sur `dev`, `test` ou `prod`. Tout passe par PR → `dev` → `test` (staging) → `prod`.
    → Un changement non tracé ne peut ni être relu ni être annulé ; staging attrape ce que les tests ratent.
 3. **Aucune écriture en base hors des voies prévues** : le **schéma** ne change que par un script versionné dans
    `etl/migrations/` (précédé d'un `pg_dump`, INV-7) ; les **données** ne sont écrites que par le chargeur et le calcul
@@ -109,8 +110,8 @@ Une story passe dans la colonne **Terminé** seulement si :
 
 - [ ] tous ses critères d'acceptation sont vérifiés (et la vérification est décrite dans la PR) ;
 - [ ] les tests existent, passent en local et dans la CI (`npm test`, `typecheck`, `pytest`, gitleaks) ;
-- [ ] la PR est relue et approuvée par **un autre membre**, puis fusionnée sur `main` ;
-- [ ] le déploiement sur **staging** a réussi et la fonctionnalité y a été vérifiée à la main ;
+- [ ] la PR est relue et approuvée par **un autre membre**, puis fusionnée sur `dev` ;
+- [ ] promue sur `test`, le déploiement sur **staging** a réussi et la fonctionnalité y a été vérifiée à la main ;
 - [ ] la charte est respectée (capture d'écran dans la PR pour tout changement visible) ;
 - [ ] la documentation touchée est à jour (README, CLAUDE.md, architecture si une décision change) ;
 - [ ] aucune dette cachée : tout reste-à-faire est une nouvelle issue liée.
