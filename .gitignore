@@ -49,3 +49,9 @@ etl/exploration/
 deploiement/.base.env
 deploiement/github/equipe.env
 agents/.env
+# Exports et sauvegardes de la base : jamais dans le dépôt (données, comptes, jetons de session)
+*.sql.gz
+*.dump
+/export*.sql
+deploiement/base/*.local.sql*
+sauvegardes/

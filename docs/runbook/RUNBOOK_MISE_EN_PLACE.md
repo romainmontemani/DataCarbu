@@ -259,6 +259,27 @@ La base répond alors sur `localhost:15432`, côté Mac uniquement.
 
 ### 5.3 Migration
 
+**Méthode recommandée (testée le 16/12/2026 sur un PostgreSQL 18 vide)** : un fichier d'import, puis un chargement par le tunnel.
+
+1. Fabriquer le fichier sur le Mac :
+   ```bash
+   bash deploiement/base/preparer_import.sh
+   ```
+   - Le script crée `deploiement/.base.env`, avec 4 mots de passe aléatoires, s'il n'existe pas.
+   - Il écrit `deploiement/base/import_coolify.local.sql.gz` (environ 57 Mo, ignoré par Git, droits 600). Le fichier contient : rôles et schémas, données du schéma `public` seulement, droits, tables vides `auth` et `mastra`, contrôle des comptes.
+   - **Ne pas utiliser un `pg_dump` complet de la base locale** (`export.sql`). Il contient le compte de test, des jetons de session et les traces d'essai des agents, et il suppose que les rôles existent déjà.
+2. Ouvrir le tunnel (§ 5.2). Dans `deploiement/.base.env`, remplacer `MOT_DE_PASSE_COOLIFY` par le mot de passe `postgres` de Coolify.
+3. Charger :
+   ```bash
+   bash deploiement/base/importer_coolify.sh
+   ```
+   - Le script crée la base `datacarbu` et importe le fichier en quelques minutes.
+   - Il refuse de charger si la base contient déjà des tables.
+   - **Vérification** : toutes les lignes affichent `conforme`, puis `schéma auth 4`, `schéma mastra 6`, `schéma public 12`.
+4. Générer les variables de l'application (§ 6.1). Elles reprennent les mêmes mots de passe.
+
+**Ancienne méthode, équivalente** (`migrer_base.sh`, restauration directe par le tunnel) :
+
 1. **Changer le mot de passe de la base locale** avant tout : il a circulé en clair pendant le projet.
 2. Copier `deploiement/.base.env.example` en `deploiement/.base.env` et générer les quatre mots de passe des rôles :
    ```bash
