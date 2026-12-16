@@ -142,3 +142,17 @@ export function quotaModele(e: unknown): { attente: string | null } | null {
 export function plafondAtteint(questionsDuJour: number, plafond: number): boolean {
   return Number.isFinite(plafond) && plafond > 0 && questionsDuJour >= plafond;
 }
+
+/** Erreur passagère d'une source (5xx, délai dépassé, réseau) : une nouvelle tentative a des chances de réussir. */
+export class ErreurPassagere extends Error {}
+
+/** Relance `fn` après une pause tant que l'erreur est passagère (2 essais en tout par défaut). Les autres erreurs remontent tout de suite. */
+export async function avecReprise<T>(fn: () => Promise<T>, essais = 2, pauseMs = 800): Promise<T> {
+  for (let i = 1; ; i++) {
+    try { return await fn(); }
+    catch (e) {
+      if (!(e instanceof ErreurPassagere) || i >= essais) throw e;
+      await new Promise((r) => setTimeout(r, pauseMs));
+    }
+  }
+}
