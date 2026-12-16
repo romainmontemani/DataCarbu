@@ -29,6 +29,12 @@ def questions() -> list[dict]:
     q = [{"id": int(m[1]), "theme": m[2], "texte": " ".join(m[4].split()), "outils": re.findall(r'"([a-z_]+)"', m[5])}
          for m in motif.finditer(src)]
     assert len(q) == 20, f"{len(q)} questions lues dans questions.ts au lieu de 20"
+    # Question au texte construit au lancement (station tirée au hasard) : reprendre le modèle de questions.ts.
+    modele = re.search(r'q\.texte = `(.*?)`;', src)
+    for x in q:
+        if not x["texte"] and modele:
+            x["texte"] = modele[1].replace("${s.id}", "[station tirée au hasard au lancement]")
+    assert all(x["texte"] for x in q), "question sans texte"
     return q
 
 

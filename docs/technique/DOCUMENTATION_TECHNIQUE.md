@@ -51,7 +51,7 @@ La connexion ne protège que les écrans de l'équipe : **Agents** et **Actions 
 | `GET /indicateurs` | — | Par région et carburant : prix moyen, écart national, part de prix anciens et de ruptures |
 | `POST /assistant` | `{message, fil?}` | Réponse du superviseur (mesures, vérification des nombres, statut) |
 | `GET /actions` | `statut` = `en_attente` ou `toutes` | Actions proposées par les agents |
-| `POST /actions/{id}` | `{decision: "valider" \| "refuser"}` | Exécute ou abandonne l'action ; 409 si déjà décidée |
+| `POST /actions/{id}` | `{decision: "valider"}` ou `{decision: "refuser"}` | Exécute ou abandonne l'action ; 409 si déjà décidée |
 | `GET /agents` | — | Agents (outils, sous-agents, étapes max), workflows, 30 derniers appels d'outils, coût sur 30 jours, notes d'incident, rapports |
 | `POST /agents/workflows/{id}` | `surveillance_collecte` ou `rapport_hebdomadaire` | Lance le workflow ; le rapport s'arrête sur « Actions à valider » |
 
