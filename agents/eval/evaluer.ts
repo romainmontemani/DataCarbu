@@ -9,6 +9,7 @@ import { type Attendu, completerQuestions, QUESTIONS } from "./questions";
 // Pour chaque question : réponse juste ou non, bons outils appelés ou non, temps, jetons et coût.
 //   npm run evaluer                 (les deux systèmes)
 //   npm run evaluer -- superviseur  (un seul)
+//   REPRENDRE=1 npm run evaluer     (garde les questions déjà évaluées sans erreur : quota Groq épargné)
 // Les alertes proposées pendant l'évaluation sont refusées à la fin : rien n'est créé.
 
 const PAUSE_MS = Number(process.env.EVAL_PAUSE_MS ?? 8000);   // quota gratuit de Groq : jetons par minute limités
@@ -33,9 +34,20 @@ function sauverPartiel(agentId: string, lignes: unknown[]) {
   writeFileSync(`eval/resultats/partiel-${agentId}.json`, JSON.stringify(lignes, null, 1));
 }
 
+/** Questions déjà évaluées sans erreur lors d'une passe précédente (REPRENDRE=1). */
+function dejaEvaluees(agentId: string): Map<number, Record<string, unknown>> {
+  const f = `eval/resultats/partiel-${agentId}.json`;
+  if (process.env.REPRENDRE !== "1" || !existsSync(f)) return new Map();
+  const l = JSON.parse(readFileSync(f, "utf8")) as Record<string, unknown>[];
+  return new Map(l.filter((x) => x.erreur === null && x.attendu !== null).map((x) => [x.id as number, x]));
+}
+
 async function evaluer(agentId: "superviseur" | "agent_unique") {
   const lignes = [];
+  const acquis = dejaEvaluees(agentId);
   for (const q of QUESTIONS) {
+    const ancienne = acquis.get(q.id);
+    if (ancienne) { lignes.push(ancienne as never); console.log(`${agentId} Q${q.id} reprise`); continue; }
     let attendu: Attendu;
     try { attendu = await q.attendu(); }
     catch (e) {   // vérité terrain incalculable (source indisponible) : question notée « non évaluée », pas d'arrêt
