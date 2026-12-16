@@ -137,3 +137,8 @@ export function quotaModele(e: unknown): { attente: string | null } | null {
   const m = t.match(/try again in ((?:\d+h)?(?:\d+m)?[\d.]+s)/i);
   return { attente: m ? m[1].replace(/\.\d+s$/, "s").replace("h", " h ").replace("m", " min ").replace(/s$/, " s").replace(/\s+/g, " ").trim() : null };
 }
+
+/** Plafond journalier de questions : 0 (ou une valeur invalide) signifie sans limite. */
+export function plafondAtteint(questionsDuJour: number, plafond: number): boolean {
+  return Number.isFinite(plafond) && plafond > 0 && questionsDuJour >= plafond;
+}

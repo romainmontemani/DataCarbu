@@ -52,7 +52,7 @@ umask 077
   echo "AGENTS_CLE=$(garder AGENTS_CLE 'openssl rand -hex 32')"
   echo "GROQ_API_KEY=$(garder GROQ_API_KEY 'echo A_SAISIR')"
   echo "GROQ_MODELE=openai/gpt-oss-120b"
-  echo "QUESTIONS_PAR_JOUR=200"
+  echo "QUESTIONS_PAR_JOUR=0"
 } > "$SORTIE.tmp"
 mv "$SORTIE.tmp" "$SORTIE"; chmod 600 "$SORTIE"
 echo "Écrit : $SORTIE (droits 600, ignoré par Git) — base « $BASE ». Variables :"

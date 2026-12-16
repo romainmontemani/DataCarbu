@@ -8,7 +8,7 @@ Détails propres à chaque partie : [web/CLAUDE.md](web/CLAUDE.md) et [etl/CLAUD
 
 Plein Carbu (projet DataCarbu) aide un **gestionnaire de flotte** à choisir où et quand faire le plein,
 à partir des prix officiels des carburants (≈ 9 400 stations en France). MVP : une page web (prix, carte, tendances,
-prévision à 7 jours), comptes créés par l'équipe, déployée sur `plein-carbu.fr`. Démonstration aux clients pilotes : jalon J4.
+prévision à 7 jours), **public et sans compte** (ADR-012 ; connexion pour les écrans de l'équipe), déployée sur `plein-carbu.fr`. Démonstration aux clients pilotes : jalon J4.
 
 | Document | Lien |
 |---|---|

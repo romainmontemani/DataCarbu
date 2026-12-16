@@ -1,11 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import { estProtege } from "@/lib/acces";
 
-// Gestion d'accès : la plateforme est ouverte aux clients, pas au monde entier.
-// - Pages et API : session Better Auth obligatoire (comptes créés par l'équipe).
-// - API /api/v1 : le service agents (réseau interne) passe avec la clé PLATEFORME_CLE.
-// - Libres : la page de connexion et les routes de Better Auth.
+// Gestion d'accès (ADR-012) : le site est public ; seuls les écrans de l'équipe demandent une session.
+// - Publics : prix, carte, autour d'une adresse, simulateur, assistant, et l'API de lecture /api/v1.
+// - Équipe (session Better Auth, comptes créés par l'équipe) : écran Agents, actions à valider, et leurs API.
+// - API /api/v1 : le service agents (réseau interne) passe partout avec la clé PLATEFORME_CLE.
 
 function cleInterneValide(req: NextRequest): boolean {
   const attendue = process.env.PLATEFORME_CLE;
@@ -18,12 +19,13 @@ function cleInterneValide(req: NextRequest): boolean {
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const api = pathname.startsWith("/api/");
+  if (!estProtege(pathname)) return NextResponse.next();
   if (api && pathname.startsWith("/api/v1/") && cleInterneValide(req)) return NextResponse.next();
   const session = await auth().api.getSession({ headers: req.headers }).catch(() => null);
   if (session) return NextResponse.next();
   if (api) return NextResponse.json({ erreur: "connexion requise" }, { status: 401 });
   const url = new URL("/connexion", req.url);
-  if (pathname !== "/") url.searchParams.set("suite", pathname);
+  url.searchParams.set("suite", pathname);
   return NextResponse.redirect(url);
 }
 

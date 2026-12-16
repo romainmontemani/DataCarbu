@@ -7,7 +7,7 @@ import { AGENTS } from "./agents";
 import { base } from "./base";
 import { ETAPES_MAX, QUESTIONS_PAR_JOUR } from "./config";
 import { questionsDuJour, tracerGeneration } from "./journal";
-import { coutUsd, quotaModele, verifierNombres } from "./regles";
+import { coutUsd, plafondAtteint, quotaModele, verifierNombres } from "./regles";
 
 // Routes internes appelées par la plateforme (jamais par un navigateur) : discussion avec le superviseur,
 // actions à valider, lancement manuel des workflows. Toutes exigent la clé AGENTS_CLE (SimpleAuth).
@@ -100,7 +100,7 @@ export const routes = [
       if (message.length < 2 || message.length > 1000) return erreur(c, "message entre 2 et 1 000 caractères");
       if (typeof corps?.utilisateur !== "string" || !/^[\w-]{1,64}$/.test(corps.utilisateur)) return erreur(c, "utilisateur invalide");
       if (corps.fil !== undefined && (typeof corps.fil !== "string" || !/^[\w-]{1,64}$/.test(corps.fil))) return erreur(c, "fil invalide");
-      if ((await questionsDuJour()) >= QUESTIONS_PAR_JOUR) return erreur(c, "plafond de questions du jour atteint, réessayez demain", 429);
+      if (plafondAtteint(await questionsDuJour(), QUESTIONS_PAR_JOUR)) return erreur(c, "plafond de questions du jour atteint, réessayez demain", 429);
       try {
         return c.json(await discuter(c.get("mastra"), "superviseur", { message, fil: corps.fil as string | undefined, utilisateur: corps.utilisateur }));
       } catch (e) {

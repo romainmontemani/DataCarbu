@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-// Gestion d'accès : clients connectés seulement ; clé interne réservée à l'API (service agents).
+// Gestion d'accès (ADR-012) : site public ; écrans de l'équipe sous session ; clé interne pour le service agents.
 const session = { valeur: null as null | { user: { id: string } } };
 vi.mock("@/lib/auth", () => ({ auth: () => ({ api: { getSession: async () => session.valeur } }) }));
 const { proxy } = await import("../proxy");
@@ -12,30 +12,40 @@ const requete = (chemin: string, entetes: Record<string, string> = {}) =>
 describe("proxy (accès)", () => {
   beforeEach(() => { session.valeur = null; process.env.PLATEFORME_CLE = "cle-interne-de-test-32-caracteres"; });
 
-  it("page sans session : redirection vers la connexion, avec la page demandée", async () => {
-    const r = await proxy(requete("/autour"));
+  it("site public : pages et API de lecture ouvertes sans session", async () => {
+    for (const chemin of ["/", "/autour", "/simulateur", "/assistant", "/api/v1/prix", "/api/v1/stations/proches", "/api/v1/assistant"])
+      expect((await proxy(requete(chemin))).status, chemin).toBe(200);
+  });
+  it("écran de l'équipe sans session : redirection vers la connexion, avec la page demandée", async () => {
+    const r = await proxy(requete("/agents"));
     expect(r.status).toBe(307);
-    expect(r.headers.get("location")).toBe("http://localhost:3000/connexion?suite=%2Fautour");
+    expect(r.headers.get("location")).toBe("http://localhost:3000/connexion?suite=%2Fagents");
+    expect((await proxy(requete("/actions"))).status).toBe(307);
   });
-  it("API sans session : 401 au format d'erreur commun", async () => {
-    const r = await proxy(requete("/api/v1/stations/proches"));
-    expect(r.status).toBe(401);
-    expect(await r.json()).toEqual({ erreur: "connexion requise" });
+  it("API de l'équipe sans session : 401 au format d'erreur commun", async () => {
+    for (const chemin of ["/api/v1/agents", "/api/v1/agents/workflows/rapport_hebdomadaire", "/api/v1/actions", "/api/v1/actions/3"]) {
+      const r = await proxy(requete(chemin));
+      expect(r.status, chemin).toBe(401);
+      expect(await r.json()).toEqual({ erreur: "connexion requise" });
+    }
   });
-  it("clé interne : acceptée sur l'API seulement", async () => {
+  it("un chemin qui commence comme un écran protégé n'est pas confondu", async () => {
+    expect((await proxy(requete("/agentsx"))).status).toBe(200);
+  });
+  it("clé interne : acceptée sur l'API de l'équipe seulement, pas sur les pages", async () => {
     const cle = { authorization: "Bearer cle-interne-de-test-32-caracteres" };
-    expect((await proxy(requete("/api/v1/previsions", cle))).status).toBe(200);
-    expect((await proxy(requete("/autour", cle))).status).toBe(307);
+    expect((await proxy(requete("/api/v1/actions", cle))).status).toBe(200);
+    expect((await proxy(requete("/agents", cle))).status).toBe(307);
   });
   it("mauvaise clé, clé non ASCII ou clé non configurée : refusées sans erreur", async () => {
-    expect((await proxy(requete("/api/v1/prix", { authorization: "Bearer mauvaise" }))).status).toBe(401);
-    expect((await proxy(requete("/api/v1/prix", { authorization: "Bearer cle-interne-de-test-32-caractèrs" }))).status).toBe(401);
+    expect((await proxy(requete("/api/v1/actions", { authorization: "Bearer mauvaise" }))).status).toBe(401);
+    expect((await proxy(requete("/api/v1/actions", { authorization: "Bearer cle-interne-de-test-32-caractèrs" }))).status).toBe(401);
     delete process.env.PLATEFORME_CLE;
-    expect((await proxy(requete("/api/v1/prix", { authorization: "Bearer " }))).status).toBe(401);
+    expect((await proxy(requete("/api/v1/actions", { authorization: "Bearer " }))).status).toBe(401);
   });
-  it("client connecté : pages et API ouvertes", async () => {
+  it("membre de l'équipe connecté : écrans et API de l'équipe ouverts", async () => {
     session.valeur = { user: { id: "u1" } };
     expect((await proxy(requete("/actions"))).status).toBe(200);
-    expect((await proxy(requete("/api/v1/actions"))).status).toBe(200);
+    expect((await proxy(requete("/api/v1/agents"))).status).toBe(200);
   });
 });

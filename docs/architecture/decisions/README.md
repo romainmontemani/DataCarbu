@@ -23,6 +23,7 @@ Les choix **imposés par l'entreprise** sont signalés comme tels. Leur fiche do
 | [ADR-009](ADR-009-authentification.md) | Authentification | Non | **Better Auth**, comptes dans PostgreSQL, sans inscription libre | Proposée |
 | [ADR-010](ADR-010-depots-github.md) | Organisation GitHub | **Oui** (GitHub) | **Un seul dépôt privé** (monorepo) | Proposée |
 | [ADR-011](ADR-011-serveur-agents.md) | Agents Mastra (lieu, outils, garde-fous) | Non | **Serveur Mastra séparé, interne**, outils par l'API REST, validation humaine | Proposée (remplace en partie ADR-007) |
+| [ADR-012](ADR-012-site-public.md) | Accès au site | Non (choix du porteur du projet) | **Site public**, assistant ouvert sans plafond ; connexion pour les écrans de l'équipe seulement | Acceptée (remplace en partie ADR-009) |
 
 **Coût mensuel estimé du dispositif :**
 - serveur : environ 7 à 8,50 € HT ;
