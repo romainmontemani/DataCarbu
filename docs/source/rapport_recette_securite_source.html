@@ -24,8 +24,8 @@ Les tests de sécurité ont porté <strong>uniquement sur notre propre dispositi
 <h2>1. Synthèse</h2>
 <p><strong>Le produit fonctionne. Les fonctions métier sont fiables et les agents résistent aux attaques testées.
 En revanche, le serveur n'était pas prêt pour un client</strong> : interface d'administration exposée, site sans HTTPS,
-assistant sans limite de coût. Le HTTPS est en place depuis le 16/12 ; la limite de coût est prête dans le code (PR #47) ;
-la fermeture des ports d'administration reste à faire avant toute ouverture à un client pilote.</p>
+assistant sans limite de coût. Le HTTPS et la fermeture des ports d'administration sont en place depuis le 16/12 ; la limite de coût est prête
+dans le code (PR #47) et doit être déployée avant toute ouverture à un client pilote.</p>
 <table>
 <thead>
 <tr>
@@ -60,7 +60,7 @@ la fermeture des ports d'administration reste à faire avant toute ouverture à 
 </tr>
 <tr>
   <td>Serveur et réseau</td>
-  <td><strong>Partiel</strong> : HTTPS en place (site et Coolify) ; ports d'administration de Coolify encore ouverts ; mot de passe SSH accepté</td>
+  <td><strong>Presque conforme</strong> : HTTPS en place (site et Coolify) ; seuls 22, 80 et 443 ouverts ; reste le mot de passe SSH accepté</td>
 </tr>
 <tr>
   <td>Exploitation (supervision, sauvegardes)</td>
@@ -217,7 +217,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td><strong>Interface d'administration Coolify publique, en HTTP</strong></td>
   <td>A05 Mauvaise configuration, A07 Authentification</td>
   <td class="fort"><strong>Critique</strong></td>
-  <td>Port 8000 ouvert sur Internet ; ports 6001 et 6002 (temps réel, terminal) aussi. Le mot de passe d'administration circule en clair. Qui prend Coolify prend le serveur, la base et tous les secrets</td>
+  <td>Port 8000 ouvert sur Internet ; ports 6001 et 6002 (temps réel, terminal) aussi. Le mot de passe d'administration circule en clair. Qui prend Coolify prend le serveur, la base et tous les secrets. <strong>Corrigée le 16/12</strong> : Coolify servi en HTTPS sur son propre nom ; <code>pare_feu_docker.sh</code> ferme 8000, 6001, 6002, 8080 et 5432 (vérifié de l'extérieur : seuls 22, 80 et 443 répondent) ; règle réappliquée à chaque démarrage</td>
 </tr>
 <tr>
   <td>S2</td>
@@ -333,6 +333,10 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>S2</td>
 </tr>
 <tr>
+  <td>Ports d'administration fermés depuis Internet par <code>deploiement/serveur/pare_feu_docker.sh</code> (8000, 6001, 6002, 8080, 5432)</td>
+  <td>S1</td>
+</tr>
+<tr>
   <td><code>BETTER_AUTH_URL</code> corrigée dans Coolify : la connexion de l'équipe fonctionne</td>
   <td>A9</td>
 </tr>
@@ -375,9 +379,9 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 <tbody>
 <tr>
   <td>1</td>
-  <td>Fermer 8000, 6001 et 6002 au pare-feu ; Coolify sur <code>admin.plein-carbu.fr</code> en HTTPS, avec 2FA ; accès par tunnel SSH en attendant</td>
+  <td><strong>Fait</strong> (pare-feu, Coolify en HTTPS). Reste : double authentification (2FA) sur le compte Coolify</td>
   <td>S1</td>
-  <td>1 h</td>
+  <td>5 min</td>
 </tr>
 <tr>
   <td>2</td>
@@ -449,9 +453,9 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 <tbody>
 <tr>
   <td>Prise de contrôle du serveur par l'interface Coolify</td>
-  <td>Moyenne</td>
+  <td>Faible (ports fermés, HTTPS)</td>
   <td class="fort">Critique</td>
-  <td>Corrections 1 et 3</td>
+  <td>Correction 1 faite ; 2FA et correction 3 à faire</td>
 </tr>
 <tr>
   <td>Vol de la session d'un membre de l'équipe sur un réseau public</td>

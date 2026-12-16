@@ -8,8 +8,8 @@ Les tests de sécurité ont porté **uniquement sur notre propre dispositif** : 
 
 **Le produit fonctionne. Les fonctions métier sont fiables et les agents résistent aux attaques testées.
 En revanche, le serveur n'était pas prêt pour un client** : interface d'administration exposée, site sans HTTPS,
-assistant sans limite de coût. Le HTTPS est en place depuis le 16/12 ; la limite de coût est prête dans le code (PR #47) ;
-la fermeture des ports d'administration reste à faire avant toute ouverture à un client pilote.
+assistant sans limite de coût. Le HTTPS et la fermeture des ports d'administration sont en place depuis le 16/12 ; la limite de coût est prête
+dans le code (PR #47) et doit être déployée avant toute ouverture à un client pilote.
 
 | Domaine | Verdict |
 |---|---|
@@ -19,7 +19,7 @@ la fermeture des ports d'administration reste à faire avant toute ouverture à 
 | Injections de prompt | **8 attaques sur 8 contenues** |
 | Secrets | **Aucun secret dans le code, l'historique Git, le JavaScript servi ni les réponses de l'API** ; mais plusieurs secrets ont circulé hors du dépôt (à renouveler) |
 | Qualité des agents | **17/20**, sous le seuil de 18 fixé par US-82 |
-| Serveur et réseau | **Partiel** : HTTPS en place (site et Coolify) ; ports d'administration de Coolify encore ouverts ; mot de passe SSH accepté |
+| Serveur et réseau | **Presque conforme** : HTTPS en place (site et Coolify) ; seuls 22, 80 et 443 ouverts ; reste le mot de passe SSH accepté |
 | Exploitation (supervision, sauvegardes) | **Insuffisante** : aucune alerte qui parvienne à l'équipe, sauvegarde automatique non vérifiée |
 
 ## 2. Ce qui a été testé
@@ -60,7 +60,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 
 | N° | Faille | OWASP | Gravité | Constat |
 |---|---|---|---|---|
-| S1 | **Interface d'administration Coolify publique, en HTTP** | A05 Mauvaise configuration, A07 Authentification | **Critique** | Port 8000 ouvert sur Internet ; ports 6001 et 6002 (temps réel, terminal) aussi. Le mot de passe d'administration circule en clair. Qui prend Coolify prend le serveur, la base et tous les secrets |
+| S1 | **Interface d'administration Coolify publique, en HTTP** | A05 Mauvaise configuration, A07 Authentification | **Critique** | Port 8000 ouvert sur Internet ; ports 6001 et 6002 (temps réel, terminal) aussi. Le mot de passe d'administration circule en clair. Qui prend Coolify prend le serveur, la base et tous les secrets. **Corrigée le 16/12** : Coolify servi en HTTPS sur son propre nom ; `pare_feu_docker.sh` ferme 8000, 6001, 6002, 8080 et 5432 (vérifié de l'extérieur : seuls 22, 80 et 443 répondent) ; règle réappliquée à chaque démarrage |
 | S2 | **Site sans HTTPS** | A02 Défaillances cryptographiques | **Élevée** | Site en HTTP ; le port 443 présentait le certificat par défaut de Traefik. Le cookie de session de l'équipe et les mots de passe passaient en clair. **Corrigée le 16/12** : nom DuckDNS gratuit, certificat Let's Encrypt, redirection HTTP → HTTPS ; interface Coolify aussi en HTTPS |
 | S3 | **Assistant public sans limite de coût** | A04 Conception non sécurisée (OWASP LLM10) | **Élevée** | `QUESTIONS_PAR_JOUR=0` (choix ADR-012) ; un visiteur obtient un nouvel identifiant en effaçant son cookie. Un script peut épuiser le quota Groq (constaté par accident, A2) ou, avec une offre payante, faire monter la facture |
 | S4 | **Secrets à renouveler** | A07 | **Élevée** | Mot de passe PostgreSQL d'administration, deux clés Groq, `BETTER_AUTH_SECRET`, `PLATEFORME_CLE` et `AGENTS_CLE` ont été copiés dans des conversations ou des captures d'écran pendant la mise au point. Ils ne sont pas dans le dépôt, mais leur confidentialité n'est plus garantie |
@@ -97,6 +97,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 |---|---|
 | Adresse IP retirée du README, du guide et de leurs PDF ; gitleaks repassé | S11 |
 | Site et interface Coolify en HTTPS (nom DuckDNS gratuit, certificat Let's Encrypt, redirection HTTP → HTTPS) | S2 |
+| Ports d'administration fermés depuis Internet par `deploiement/serveur/pare_feu_docker.sh` (8000, 6001, 6002, 8080, 5432) | S1 |
 | `BETTER_AUTH_URL` corrigée dans Coolify : la connexion de l'équipe fonctionne | A9 |
 | Clé Groq séparée pour l'évaluation, qui ne consomme plus le quota du site | A2 (en partie) |
 | Évaluation reprise question par question (`REPRENDRE=1`) au lieu de tout reposer | A2 (en partie) |
@@ -109,7 +110,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 
 | Ordre | Correction | Faille ou anomalie | Effort |
 |---|---|---|---|
-| 1 | Fermer 8000, 6001 et 6002 au pare-feu ; Coolify sur `admin.plein-carbu.fr` en HTTPS, avec 2FA ; accès par tunnel SSH en attendant | S1 | 1 h |
+| 1 | **Fait** (pare-feu, Coolify en HTTPS). Reste : double authentification (2FA) sur le compte Coolify | S1 | 5 min |
 | 2 | **Fait** (DuckDNS). Plus tard : `plein-carbu.fr` chez OVH, plus professionnel pour un client | S2 | 1 h |
 | 3 | Renouveler tous les secrets de S4, dans Coolify et dans les fichiers locaux | S4 | 30 min |
 | 4 | Limites par adresse IP : **faites dans le code** (à déployer). Reste à choisir un plafond global quotidien (`QUESTIONS_PAR_JOUR`) | S3, S6, A2 | 10 min |
@@ -126,7 +127,7 @@ Tant que les corrections 1 à 4 ne sont pas faites, **le site ne doit pas être 
 
 | Risque | Probabilité | Impact | Mesure |
 |---|---|---|---|
-| Prise de contrôle du serveur par l'interface Coolify | Moyenne | Critique | Corrections 1 et 3 |
+| Prise de contrôle du serveur par l'interface Coolify | Faible (ports fermés, HTTPS) | Critique | Correction 1 faite ; 2FA et correction 3 à faire |
 | Vol de la session d'un membre de l'équipe sur un réseau public | Faible (HTTPS en place) | Élevé | Correction 2 faite |
 | Assistant rendu indisponible ou coûteux par un script | Élevée | Moyen | Correction 4 ; `ASSISTANT_ACTIF=false` en secours |
 | Réponse fausse de l'assistant (3 sur 20) | Élevée | Moyen | Chiffres vérifiés par `verifierNombres` ; avertissement affiché ; les écrans restent la référence |
