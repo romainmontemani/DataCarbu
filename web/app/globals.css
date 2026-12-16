@@ -74,3 +74,57 @@ tr.choisi td { background: var(--fond2); }
 .pastille { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .pastille.hs { background: transparent; border: 2px solid var(--gris); }
 footer { padding: 16px clamp(16px, 4vw, 40px) 32px; color: var(--gris); font-size: 13px; border-top: 2px solid var(--trait); }
+
+/* Plateforme : formulaires, boutons, discussion (mêmes jetons ; ni ombre ni dégradé) */
+nav { flex-wrap: wrap; }
+nav a[aria-current="page"] { border-bottom: 4px solid var(--accent); border-radius: 4px 4px 0 0; }
+button.lien { min-height: 48px; padding: 0 14px; font: inherit; font-weight: 500; color: var(--gris); background: none; border: 0; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; cursor: pointer; }
+input { min-height: 48px; padding: 0 12px; font: inherit; color: var(--encre); background: #fff; border: 2px solid var(--encre); border-radius: 4px; }
+textarea { width: 100%; min-height: 96px; padding: 10px 12px; font: inherit; color: var(--encre); background: #fff; border: 2px solid var(--encre); border-radius: 4px; resize: vertical; }
+.formulaire { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; }
+.formulaire label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 500; color: var(--gris); }
+.formulaire input[type="number"] { width: 140px; }
+.formulaire select { min-width: 160px; }
+.formulaire .large { flex: 1 1 320px; }
+.formulaire .large input { width: 100%; }
+button.principal { min-height: 56px; padding: 0 24px; font: inherit; font-weight: 700; color: var(--papier); background: var(--accent); border: 2px solid var(--accent); border-radius: 4px; cursor: pointer; }
+button.secondaire { min-height: 48px; padding: 0 18px; font: inherit; font-weight: 500; color: var(--encre); background: #fff; border: 2px solid var(--encre); border-radius: 4px; cursor: pointer; }
+button:disabled { opacity: .55; cursor: wait; }
+.connexion { max-width: 460px; margin: 10vh auto; padding: 0 16px; }
+.connexion .marque { margin-bottom: 20px; }
+.connexion .formulaire { flex-direction: column; align-items: stretch; }
+.colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.etat-mot { white-space: nowrap; }
+.etat-mot b { display: inline-block; width: 1.2em; color: var(--accent); }
+.discussion { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.message { max-width: 760px; padding: 10px 14px; border: 2px solid var(--trait); border-radius: 4px; background: #fff; white-space: pre-wrap; }
+.message.moi { align-self: flex-end; background: var(--fond2); border-color: var(--fond2); }
+.message .note { margin: 6px 0 0; font-size: 13px; }
+.actions-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+th[scope="row"] { font-size: 15px; color: var(--encre); font-weight: 400; border-bottom: 1px solid var(--trait); }
+code.outil { display: inline-block; margin: 0 4px 4px 0; padding: 1px 6px; font-size: 13px; background: var(--fond2); border-radius: 4px; }
+code.param { font-size: 12px; color: var(--gris); word-break: break-all; }
+
+/* Bulle de l'assistant (chatbot) : bordure d'encre, pas d'ombre (charte) */
+.chatbot-bouton { position: fixed; right: 20px; bottom: 20px; z-index: 2000; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 56px; padding: 0 20px; font: inherit; font-weight: 700; color: var(--papier); background: var(--accent);
+  border: 2px solid var(--encre); border-radius: 28px; cursor: pointer; }
+.chatbot-bouton span[aria-hidden] { font-size: 20px; }
+.pastille-nouveau { margin-left: 4px; padding: 1px 6px; font-size: 12px; font-weight: 500; color: var(--encre); background: var(--papier); border-radius: 4px; }
+.chatbot { position: fixed; right: 20px; bottom: 88px; z-index: 2000; display: flex; flex-direction: column;
+  width: min(420px, calc(100vw - 24px)); max-height: min(620px, calc(100vh - 110px));
+  background: var(--papier); border: 2px solid var(--encre); border-radius: 4px; }
+.chatbot-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-bottom: 2px solid var(--encre); }
+.chatbot-tete span { display: inline-flex; align-items: center; gap: 4px; }
+.chatbot-tete .fermer { min-width: 48px; min-height: 48px; font-size: 26px; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--encre); }
+.chatbot-info { margin: 0; padding: 6px 14px; border-bottom: 1px solid var(--trait); }
+.discussion-compacte { display: flex; flex-direction: column; min-height: 0; flex: 1; padding: 10px 12px 12px; }
+.discussion-compacte .discussion { flex: 1; min-height: 120px; overflow-y: auto; margin-bottom: 8px; }
+.discussion-compacte .message { max-width: 100%; }
+.discussion-compacte .bloc { padding: 10px; margin: 0; }
+.discussion-compacte .exemple { min-height: 44px; text-align: left; font-size: 14px; }
+.discussion-compacte .formulaire { gap: 8px; }
+.discussion-compacte textarea { min-height: 56px; }
+.message.erreur { border-color: var(--accent); }
+.points { color: var(--accent); letter-spacing: 2px; }
+@media print { .chatbot, .chatbot-bouton { display: none; } }

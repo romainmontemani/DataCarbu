@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CARBURANTS, type Carburant } from "@/lib/prix";
 import PrixPanneau from "./PrixPanneau";
 import GraphiquesPython from "./GraphiquesPython";
-import EtatPipeline from "./EtatPipeline";
+import EnTete from "./EnTete";
 
 // Leaflet a besoin du navigateur : la carte n'est jamais rendue côté serveur.
 const Carte = dynamic(() => import("./Carte"), {
@@ -20,16 +20,7 @@ export default function Tableau({ departements }: { departements: Dep[] }) {
 
   return (
     <>
-      <header className="entete">
-        <div className="marque">
-          <h1>Plein Carbu</h1>
-          <p>Prix des carburants en France : stations, carte et tendances</p>
-          <EtatPipeline />
-        </div>
-        <nav aria-label="Sections">
-          <a href="#prix">Prix</a><a href="#carte">Carte</a><a href="#graphiques">Graphiques</a>
-        </nav>
-      </header>
+      <EnTete sousTitre="Prix des carburants en France : stations, carte et tendances" />
 
       <div className="filtres" role="group" aria-label="Filtres">
         <label>Carburant
@@ -55,7 +46,7 @@ export default function Tableau({ departements }: { departements: Dep[] }) {
           <Carte carburant={carburant} dep={dep || null} />
         </section>
         <section id="graphiques" aria-labelledby="t-graph">
-          <h2 id="t-graph">Graphiques en temps réel</h2>
+          <h2 id="t-graph">Historique et prévision</h2>
           <GraphiquesPython carburant={carburant} dep={dep || null} />
         </section>
       </main>

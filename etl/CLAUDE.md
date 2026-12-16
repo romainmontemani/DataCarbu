@@ -10,6 +10,7 @@ Complète le [CLAUDE.md racine](../CLAUDE.md), qui prime.
 | `automatisation/mise_a_jour.py` | Tâches `temps_reel` (10 min), `quotidienne` (7 h), `hebdomadaire` (lundi) ; verrou commun |
 | `automatisation/installer_macos.sh` | Planification launchd en local (`etat`, `lancer <tâche>`) |
 | `automatisation/planificateur.py` | Même calendrier en production (service `pipeline` de `docker-compose.yml`) |
+| `automatisation/initialiser_base.py` | À chaque déploiement (service `initialisation`) : migrations 001, 005, 002, 003, 004 ; toute nouvelle migration s'ajoute à `ORDRE` |
 | `tests/` | pytest (`requirements-dev.txt`) |
 | `Dockerfile` | Image commune aux services `python` (gunicorn) et `pipeline` |
 | `synthese_lib.py`, `notebook_synthese.ipynb` | Calculs, backtest et prévisions (`prevision_prix`) |

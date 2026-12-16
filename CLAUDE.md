@@ -26,12 +26,14 @@ Le PRD date d'avant le passage au MVP : l'e-mail du matin (E03) en est sorti (AD
 - **Données (Python 3.14)** : chargeur idempotent, pipeline planifié (flux officiel toutes les 10 min, fichier annuel à 7 h,
   prévisions le lundi), pandas, scikit-learn, psycopg 3. Service Flask des graphiques (transitoire, voir AD-3).
 - **Base** : PostgreSQL 18 — le **contrat** entre Python et le web.
-- **Web (Node 24)** : Next.js 16 (App Router) + React 19, TypeScript strict, `pg` sans ORM, Leaflet, Recharts. Tests : Vitest.
-- **Production** : VPS OVHcloud (Debian 13) + Coolify, `docker-compose.yml` (web, python, pipeline) ; GitHub (un seul dépôt, ADR-010).
+- **Web (Node 24)** : Next.js 16 (App Router) + React 19, TypeScript strict, `pg` sans ORM, Leaflet, Recharts, Better Auth. Tests : Vitest.
+- **Agents (Node 24)** : Mastra (superviseur + 3 spécialistes, 2 workflows, serveur MCP), modèle Groq gpt-oss-120b (ADR-011).
+- **Production** : VPS OVHcloud (Debian 13) + Coolify, `docker-compose.yml` (web, python, pipeline, agents) ; GitHub (un seul dépôt, ADR-010).
 
 ```text
 etl/            Python : seul à écrire dans la base (chargeur, automatisation/, migrations/, app_flotte/)
 web/            Next.js : lecture seule (app/ pages et /api/v1, components/, lib/, tests/)
+agents/         Mastra : outils, agents, workflows, évaluation (eval/) — lit par /api/v1, écrit dans le schéma mastra
 deploiement/    scripts serveur, DNS, GitHub, migration de la base
 docs/           architecture, charte, maquettes, feuille de route, runbook
 _bmad-output/   brief, PRD, journal de revue
@@ -46,10 +48,12 @@ _bmad-output/   brief, PRD, journal de revue
 | Lancer tout | `bash lancer_app.sh` → http://localhost:3000 |
 | Développer le site | `cd web && npm run dev` |
 | Tester le web | `cd web && npm test && npm run typecheck` |
+| Agents | `cd agents && npm test && npm run typecheck` ; `npm run dev` (Studio en local seulement) ; `npm run evaluer` |
+| Créer un compte client | `cd web && npx tsx --env-file=.env.local scripts/creer_compte.ts e-mail "Nom"` |
 | Tester Python | `cd etl && ../.venv/bin/pip install -r requirements-dev.txt && ../.venv/bin/python -m pytest` (suite à compléter : US-03) |
 | Charger le flux maintenant | `cd etl && ../.venv/bin/python automatisation/mise_a_jour.py temps_reel` |
 | Secrets | `gitleaks git . --no-banner` avant chaque push |
-| Déployer | **jamais à la main** : PR `dev` → `test` → staging ; PR `test` → `prod` → production (Coolify construit `docker-compose.yml`) |
+| Déployer | **jamais à la main** : PR `dev` → `test` → staging ; PR `test` → `prod` → production (Coolify « Auto Deploy » construit `docker-compose.yml` ; le service `initialisation` met la base en ordre) |
 
 ## Conventions
 
@@ -81,7 +85,8 @@ _bmad-output/   brief, PRD, journal de revue
    → Un changement non tracé ne peut ni être relu ni être annulé ; staging attrape ce que les tests ratent.
 3. **Aucune écriture en base hors des voies prévues** : le **schéma** ne change que par un script versionné dans
    `etl/migrations/` (précédé d'un `pg_dump`, INV-7) ; les **données** ne sont écrites que par le chargeur et le calcul
-   des prévisions. Le web est en lecture seule (rôle `datacarbu_lecture`).
+   des prévisions. Le web est en lecture seule (rôle `datacarbu_lecture`) ; seules exceptions, chacune limitée à son schéma :
+   les comptes (Better Auth, schéma `auth`) et les agents (Mastra, schéma `mastra`, actions validées par un humain).
    → Une seule voie d'écriture = un état reproductible (INV-1) et une base reconstructible depuis les scripts.
 4. **Respect strict de la charte et des maquettes validées** : couleurs, police, formes de [CHARTE.md](docs/charte/CHARTE.md) ;
    pas de composant « générique » (Tailwind par défaut, ombres, dégradés, rouge/vert, thème sombre) ;

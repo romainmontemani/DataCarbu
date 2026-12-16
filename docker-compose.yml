@@ -1,28 +1,63 @@
 # Plein Carbu — déploiement Coolify (Docker Compose). Une application Coolify par environnement :
 #   staging    ← branche test  → https://staging.plein-carbu.fr
 #   production ← branche prod  → https://plein-carbu.fr
-# (la branche dev n'est pas déployée : intégration et tests en CI)
+# Tant que staging n'existe pas, une application unique peut suivre dev. « Auto Deploy » : chaque push déploie (runbook § 6.4).
 # La base PostgreSQL 18 n'est PAS ici : c'est une ressource Coolify à part (sauvegardes S3, runbook §5).
 # Dans Coolify, cocher « Connect to Predefined Network » pour joindre la base par son nom interne.
 # Variables à saisir dans Coolify (cochées « secret ») ; aucune valeur dans ce fichier :
+#   DATABASE_URL_ADMIN     superutilisateur de la base (« Postgres URL (internal) » de la ressource Coolify),
+#                          utilisé seulement par le service « initialisation »
 #   DATABASE_URL_LECTURE   rôle datacarbu_lecture  (site et service des graphiques : lecture seule)
 #   DATABASE_URL_CHARGEUR  rôle datacarbu_chargeur (pipeline : seul à écrire, règle 3 du CLAUDE.md)
-# Domaine : uniquement sur le service « web », port 3000. Les autres services ne sont pas exposés.
+#   DATABASE_URL_AUTH      rôle datacarbu_auth     (comptes clients : n'écrit que dans le schéma auth)
+#   DATABASE_URL_MASTRA    rôle datacarbu_mastra   (agents : n'écrit que dans le schéma mastra)
+#   BETTER_AUTH_SECRET     32 octets aléatoires (openssl rand -base64 32), différent par environnement
+#   BETTER_AUTH_URL        https://staging.plein-carbu.fr ou https://plein-carbu.fr
+#   GROQ_API_KEY           clé Groq (modèle gpt-oss-120b) ; GROQ_MODELE facultatif
+#   PLATEFORME_CLE         clé des agents vers l'API /api/v1 (openssl rand -hex 32)
+#   AGENTS_CLE             clé du site vers les agents (openssl rand -hex 32)
+# Domaine : uniquement sur le service « web », port 3000. Les autres services ne sont pas exposés :
+# le service « agents » (et Mastra Studio, absent de l'image) n'a ni domaine ni port publié.
 
 services:
+  # Initialisation de la base, à chaque déploiement, avant tous les autres services : rôles, mots de passe,
+  # propriétaires et droits, tables auth et mastra (migrations 001, 005, 002, 003, 004, toutes idempotentes).
+  # Rend cohérente une base vide comme une base restaurée depuis un export complet (export.sql).
+  # S'arrête une fois fini (code 0) ; s'il échoue, rien d'autre ne démarre et l'ancienne version reste en ligne.
+  initialisation:
+    build: ./etl
+    restart: "no"
+    exclude_from_hc: true
+    command: ["python", "automatisation/initialiser_base.py"]
+    environment:
+      DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN:?}
+      DATABASE_URL_LECTURE: ${DATABASE_URL_LECTURE:?}
+      DATABASE_URL_CHARGEUR: ${DATABASE_URL_CHARGEUR:?}
+      DATABASE_URL_AUTH: ${DATABASE_URL_AUTH:?}
+      DATABASE_URL_MASTRA: ${DATABASE_URL_MASTRA:?}
+
   web:
     build: ./web
     restart: unless-stopped
     init: true
     environment:
       DATABASE_URL_LECTURE: ${DATABASE_URL_LECTURE:?}
+      DATABASE_URL_AUTH: ${DATABASE_URL_AUTH:?}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?}
       PYTHON_API_URL: http://python:5000
+      AGENTS_URL: http://agents:4111
+      AGENTS_CLE: ${AGENTS_CLE:?}
+      PLATEFORME_CLE: ${PLATEFORME_CLE:?}
     expose:
       - "3000"
     depends_on:
-      - python
+      initialisation:
+        condition: service_completed_successfully
+      python:
+        condition: service_started
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/etat').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/etat',{headers:{Authorization:'Bearer '+process.env.PLATEFORME_CLE}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 10s
       start_period: 30s
@@ -35,6 +70,9 @@ services:
     init: true
     environment:
       DATABASE_URL: ${DATABASE_URL_LECTURE:?}
+    depends_on:
+      initialisation:
+        condition: service_completed_successfully
     expose:
       - "5000"
     volumes:
@@ -54,10 +92,39 @@ services:
     command: ["python", "automatisation/planificateur.py"]
     environment:
       DATABASE_URL: ${DATABASE_URL_CHARGEUR:?}
+    depends_on:
+      initialisation:
+        condition: service_completed_successfully
     volumes:
       - cache:/app/synthese/cache
       - donnees:/app/data
       - journaux:/app/logs
+
+  # Agents IA (Mastra) : superviseur + 3 spécialistes, 2 workflows planifiés, serveur MCP (ADR-011).
+  # Lit les données carburant uniquement par l'API du site ; écrit uniquement dans le schéma mastra.
+  agents:
+    build: ./agents
+    restart: unless-stopped
+    init: true
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?}
+      GROQ_MODELE: ${GROQ_MODELE:-openai/gpt-oss-120b}
+      DATABASE_URL_MASTRA: ${DATABASE_URL_MASTRA:?}
+      PLATEFORME_URL: http://web:3000
+      PLATEFORME_CLE: ${PLATEFORME_CLE:?}
+      AGENTS_CLE: ${AGENTS_CLE:?}
+      QUESTIONS_PAR_JOUR: ${QUESTIONS_PAR_JOUR:-200}
+    depends_on:
+      initialisation:
+        condition: service_completed_successfully
+    expose:
+      - "4111"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4111/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
 
 volumes:
   cache:

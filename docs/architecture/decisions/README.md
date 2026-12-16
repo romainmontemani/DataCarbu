@@ -22,6 +22,7 @@ Les choix **imposés par l'entreprise** sont signalés comme tels. Leur fiche do
 | [ADR-008](ADR-008-modele-de-langage.md) | Fournisseur du modèle de langage | Non (choix de l'équipe) | **Groq, offre gratuite** (modèle gpt-oss-120b) ; pas d'Ollama en production | Acceptée |
 | [ADR-009](ADR-009-authentification.md) | Authentification | Non | **Better Auth**, comptes dans PostgreSQL, sans inscription libre | Proposée |
 | [ADR-010](ADR-010-depots-github.md) | Organisation GitHub | **Oui** (GitHub) | **Un seul dépôt privé** (monorepo) | Proposée |
+| [ADR-011](ADR-011-serveur-agents.md) | Agents Mastra (lieu, outils, garde-fous) | Non | **Serveur Mastra séparé, interne**, outils par l'API REST, validation humaine | Proposée (remplace en partie ADR-007) |
 
 **Coût mensuel estimé du dispositif :**
 - serveur : environ 7 à 8,50 € HT ;
