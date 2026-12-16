@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+data/
+logs/
+synthese/cache/
+exploration/
+statistiques/
+tests/
+**/__pycache__/
+*.ipynb_checkpoints

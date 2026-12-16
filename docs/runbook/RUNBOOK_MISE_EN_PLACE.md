@@ -215,7 +215,14 @@ curl -sI http://plein-carbu.fr | grep -i location    # → https://plein-carbu.f
    | `plein-carbu-staging` | `main` | `https://staging.plein-carbu.fr` | Oui |
    | `plein-carbu-prod` | `production` | `https://plein-carbu.fr`, `https://www.plein-carbu.fr` (redirection) | Oui |
 
-   - Les variables d'environnement (`DATABASE_URL`, `GROQ_API_KEY`, `BETTER_AUTH_SECRET`…) sont saisies dans Coolify, cochées « secret », jamais dans le dépôt.
+   - Type de ressource : **Docker Compose**, fichier `docker-compose.yml` à la racine. Il construit trois services :
+     `web` (Next.js, port 3000, le seul qui reçoit le domaine), `python` (graphiques, interne) et `pipeline`
+     (flux toutes les 10 min, fichier annuel à 7 h, prévisions le lundi). La base n'y est pas : c'est la ressource de l'étape 5.1.
+   - Cocher **Connect to Predefined Network**, pour que les services joignent la base par son nom interne.
+   - Variables saisies dans Coolify, cochées « secret », jamais dans le dépôt :
+     `DATABASE_URL_LECTURE` (rôle `datacarbu_lecture`) et `DATABASE_URL_CHARGEUR` (rôle `datacarbu_chargeur`).
+     Plus tard : `GROQ_API_KEY`, `BETTER_AUTH_SECRET`.
+   - Sur le serveur, la planification locale (launchd) n'existe plus : c'est le service `pipeline` qui s'en charge.
 
 **Vérification**
 ```bash

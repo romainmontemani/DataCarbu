@@ -37,3 +37,9 @@ web/out/
 .DS_Store
 .vscode/
 .idea/
+
+# Outils de l'équipe installés en local (BMAD) : réinstallables, pas du code du projet
+.claude/skills/
+_bmad/
+# Sorties générées par etl/explorer_api.py
+etl/exploration/

@@ -9,6 +9,9 @@ Complète le [CLAUDE.md racine](../CLAUDE.md), qui prime.
 | `charger_carburants.py` | Chargeur unique (flux instantané, fichier annuel) : contrôles qualité, `ON CONFLICT`, `chargement_log` |
 | `automatisation/mise_a_jour.py` | Tâches `temps_reel` (10 min), `quotidienne` (7 h), `hebdomadaire` (lundi) ; verrou commun |
 | `automatisation/installer_macos.sh` | Planification launchd en local (`etat`, `lancer <tâche>`) |
+| `automatisation/planificateur.py` | Même calendrier en production (service `pipeline` de `docker-compose.yml`) |
+| `tests/` | pytest (`requirements-dev.txt`) |
+| `Dockerfile` | Image commune aux services `python` (gunicorn) et `pipeline` |
 | `synthese_lib.py`, `notebook_synthese.ipynb` | Calculs, backtest et prévisions (`prevision_prix`) |
 | `migrations/` | Scripts SQL versionnés, numérotés `NNN_description.sql`, idempotents |
 | `app_flotte/` | Service Flask des graphiques (transitoire, décision A/B en attente) |

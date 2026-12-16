@@ -1,9 +1,0 @@
-[core]
-project_name = "DataCarbu"
-output_folder = "{project-root}/_bmad-output"
-
-[modules.core-tools]
-design_system = "etl/app_flotte/static/style.css"
-
-[modules.method]
-repo_topology = "monorepo"

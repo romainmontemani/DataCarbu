@@ -1,0 +1,64 @@
+# Plein Carbu — déploiement Coolify (Docker Compose). Une application Coolify par environnement :
+#   staging    ← branche main        → https://staging.plein-carbu.fr
+#   production ← branche production  → https://plein-carbu.fr
+# La base PostgreSQL 18 n'est PAS ici : c'est une ressource Coolify à part (sauvegardes S3, runbook §5).
+# Dans Coolify, cocher « Connect to Predefined Network » pour joindre la base par son nom interne.
+# Variables à saisir dans Coolify (cochées « secret ») ; aucune valeur dans ce fichier :
+#   DATABASE_URL_LECTURE   rôle datacarbu_lecture  (site et service des graphiques : lecture seule)
+#   DATABASE_URL_CHARGEUR  rôle datacarbu_chargeur (pipeline : seul à écrire, règle 3 du CLAUDE.md)
+# Domaine : uniquement sur le service « web », port 3000. Les autres services ne sont pas exposés.
+
+services:
+  web:
+    build: ./web
+    restart: unless-stopped
+    init: true
+    environment:
+      DATABASE_URL_LECTURE: ${DATABASE_URL_LECTURE:?}
+      PYTHON_API_URL: http://python:5000
+    expose:
+      - "3000"
+    depends_on:
+      - python
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/etat').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+  # Service des graphiques (Flask transitoire, AD-3 / US-61) : historique, prévisions, prix en direct
+  python:
+    build: ./etl
+    restart: unless-stopped
+    init: true
+    environment:
+      DATABASE_URL: ${DATABASE_URL_LECTURE:?}
+    expose:
+      - "5000"
+    volumes:
+      - cache:/app/synthese/cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/etat', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 600s   # premier calcul de l'historique
+      retries: 3
+
+  # Pipeline : flux officiel toutes les 10 min, fichier annuel à 7 h, prévisions le lundi à 8 h
+  pipeline:
+    build: ./etl
+    restart: unless-stopped
+    init: true
+    command: ["python", "automatisation/planificateur.py"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL_CHARGEUR:?}
+    volumes:
+      - cache:/app/synthese/cache
+      - donnees:/app/data
+      - journaux:/app/logs
+
+volumes:
+  cache:
+  donnees:
+  journaux:

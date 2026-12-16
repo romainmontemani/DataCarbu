@@ -1,4 +1,17 @@
-pandas>=2.2
-psycopg[binary]>=3.2
-python-dotenv>=1.0
-flask>=3.0
+# Chargeur, pipeline, prévisions et service des graphiques (Python 3.14).
+pandas>=3.1
+numpy>=2.5
+psycopg[binary]>=3.3
+python-dotenv>=1.2
+requests>=2.34
+scipy>=1.18
+scikit-learn>=1.10
+statsmodels>=0.15
+matplotlib>=3.11
+# Exécution du notebook hebdomadaire (prévisions)
+nbconvert>=7.18
+ipykernel>=7.4
+# Service des graphiques
+flask>=3.1
+# Serveur de production du service Flask (le serveur intégré de Flask n'est pas fait pour la production)
+gunicorn>=23.0

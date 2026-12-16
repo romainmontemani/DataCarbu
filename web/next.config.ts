@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  output: "standalone",          // image Docker légère (web/Dockerfile)
   serverExternalPackages: ["pg"],
   poweredByHeader: false,
   async headers() {

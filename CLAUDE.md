@@ -27,7 +27,7 @@ Le PRD date d'avant le passage au MVP : l'e-mail du matin (E03) en est sorti (AD
   prévisions le lundi), pandas, scikit-learn, psycopg 3. Service Flask des graphiques (transitoire, voir AD-3).
 - **Base** : PostgreSQL 18 — le **contrat** entre Python et le web.
 - **Web (Node 24)** : Next.js 16 (App Router) + React 19, TypeScript strict, `pg` sans ORM, Leaflet, Recharts. Tests : Vitest.
-- **Production** : VPS OVHcloud (Debian 13) + Coolify ; GitHub (un seul dépôt, ADR-010).
+- **Production** : VPS OVHcloud (Debian 13) + Coolify, `docker-compose.yml` (web, python, pipeline) ; GitHub (un seul dépôt, ADR-010).
 
 ```text
 etl/            Python : seul à écrire dans la base (chargeur, automatisation/, migrations/, app_flotte/)
@@ -46,10 +46,10 @@ _bmad-output/   brief, PRD, journal de revue
 | Lancer tout | `bash lancer_app.sh` → http://localhost:3000 |
 | Développer le site | `cd web && npm run dev` |
 | Tester le web | `cd web && npm test && npm run typecheck` |
-| Tester Python | `cd etl && ../.venv/bin/python -m pytest` (suite à créer : US-03) |
+| Tester Python | `cd etl && ../.venv/bin/pip install -r requirements-dev.txt && ../.venv/bin/python -m pytest` (suite à compléter : US-03) |
 | Charger le flux maintenant | `cd etl && ../.venv/bin/python automatisation/mise_a_jour.py temps_reel` |
 | Secrets | `gitleaks git . --no-banner` avant chaque push |
-| Déployer | **jamais à la main** : fusion sur `main` → staging ; PR `main` → `production` → prod (Coolify) |
+| Déployer | **jamais à la main** : fusion sur `main` → staging ; PR `main` → `production` → prod (Coolify construit `docker-compose.yml`) |
 
 ## Conventions
 
