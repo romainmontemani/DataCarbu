@@ -15,7 +15,7 @@
 | **Vue nationale** | Prix moyen de chaque carburant, carte de France, historique des prix et prévision. |
 | **Autour d'une adresse** | Saisissez une adresse ou cliquez « Utiliser ma position », puis choisissez le carburant et le rayon. Vous obtenez : la **station la moins chère**, ouverte et sans rupture ; la carte de toutes les stations, avec chaque prix et sa date de mise à jour ; la **prévision à 7 jours** de votre département. |
 | **Simulateur** | Indiquez votre dépôt, le nombre de véhicules, les kilomètres et la consommation. Il calcule l'**économie par mois et par an** si vous faites le plein à la station conseillée plutôt qu'à une station moyenne du rayon. |
-| **Assistant** | Posez votre question en français : « gazole le moins cher près de la gare de Lyon-Part-Dieu ? », « le SP95 va-t-il baisser en Gironde ? ». Comptez 10 à 40 secondes pour la réponse. |
+| **Assistant** | Posez votre question en français : « gazole le moins cher près de la gare de Lyon-Part-Dieu ? », « le SP95 va-t-il baisser en Gironde ? ». Comptez 10 à 40 secondes pour la réponse. Il est aussi accessible depuis **tous les écrans** par le bouton « Assistant » en bas à droite. |
 | **Actions à valider** | Les propositions de l'assistant (alerte de prix) et le rapport hebdomadaire attendent ici votre **Valider** ou **Refuser**. |
 | **Agents** | Ce que font les agents, leur coût, les derniers appels aux données ; bouton « Lancer maintenant » pour le contrôle de la collecte ou le rapport hebdomadaire. |
 

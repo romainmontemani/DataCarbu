@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anomaliesCollecte, anomaliesRegion, coutUsd, nombresDecimaux, tauxNationaux, verifierNombres } from "../src/mastra/regles";
+import { anomaliesCollecte, anomaliesRegion, coutUsd, nombresDecimaux, quotaModele, tauxNationaux, verifierNombres } from "../src/mastra/regles";
 
 describe("coutUsd", () => {
   it("au tarif payant : 0,15 $ et 0,60 $ par million de jetons", () => {
@@ -61,5 +61,18 @@ describe("anomaliesRegion", () => {
   });
   it("ignore un carburant vendu par moins de 5 stations", () => {
     expect(anomaliesRegion([{ ...base, stations: 3, ecart_national: 0.3 }]).anomalies).toEqual([]);
+  });
+});
+
+describe("quotaModele", () => {
+  it("reconnaît le quota de Groq, même enveloppé, et lit le délai", () => {
+    const groq = { message: "Rate limit reached for model on requests per day (RPD): Limit 100, Used 100. Please try again in 14m24.5s.", statusCode: 429 };
+    expect(quotaModele(groq)).toEqual({ attente: "14 min 24 s" });
+    expect(quotaModele(new Error("échec", { cause: groq }))).toEqual({ attente: "14 min 24 s" });
+    expect(quotaModele({ statusCode: 429 })).toEqual({ attente: null });
+  });
+  it("ignore les autres erreurs", () => {
+    expect(quotaModele(new Error("connexion refusée"))).toBeNull();
+    expect(quotaModele(undefined)).toBeNull();
   });
 });

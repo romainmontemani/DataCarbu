@@ -74,7 +74,7 @@ export default function Agents() {
                     <td><strong>{a.nom}</strong>{a.id === "agent_unique" && <span className="etiquette">témoin d’évaluation</span>}</td>
                     <td>{a.description}</td>
                     <td>{a.sous_agents.length > 0 ? `Délègue à : ${a.sous_agents.join(", ")}` : a.outils.map((o) => <code key={o} className="outil">{o}</code>)}
-                      {a.validation_humaine && <div className="note"><b aria-hidden>✋</b> Écriture soumise à validation humaine</div>}</td>
+                      {a.validation_humaine && <div className="note"><b aria-hidden>!</b> Écriture soumise à validation humaine</div>}</td>
                     <td className="num">{a.etapes_max}</td>
                   </tr>
                 ))}</tbody>

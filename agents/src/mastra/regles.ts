@@ -118,3 +118,22 @@ export function anomaliesRegion(lignes: IndicateurRegion[]): { region: string; n
   }
   return { region: lignes[0]?.region ?? "", nom: lignes[0]?.nom ?? "", anomalies };
 }
+
+/**
+ * Erreur de quota du fournisseur du modèle (HTTP 429 de Groq), éventuellement enveloppée par Mastra.
+ * Renvoie le délai annoncé (« 14m24s ») s'il est lisible, sinon null si ce n'est pas un quota.
+ */
+export function quotaModele(e: unknown): { attente: string | null } | null {
+  const textes: string[] = [];
+  for (let x: unknown = e, i = 0; x && i < 5; i++) {
+    const o = x as { message?: unknown; statusCode?: unknown; responseBody?: unknown; cause?: unknown };
+    if (typeof o.message === "string") textes.push(o.message);
+    if (typeof o.responseBody === "string") textes.push(o.responseBody);
+    if (o.statusCode === 429) textes.push("rate limit");
+    x = o.cause;
+  }
+  const t = textes.join(" ");
+  if (!/rate limit|rate_limit_exceeded|\b429\b/i.test(t)) return null;
+  const m = t.match(/try again in ((?:\d+h)?(?:\d+m)?[\d.]+s)/i);
+  return { attente: m ? m[1].replace(/\.\d+s$/, "s").replace("h", " h ").replace("m", " min ").replace(/s$/, " s").replace(/\s+/g, " ").trim() : null };
+}

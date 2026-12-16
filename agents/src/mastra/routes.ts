@@ -7,7 +7,7 @@ import { AGENTS } from "./agents";
 import { base } from "./base";
 import { ETAPES_MAX, QUESTIONS_PAR_JOUR } from "./config";
 import { questionsDuJour, tracerGeneration } from "./journal";
-import { coutUsd, verifierNombres } from "./regles";
+import { coutUsd, quotaModele, verifierNombres } from "./regles";
 
 // Routes internes appelées par la plateforme (jamais par un navigateur) : discussion avec le superviseur,
 // actions à valider, lancement manuel des workflows. Toutes exigent la clé AGENTS_CLE (SimpleAuth).
@@ -105,6 +105,8 @@ export const routes = [
         return c.json(await discuter(c.get("mastra"), "superviseur", { message, fil: corps.fil as string | undefined, utilisateur: corps.utilisateur }));
       } catch (e) {
         console.error("discussion", e);
+        const quota = quotaModele(e);
+        if (quota) return erreur(c, `le modèle d'IA a atteint son quota (offre gratuite de Groq)${quota.attente ? ` : réessayez dans ${quota.attente}` : " : réessayez plus tard"}`, 429);
         return erreur(c, "assistant indisponible pour le moment", 503);
       }
     },

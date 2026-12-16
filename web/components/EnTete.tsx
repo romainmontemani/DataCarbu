@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ChatBot from "./ChatBot";
 import EtatPipeline from "./EtatPipeline";
 
 const LIENS = [
@@ -31,6 +32,7 @@ export default function EnTete({ sousTitre }: { sousTitre: string }) {
         ))}
         <button type="button" className="lien" onClick={deconnecter}>Se déconnecter</button>
       </nav>
+      <ChatBot />
     </header>
   );
 }

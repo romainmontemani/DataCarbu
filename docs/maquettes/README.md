@@ -8,6 +8,7 @@
 | `simulateur-v0.png` | Simulateur d'économies pour N véhicules | **À valider par Léa** |
 | `assistant-v0.png` | Discussion avec l'agent superviseur | **À valider par Léa** |
 | `actions-v0.png` | Validation des actions proposées par les agents | **À valider par Léa** |
+| `chatbot-v0.png` | Bulle « Assistant » en bas à droite de chaque écran, fenêtre de discussion (même conversation que la page Assistant) | **À valider par Léa** |
 | `agents-v0.png` | Agents : usage et coût sur 30 jours, équipe d'agents et outils, workflows (lancement à la demande), derniers appels d'outils | **À valider par Léa** |
 
 Règles :
@@ -28,3 +29,4 @@ Les six nouveaux écrans ont été codés **avant** leur maquette, à cause du d
 | Ouverture en toutes lettres (« Ouverte », « Fermée à cette heure », « Horaires inconnus ») | Même raison ; « inconnu » est distinct de « fermé » (INV-4). |
 | Messages de l'assistant en blocs bordés, sans bulle ni ombre | Charte : bordures de 2 px, coins de 4 px, pas d'ombre. |
 | Écran « Agents » plus dense (tableaux techniques, identifiants d'outils en police à chasse fixe) | Écran de contrôle (audit, coût), pas un écran de décision au dépôt : la règle des 5 secondes s'applique aux écrans de prix. |
+| Bulle de l'assistant arrondie (28 px) et pictogramme dessiné | Seul élément flottant : sa forme le distingue des boutons de la page ; pas d'ombre, bordure d'encre de 2 px ; pas d'émoji coloré (hors charte). |
