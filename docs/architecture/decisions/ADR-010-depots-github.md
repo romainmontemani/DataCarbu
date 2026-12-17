@@ -2,6 +2,9 @@
 
 **Statut :** proposée, **GitHub imposé par l'entreprise** · **Date :** 15/12/2026
 
+> **État au 17/12/2026.** Le dépôt est **public** (projet open source, ADR-012). La CI lance tous les tests à chaque PR
+> (pas de filtre par dossier). La production suit `dev` ; `test` et `prod` ne servent pas encore ([ADR-013](ADR-013-deploiement-provisoire.md)).
+
 ## Contexte
 
 - Le projet n'a **pas encore de dépôt Git** (constaté le 15/12/2026).

@@ -5,7 +5,8 @@ mis à jour toutes les 10 minutes : prix, carte, stations les moins chères auto
 simulateur d'économies et assistant IA.
 
 **Plateforme en ligne, publique et sans compte :** son adresse et les identifiants de démonstration des écrans de l'équipe
-sont transmis avec le rendu (bientôt `plein-carbu.fr`). Aucune adresse de serveur ni aucun mot de passe n'est écrit dans ce dépôt.
+sont transmis avec le rendu (nom DuckDNS provisoire en HTTPS, `plein-carbu.fr` ensuite : [ADR-013](docs/architecture/decisions/ADR-013-deploiement-provisoire.md)).
+Aucune adresse de serveur ni aucun mot de passe n'est écrit dans ce dépôt.
 
 ## Les trois parties
 
@@ -40,5 +41,7 @@ Tests : `cd web && npm test && npm run typecheck` · `cd agents && npm test` · 
 
 ## Déploiement
 
-Coolify sur un VPS OVHcloud, à partir de `docker-compose.yml`. Toute PR fusionnée dans `dev` se déploie automatiquement,
-après la CI (tests et détection de secrets). Voir la [documentation technique, § 7](docs/technique/DOCUMENTATION_TECHNIQUE.md).
+Coolify sur un VPS OVHcloud, à partir de `docker-compose.yml`. Une PR ne se fusionne dans `dev` que si les tests
+(`web`, `agents`, `python`) et la détection de secrets (`gitleaks`) sont au vert ; une fois fusionnée, elle se déploie
+automatiquement en production. Pas encore de préproduction : les branches `test` et `prod` serviront avec `plein-carbu.fr`
+([ADR-013](docs/architecture/decisions/ADR-013-deploiement-provisoire.md)). Voir la [documentation technique, § 7](docs/technique/DOCUMENTATION_TECHNIQUE.md).

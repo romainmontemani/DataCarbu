@@ -50,7 +50,7 @@ que par le Dockerfile, pas par la CI.
 | US-01 | `gitleaks` ne signale aucun secret | `gitleaks git .` sur tout l'historique | 0 alerte | 0 sur `dev`, `test` et `prod`. Les 3 alertes « adresse IP » d'une branche de travail ont été écartées : PR #46 et #48 remplacées par #49 et #50, sans ce commit | Conforme |
 | US-02 | Push direct refusé sur `dev`, `test`, `prod` | Règles GitHub (`rulesets`) | Actives | `protection-dev` et `protection-test-prod` actives | Conforme |
 | US-02 | Fusion avec 1 approbation et gitleaks vert | Règles GitHub | 1 approbation partout | 1 approbation sur `test`/`prod` ; **0 sur `dev`** (équipe d'une personne) | Partiel |
-| US-03 | CI : `npm ci`, test, typecheck, build | `.github/workflows/tests.yml` | 4 étapes | Pas d'étape `build` (faite dans le Dockerfile) ; **contrôle `tests` non obligatoire** (seul gitleaks l'est) | Partiel |
+| US-03 | CI : `npm ci`, test, typecheck, build | `.github/workflows/tests.yml` | 4 étapes | Pas d'étape `build` (faite dans le Dockerfile). Contrôles `web`, `agents`, `python` et `gitleaks` **obligatoires depuis le 17/12** (règles du dépôt) | Partiel |
 | US-04 | Tests du chargeur sur jeu figé (idempotence, seuils) | — | Tests présents | **Absents** | Non conforme |
 
 ### Fraîcheur des données (E01)
@@ -70,7 +70,7 @@ que par le Dockerfile, pas par la CI.
 | US-71 | Site et Coolify en HTTPS | `curl` et certificat du port 443 | Certificat valide | Site en **HTTP** ; certificat par défaut de Traefik. **Corrigé le 16/12** : certificat Let's Encrypt (nom DuckDNS), redirection HTTP → HTTPS | Conforme |
 | US-72 | Base non publique ; 5432 fermé | Test du port 5432 | Fermé | Fermé | Conforme |
 | US-73 | Restauration testée et journalisée | `JOURNAL_RESTAURATIONS.md` | Une ligne | Restauration réelle du 16/12 (import de la sauvegarde dans la base de production : 12 tables, 10,5 M de prix) ; **journal vide, pas de sauvegarde S3 vérifiée** | Partiel |
-| US-74 | `dev` → staging, `prod` → production | Configuration Coolify | Deux environnements | **Un seul**, alimenté par `dev` | Partiel |
+| US-74 | `dev` → staging, `prod` → production | Configuration Coolify | Deux environnements | **Un seul**, alimenté par `dev` : écart provisoire décidé (ADR-013) | Partiel |
 | US-75 | Écrans de l'équipe protégés ; pas d'inscription libre | `acces.test.ts` ; 7 requêtes sans session en ligne | 307 ou 401 | 307 sur les pages, 401 sur l'API ; inscription désactivée | Conforme |
 | US-75 | Blocage des connexions répétées | 25 essais de connexion en ligne | Blocage | 429 dès le 4ᵉ essai | Conforme |
 

@@ -9,7 +9,7 @@ sources: [_bmad-output/2-version-revue/prd-datacarbu.md, etl/README.md, etl/app_
 remplace: archive-v1-flask/ARCHITECTURE.v1-flask.md (v1, Flask, avec e-mail et assistant IA)
 proposition_ia: ../../_bmad-output/1-proposition-ia/architecture.proposition-ia.md
 journal: ../../_bmad-output/journal-de-revue.md (section Architecture, A-1 à A-37)
-decisions: decisions/README.md (ADR-001 à ADR-010)
+decisions: decisions/README.md (ADR-001 à ADR-013)
 ---
 
 # DataCarbu — Architecture du MVP
@@ -146,7 +146,7 @@ Le chargement, l'historique et la reprise sur une base neuve sont décrits dans 
 | 11 | Équipe → tableau de bord Coolify, et SSH | Réglages, variables secrètes, journaux ; administration du système | rare | **entrant 443** (`deploiement.`), double authentification ; **SSH 22** par clé uniquement | Restreint à l'équipe |
 | 12 | Agents IA de développement → API Claude (accès de l'équipe) | Contexte de code (jamais `.env` ni données de production) | à la demande | sortant, depuis les postes | Non |
 | 13 | Agents IA de développement ↔ dépôt GitHub | Code, specs OpenSpec, documents BMAD, par pull request | à la demande | poste de l'équipe | Non |
-| 14 | Coolify → GitHub | Récupère `test` (staging) et `prod` (production) et construit les images, à chaque promotion | à chaque livraison | sortant HTTPS (application GitHub de Coolify) | Non |
+| 14 | Coolify → GitHub | Récupère `test` (staging) et `prod` (production) et construit les images, à chaque promotion (aujourd'hui : `dev`, à chaque fusion, ADR-013) | à chaque livraison | sortant HTTPS (application GitHub de Coolify) | Non |
 | 15 | Assistant Mastra → API Groq, offre gratuite (lot M6) | Question et résultats des outils (prix, stations, prévisions), **sans nom ni e-mail** | à la demande, 25 questions par jour au maximum | sortant HTTPS | Non |
 
 **Ce qui est exposé à Internet :** uniquement le proxy HTTPS de Coolify (443, avec 80 pour l'émission des certificats), qui sert le site et le tableau de bord de Coolify, plus SSH (22), qui n'accepte que les clés de l'équipe. Les ports d'installation de Coolify (8000, 6001, 6002) sont fermés au pare-feu réseau de l'hébergeur.
@@ -334,7 +334,7 @@ Les règles détaillées sont dans AD-8 (prévisions), AD-10 (agents de dévelop
 - **Binds:** all
 - **Prevents:** un déploiement impossible à reproduire, ou une migration sans retour possible (INV-7).
 - **Rule:** Le premier déploiement suppose cinq choses :
-  - un dépôt GitHub privé unique (ADR-010), avec `main` protégée, dont le `.gitignore` exclut `.env`, `.env.local`, `sauvegardes/`, `etl/data/` et `web/node_modules/` ;
+  - un dépôt GitHub unique (ADR-010), public depuis ADR-012, avec `main` protégée, dont le `.gitignore` exclut `.env`, `.env.local`, `sauvegardes/`, `etl/data/` et `web/node_modules/` ;
   - des tests Python du chargeur (idempotence) et de `prevision.py` ;
   - des tests des vues SQL (AD-4) et des routes `/api/v1` ;
   - une sauvegarde `pg_dump` quotidienne planifiée dans Coolify, envoyée vers le stockage S3 d'OVHcloud dans une autre ville que le serveur, et conservée 30 jours (ADR-001, ADR-003) ;

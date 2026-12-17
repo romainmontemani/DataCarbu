@@ -70,9 +70,9 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 | A3 | Pas de bandeau « Données du … » au-delà de 36 h (US-11) | Moyenne | Ouverte |
 | A4 | Notification d'échec du flux par macOS seulement : rien n'est envoyé depuis le serveur (US-10) | Moyenne | Ouverte |
 | A5 | Pas de test automatisé du chargeur (INV-1, INV-2, INV-4) ni de test de bout en bout (Playwright) | Moyenne | Ouverte |
-| A6 | La CI n'est pas obligatoire pour fusionner : seul gitleaks l'est | Moyenne | Ouverte |
+| A6 | La CI n'est pas obligatoire pour fusionner : seul gitleaks l'est | Moyenne | **Corrigée le 17/12** : contrôles `web`, `agents`, `python` et `gitleaks` obligatoires sur `dev`, `test` et `prod` |
 | A7 | Le géocodeur renvoie 503 au lieu de 400 ou d'une liste vide pour une adresse fantaisiste | Faible | Ouverte |
-| A8 | Un seul environnement (alimenté par `dev`) au lieu de staging et production | Faible | Ouverte |
+| A8 | Un seul environnement (alimenté par `dev`) au lieu de staging et production | Faible | **Écart décidé** (ADR-013, 17/12) : documentation alignée ; staging et `plein-carbu.fr` restent à créer |
 
 ## 4. Failles de sécurité (OWASP Top 10)
 
@@ -126,6 +126,8 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | S3, S6 | Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes `/api/v1` par minute (429 avec `Retry-After`) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests. **Déployée le 16/12 (PR #47)** : 125 requêtes en production → 120 × 200 puis 429 |
 | S9 | En-têtes `Content-Security-Policy`, `Permissions-Policy` et `Strict-Transport-Security` ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage). **Déployés le 16/12**, présents en production |
 | A1 | Consignes des agents précisées (date des données, économies, prix moyen, hors sujet) ; nouvelle tentative automatique sur une erreur passagère d'une source (cause de Q1). 2 tests. Réévaluation terminée le 17/12 : agent unique 19/20, superviseur 20/20 |
+| A6 | Contrôles `web`, `agents`, `python` et `gitleaks` rendus obligatoires pour fusionner, sur `dev`, `test` et `prod` |
+| A8 | Déploiement provisoire écrit dans ADR-013 ; README, CLAUDE.md, documentation technique, runbook et architecture alignés sur ce qui est en place |
 
 **À faire, par ordre de gravité :**
 
@@ -139,7 +141,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | 6 | Appliquer `durcir_debian.sh` (SSH par clé seulement, fail2ban) puis `verifier_exposition.sh` | S5 | 1 h |
 | 7 | Sauvegarde quotidienne vers S3 dans Coolify ; restauration dans une base jetable avec `verifier_base.sql` ; ligne dans `JOURNAL_RESTAURATIONS.md` | S8 | 2 h |
 | 8 | **Fait** (PR #47) : consignes corrigées ; agent unique 19/20, superviseur 20/20 | A1 | — |
-| 9 | Tests du chargeur sur jeu figé ; quelques tests Playwright en CI ; contrôle `tests` obligatoire | A5, A6 | 2 jours |
+| 9 | Tests du chargeur sur jeu figé ; quelques tests Playwright en CI (contrôles obligatoires : **faits**) | A5, A6 | 2 jours |
 | 10 | Mise à jour de `mastra` ; bandeau de 36 h ; 400 sur le géocodeur ; consigne « moyenne nationale » et 21e question d'évaluation | S10, A3, A7, A10 | 1 jour |
 
 ## 6. Risques ouverts

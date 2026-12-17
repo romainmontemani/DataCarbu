@@ -1,6 +1,11 @@
 {
   "titre": "Plein Carbu — feuille de route du MVP",
   "mise_a_jour": "2026-12-15",
+  "etat_reel": [
+    "**État réel au 17/12/2026.** Le MVP est en ligne, en HTTPS, sur un nom DuckDNS provisoire : une seule application suit `dev`,",
+    "sans staging ni `plein-carbu.fr` pour l'instant ([ADR-013](../architecture/decisions/ADR-013-deploiement-provisoire.md)). Ce qui est vérifié, story par story,",
+    "est dans le [cahier de recette](../recette/CAHIER_DE_RECETTE.md) ; les écarts et les risques sont dans le [rapport de recette et de sécurité](../recette/RAPPORT_RECETTE_SECURITE.md)."
+  ],
   "hypotheses": [
     "Sprints d'une semaine, du lundi au vendredi ; revue et planification le lundi matin.",
     "Pause de fin d'année du 21/12/2026 au 01/01/2027 (à confirmer par l'équipe).",

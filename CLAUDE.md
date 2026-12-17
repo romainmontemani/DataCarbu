@@ -8,13 +8,14 @@ Détails propres à chaque partie : [web/CLAUDE.md](web/CLAUDE.md) et [etl/CLAUD
 
 Plein Carbu (projet DataCarbu) aide un **gestionnaire de flotte** à choisir où et quand faire le plein,
 à partir des prix officiels des carburants (≈ 9 400 stations en France). MVP : une page web (prix, carte, tendances,
-prévision à 7 jours), **public et sans compte** (ADR-012 ; connexion pour les écrans de l'équipe), déployée sur `plein-carbu.fr`. Démonstration aux clients pilotes : jalon J4.
+prévision à 7 jours), **public et sans compte** (ADR-012 ; connexion pour les écrans de l'équipe), en ligne en HTTPS sur un nom DuckDNS provisoire
+(ADR-013 ; cible : `plein-carbu.fr`). Démonstration aux clients pilotes : jalon J4.
 
 | Document | Lien |
 |---|---|
 | PRD (besoin, invariants INV-1 à INV-9) | [_bmad-output/2-version-revue/prd-datacarbu.md](_bmad-output/2-version-revue/prd-datacarbu.md) |
 | Architecture (décisions AD-1 à AD-14, lots M1 à M6) | [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md), [schéma actuel](docs/architecture/architecture_actuelle.png) |
-| Fiches de décision (ADR-001 à 010) | [docs/architecture/decisions/](docs/architecture/decisions/README.md) |
+| Fiches de décision (ADR-001 à 013) | [docs/architecture/decisions/](docs/architecture/decisions/README.md) |
 | Charte graphique et maquettes | [docs/charte/CHARTE.md](docs/charte/CHARTE.md), [docs/maquettes/](docs/maquettes/README.md) |
 | Feuille de route (epics, stories, jalons, risques) | [docs/feuille-de-route/FEUILLE_DE_ROUTE.md](docs/feuille-de-route/FEUILLE_DE_ROUTE.md) |
 | Mise en production pas à pas | [docs/runbook/RUNBOOK_MISE_EN_PLACE.md](docs/runbook/RUNBOOK_MISE_EN_PLACE.md) |
@@ -49,11 +50,11 @@ _bmad-output/   brief, PRD, journal de revue
 | Développer le site | `cd web && npm run dev` |
 | Tester le web | `cd web && npm test && npm run typecheck` |
 | Agents | `cd agents && npm test && npm run typecheck` ; `npm run dev` (Studio en local seulement) ; `npm run evaluer` |
-| Créer un compte client | `cd web && npx tsx --env-file=.env.local scripts/creer_compte.ts e-mail "Nom"` |
+| Créer un compte de l'équipe | `cd web && npx tsx --env-file=.env.local scripts/creer_compte.ts e-mail "Nom"` |
 | Tester Python | `cd etl && ../.venv/bin/pip install -r requirements-dev.txt && ../.venv/bin/python -m pytest` (suite à compléter : US-03) |
 | Charger le flux maintenant | `cd etl && ../.venv/bin/python automatisation/mise_a_jour.py temps_reel` |
 | Secrets | `gitleaks git . --no-banner` avant chaque push |
-| Déployer | **jamais à la main** : PR `dev` → `test` → staging ; PR `test` → `prod` → production (Coolify « Auto Deploy » construit `docker-compose.yml` ; le service `initialisation` met la base en ordre) |
+| Déployer | **jamais à la main** : une PR fusionnée dans `dev` part en production (Coolify « Auto Deploy » construit `docker-compose.yml` ; le service `initialisation` met la base en ordre). Circuit cible `dev` → `test` (staging) → `prod` : ADR-013 |
 
 ## Conventions
 
@@ -67,6 +68,7 @@ _bmad-output/   brief, PRD, journal de revue
   → C'est le format de la source officielle ; le convertir partout serait une source d'erreurs.
 - **Branches** : trois branches longues `dev` (intégration, par défaut) → `test` (staging) → `prod` (production) ;
   le travail se fait sur `type/US-xx-description-courte` (ex. `feat/US-07-vue-prix-valide`), partie de `dev`.
+  Aujourd'hui la production suit `dev` ; `test` et `prod` servent dès que staging et `plein-carbu.fr` existent (ADR-013).
   → Chaque branche de travail se rattache à une story ; chaque environnement a sa branche, la promotion est une PR.
 - **Commits** : Conventional Commits en français : `feat(web): exclure les stations fermées (US-07)`.
   Types : `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `ci`. Portée : `web`, `etl`, `base`, `deploiement`, `docs`.
@@ -81,8 +83,9 @@ _bmad-output/   brief, PRD, journal de revue
    → Un secret poussé est public pour toujours (forks, caches) ; gitleaks bloque la PR, mais la règle passe avant l'outil.
    Si un secret fuit : le révoquer d'abord, nettoyer l'historique ensuite.
 2. **Aucune modification directe de la production** : pas de SSH pour éditer, pas de requête manuelle en base de prod,
-   pas de push sur `dev`, `test` ou `prod`. Tout passe par PR → `dev` → `test` (staging) → `prod`.
-   → Un changement non tracé ne peut ni être relu ni être annulé ; staging attrape ce que les tests ratent.
+   pas de push sur `dev`, `test` ou `prod`. Tout passe par PR vers `dev`, avec les contrôles `web`, `agents`, `python`
+   et `gitleaks` au vert (obligatoires) ; plus tard `dev` → `test` (staging) → `prod` (ADR-013).
+   → Un changement non tracé ne peut ni être relu ni être annulé ; les contrôles attrapent ce que la relecture rate.
 3. **Aucune écriture en base hors des voies prévues** : le **schéma** ne change que par un script versionné dans
    `etl/migrations/` (précédé d'un `pg_dump`, INV-7) ; les **données** ne sont écrites que par le chargeur et le calcul
    des prévisions. Le web est en lecture seule (rôle `datacarbu_lecture`) ; seules exceptions, chacune limitée à son schéma :
@@ -115,13 +118,14 @@ Une story passe dans la colonne **Terminé** seulement si :
 
 - [ ] tous ses critères d'acceptation sont vérifiés (et la vérification est décrite dans la PR) ;
 - [ ] les tests existent, passent en local et dans la CI (`npm test`, `typecheck`, `pytest`, gitleaks) ;
-- [ ] la PR est relue et approuvée par **un autre membre**, puis fusionnée sur `dev` ;
-- [ ] promue sur `test`, le déploiement sur **staging** a réussi et la fonctionnalité y a été vérifiée à la main ;
+- [ ] la PR est relue (par **un autre membre** dès que l'équipe en compte deux), puis fusionnée sur `dev` ;
+- [ ] le déploiement a réussi et la fonctionnalité a été vérifiée à la main sur le site en ligne
+  (sur **staging** dès qu'il existe, ADR-013) ;
 - [ ] la charte est respectée (capture d'écran dans la PR pour tout changement visible) ;
 - [ ] la documentation touchée est à jour (README, CLAUDE.md, architecture si une décision change) ;
 - [ ] aucune dette cachée : tout reste-à-faire est une nouvelle issue liée.
 
-→ « Terminé » veut dire « utilisable par le pilote en staging », pas « le code compile ».
+→ « Terminé » veut dire « utilisable par le pilote en ligne », pas « le code compile ».
 
 ## Mettre à jour ce fichier
 

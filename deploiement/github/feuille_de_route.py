@@ -91,7 +91,10 @@ def markdown(f: dict) -> str:
     L = [f"# {f['titre']}", "",
          f"Mise à jour : {fr(f['mise_a_jour'])}. **Document généré** depuis `feuille_de_route.json` : modifier le JSON, puis",
          "`python3 deploiement/github/feuille_de_route.py markdown`. L'avancement réel est sur le **tableau GitHub Projects** ;",
-         "son instantané de chaque semaine est dans [hebdo/](hebdo/).", "", "## Hypothèses", ""]
+         "son instantané de chaque semaine est dans [hebdo/](hebdo/).", ""]
+    if f.get("etat_reel"):
+        L += [f"> {ligne}" for ligne in f["etat_reel"]] + [""]
+    L += ["## Hypothèses", ""]
     L += [f"- {h}" for h in f["hypotheses"]]
     L += ["", "## Jalons", "", "| Jalon | Échéance | Atteint quand… |", "|---|---|---|"]
     L += [f"| **{j['titre']}** | {fr(j['echeance'])} | {j['critere']} |" for j in f["jalons"]]

@@ -2,6 +2,9 @@
 
 Pour la revue d'architecture, avant toute commande. 15/12/2026. Complète l'[architecture](ARCHITECTURE.md) et les [fiches de décision](decisions/README.md).
 
+> **État au 17/12/2026** : un seul environnement, qui suit `dev`, sur un nom DuckDNS en HTTPS ; staging et `plein-carbu.fr`
+> restent la cible ([ADR-013](decisions/ADR-013-deploiement-provisoire.md)). Ce document décrit la cible.
+
 **Domaine de production : `plein-carbu.fr`.** Le nom `plein_carbu.fr` est impossible : le tiret bas est interdit dans un nom de domaine et bloque le certificat HTTPS. La mise en place pas à pas est dans le [runbook](../runbook/RUNBOOK_MISE_EN_PLACE.md).
 
 ## 3. Environnements
