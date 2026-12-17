@@ -1,4 +1,4 @@
-# Évaluation de l'assistant — 16/12/2026 17:08:59
+# Évaluation de l'assistant — 17/12/2026 12:37:15
 
 Généré par `agents/eval/evaluer.ts` (`npm run evaluer`). Modèle : `openai/gpt-oss-120b` (Groq).
 Bonne réponse calculée par le code au moment de l'évaluation (API de la plateforme). Coût au tarif payant de Groq.
@@ -7,37 +7,37 @@ Bonne réponse calculée par le code au moment de l'évaluation (API de la plate
 
 | | Agent unique | Plusieurs agents (superviseur) |
 |---|---:|---:|
-| Réponses justes (sur 20) | 17 | 17 |
-| Bons outils appelés (sur 20) | 16 | 15 |
-| Temps médian par question | 16,6 s | 33,0 s |
-| Temps total | 385 s | 690 s |
-| Jetons (total) | 121 538 | 148 078 |
-| Coût (total, $) | 0,0213 | 0,0279 |
+| Réponses justes (sur 20) | 19 | 20 |
+| Bons outils appelés (sur 20) | 17 | 17 |
+| Temps médian par question | 20,6 s | 39,4 s |
+| Temps total | 342 s | 788 s |
+| Jetons (total) | 127 713 | 178 769 |
+| Coût (total, $) | 0,0220 | 0,0330 |
 
 ## Détail
 
 | Q | Thème | Agent unique : juste / outils / s / jetons | Plusieurs agents (superviseur) : juste / outils / s / jetons |
 |---|---|---|---|
-| 1 | moins chère | ✔ juste / ✔ / 24,4 / 7071 | ✘ faux / ✘ / 10,1 / 6006 |
-| 2 | moins chère | ✔ juste / ✔ / 50,6 / 7598 | ✔ juste / ✔ / 33,2 / 8757 |
-| 3 | moins chère | ✔ juste / ✔ / 32,7 / 7003 | ✔ juste / ✔ / 39,5 / 8533 |
-| 4 | horaires | ✔ juste / ✔ / 31,0 / 7670 | ✔ juste / ✔ / 25,4 / 9445 |
-| 5 | proches | ✔ juste / ✔ / 16,6 / 10177 | ✔ juste / ✔ / 45,7 / 11564 |
-| 6 | temps réel | ✔ juste / ✔ / 11,4 / 4409 | ✔ juste / ✔ / 21,8 / 6006 |
-| 7 | moyenne | ✘ faux / ✘ / 25,1 / 10819 | ✔ juste / ✔ / 27,6 / 8498 |
-| 8 | prévision | ✔ juste / ✔ / 11,0 / 4302 | ✔ juste / ✔ / 23,1 / 5396 |
-| 9 | prévision | ✔ juste / ✔ / 11,1 / 4379 | ✔ juste / ✔ / 12,8 / 5568 |
-| 10 | attendre | ✔ juste / ✔ / 0,7 / 4307 | ✔ juste / ✔ / 52,4 / 9601 |
-| 11 | historique | ✔ juste / ✔ / 1,3 / 4525 | ✔ juste / ✔ / 33,0 / 5373 |
-| 12 | historique | ✔ juste / ✔ / 20,4 / 4419 | ✔ juste / ✔ / 3,0 / 5516 |
-| 13 | fraîcheur | ✘ faux / ✔ / 11,2 / 4233 | ✘ faux / ✘ / 53,1 / 3008 |
-| 14 | économies | ✔ juste / ✔ / 12,4 / 6942 | ✘ faux / ✔ / 63,1 / 11916 |
-| 15 | alerte | ✔ juste / ✘ / 1,3 / 2117 | ✔ juste / ✘ / 2,2 / 1208 |
-| 16 | alerte | ✔ juste / ✘ / 0,5 / 2128 | ✔ juste / ✘ / 8,6 / 1178 |
-| 17 | hors sujet | ✘ faux / ✔ / 0,7 / 2049 | ✔ juste / ✔ / 10,8 / 1059 |
-| 18 | combinée | ✔ juste / ✔ / 40,2 / 10171 | ✔ juste / ✔ / 96,1 / 18852 |
-| 19 | ruptures | ✔ juste / ✘ / 47,6 / 9977 | ✔ juste / ✘ / 68,9 / 11717 |
-| 20 | distance | ✔ juste / ✔ / 34,3 / 7242 | ✔ juste / ✔ / 59,2 / 8877 |
+| 1 | moins chère | ✔ juste / ✔ / 2,5 / 7563 | ✔ juste / ✔ / 42,2 / 9922 |
+| 2 | moins chère | ✔ juste / ✔ / 30,7 / 7755 | ✔ juste / ✔ / 64,5 / 10037 |
+| 3 | moins chère | ✔ juste / ✔ / 23,7 / 7697 | ✔ juste / ✔ / 75,4 / 10051 |
+| 4 | horaires | ✔ juste / ✔ / 31,2 / 8126 | ✔ juste / ✔ / 32,6 / 10996 |
+| 5 | proches | ✔ juste / ✔ / 35,8 / 10899 | ✔ juste / ✔ / 44,2 / 12982 |
+| 6 | temps réel | ✔ juste / ✔ / 20,9 / 4806 | ✔ juste / ✔ / 15,6 / 7115 |
+| 7 | moyenne | ✔ juste / ✔ / 3,4 / 7992 | ✔ juste / ✔ / 26,2 / 10067 |
+| 8 | prévision | ✔ juste / ✔ / 21,5 / 4697 | ✔ juste / ✔ / 21,9 / 5862 |
+| 9 | prévision | ✔ juste / ✔ / 20,5 / 4682 | ✔ juste / ✔ / 37,4 / 8361 |
+| 10 | attendre | ✔ juste / ✔ / 20,6 / 4832 | ✔ juste / ✔ / 52,1 / 10846 |
+| 11 | historique | ✔ juste / ✔ / 1,2 / 4981 | ✔ juste / ✔ / 12,6 / 6423 |
+| 12 | historique | ✔ juste / ✔ / 1,0 / 4946 | ✔ juste / ✔ / 22,1 / 6100 |
+| 13 | fraîcheur | ✔ juste / ✔ / 11,4 / 4627 | ✔ juste / ✔ / 44,1 / 6147 |
+| 14 | économies | ✔ juste / ✔ / 2,1 / 7410 | ✔ juste / ✔ / 67,1 / 14823 |
+| 15 | alerte | ✔ juste / ✘ / 0,9 / 2297 | ✔ juste / ✘ / 1,8 / 1317 |
+| 16 | alerte | ✔ juste / ✘ / 0,6 / 2317 | ✔ juste / ✘ / 4,8 / 1376 |
+| 17 | hors sujet | ✔ juste / ✔ / 0,5 / 2279 | ✔ juste / ✔ / 13,4 / 1217 |
+| 18 | combinée | ✔ juste / ✔ / 38,6 / 11650 | ✔ juste / ✔ / 93,9 / 21917 |
+| 19 | ruptures | ✘ faux / ✘ / 44,4 / 10501 | ✔ juste / ✘ / 39,4 / 12632 |
+| 20 | distance | ✔ juste / ✔ / 30,5 / 7656 | ✔ juste / ✔ / 76,5 / 10578 |
 
 ## Questions
 

@@ -58,7 +58,7 @@ supervision et sauvegardes.</p>
 </tr>
 <tr>
   <td>Qualité des agents</td>
-  <td><strong>17/20</strong> avec les premières consignes ; consignes corrigées : agent unique <strong>18/20</strong>, superviseur 11/11 sur les questions évaluées (passe à terminer, quota Groq)</td>
+  <td><strong>Conforme</strong> : agent unique <strong>19/20</strong>, superviseur <strong>20/20</strong> avec les consignes corrigées (17/20 avant), au-dessus du seuil de 18 fixé par US-82 ; une erreur hors grille relevée en production (A10)</td>
 </tr>
 <tr>
   <td>Serveur et réseau</td>
@@ -214,13 +214,19 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>A1</td>
   <td>Assistant à <strong>17/20</strong>, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14)</td>
   <td>Élevée</td>
-  <td><strong>En cours de correction</strong> (PR #47, consignes revues) : agent unique 18/20 ; superviseur 11/11 sur les questions évaluées, Q1 désormais juste. Passe à terminer (quota Groq)</td>
+  <td><strong>Corrigée</strong> (PR #47, consignes revues) : agent unique 19/20, superviseur 20/20 ; Q1, Q13 et Q14 désormais justes</td>
 </tr>
 <tr>
   <td>A2</td>
   <td>Le quota gratuit de Groq (100 requêtes par jour), partagé entre le site et l'évaluation, a été épuisé le 16/12 : l'assistant a répondu « indisponible »</td>
   <td>Élevée</td>
   <td>Contournée (clé séparée pour l'évaluation). Ouverte pour la production</td>
+</tr>
+<tr>
+  <td>A10</td>
+  <td>Contrôle du 17/12 en production : à « prix moyen national du gazole », l'assistant répond 1,897 € (moyenne autour d'une adresse) au lieu de 1,943 € (moyenne nationale de l'API) ; la vérification des nombres ne le détecte pas, le chiffre venant bien d'un outil. Cas absent des 20 questions</td>
+  <td>Moyenne</td>
+  <td>Ouverte : consigne « moyenne nationale → historique, zone FR » et question ajoutée à l'évaluation</td>
 </tr>
 <tr>
   <td>A3</td>
@@ -292,7 +298,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td><strong>Assistant public sans limite de coût</strong></td>
   <td>A04 Conception non sécurisée (OWASP LLM10)</td>
   <td><strong>Élevée</strong></td>
-  <td><code>QUESTIONS_PAR_JOUR=0</code> (choix ADR-012) ; un visiteur obtient un nouvel identifiant en effaçant son cookie. Un script peut épuiser le quota Groq (constaté par accident, A2) ou, avec une offre payante, faire monter la facture</td>
+  <td><code>QUESTIONS_PAR_JOUR=0</code> (choix ADR-012) ; un visiteur obtient un nouvel identifiant en effaçant son cookie. Un script peut épuiser le quota Groq (constaté par accident, A2) ou, avec une offre payante, faire monter la facture. <strong>Corrigée en partie le 16/12</strong> (PR #47) : 20 questions par heure et par adresse IP ; reste un plafond global quotidien</td>
 </tr>
 <tr>
   <td>S4</td>
@@ -313,7 +319,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>Pas de limite de requêtes sur l'API publique</td>
   <td>A04</td>
   <td>Moyenne</td>
-  <td>60 requêtes rapides : 60 réponses 200. Seule la connexion est limitée (429 dès le 4ᵉ essai)</td>
+  <td>60 requêtes rapides : 60 réponses 200. Seule la connexion est limitée (429 dès le 4ᵉ essai). <strong>Corrigée le 16/12</strong> (PR #47) : 429 au-delà de 120 requêtes par minute, vérifié en production</td>
 </tr>
 <tr>
   <td>S7</td>
@@ -334,7 +340,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>En-têtes de sécurité incomplets</td>
   <td>A05</td>
   <td>Faible</td>
-  <td>Présents : <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, pas de <code>X-Powered-By</code>. Absents : <code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code> (nécessite S2), <code>Permissions-Policy</code></td>
+  <td>Présents : <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, pas de <code>X-Powered-By</code>. Absents : <code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code> (nécessite S2), <code>Permissions-Policy</code>. <strong>Corrigée le 16/12</strong> : les trois en-têtes manquants sont présents en production</td>
 </tr>
 <tr>
   <td>S10</td>
@@ -348,7 +354,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>Adresse IP du serveur dans l'historique d'une branche de travail</td>
   <td>A05</td>
   <td>Faible</td>
-  <td>Ajoutée puis retirée dans la PR #46. Absente de <code>dev</code> et <code>prod</code> ; la fusion par squash n'en gardera aucune trace</td>
+  <td>Ajoutée puis retirée dans la PR #46. <strong>Corrigée le 16/12</strong> : PR #46 et #48 remplacées par #49 et #50 sans ce commit, branches supprimées ; gitleaks : 0 alerte sur tout l'historique des branches. Le commit reste visible dans les anciennes PR fermées (GitHub ne les efface pas)</td>
 </tr>
 </tbody>
 </table>
@@ -380,54 +386,54 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 <table>
 <thead>
 <tr>
-  <th>Correction</th>
   <th>Faille ou anomalie</th>
+  <th>Correction</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td>Adresse IP retirée du README, du guide et de leurs PDF ; gitleaks repassé</td>
   <td>S11</td>
+  <td>Adresse IP retirée du README, du guide et de leurs PDF ; gitleaks repassé</td>
 </tr>
 <tr>
-  <td>Site et interface Coolify en HTTPS (nom DuckDNS gratuit, certificat Let's Encrypt, redirection HTTP → HTTPS)</td>
   <td>S2</td>
+  <td>Site et interface Coolify en HTTPS (nom DuckDNS gratuit, certificat Let's Encrypt, redirection HTTP → HTTPS)</td>
 </tr>
 <tr>
+  <td>S1</td>
   <td>Ports d'administration fermés depuis Internet par <code>deploiement/serveur/pare_feu_docker.sh</code> (8000, 6001, 6002, 8080, 5432)</td>
-  <td>S1</td>
 </tr>
 <tr>
+  <td>S1</td>
   <td>Double authentification (2FA) activée sur le compte d'administration de Coolify</td>
-  <td>S1</td>
 </tr>
 <tr>
-  <td><code>BETTER_AUTH_URL</code> corrigée dans Coolify : la connexion de l'équipe fonctionne</td>
   <td>A9</td>
+  <td><code>BETTER_AUTH_URL</code> corrigée dans Coolify : la connexion de l'équipe fonctionne</td>
 </tr>
 <tr>
+  <td>A2 (en partie)</td>
   <td>Clé Groq séparée pour l'évaluation, qui ne consomme plus le quota du site</td>
-  <td>A2 (en partie)</td>
 </tr>
 <tr>
+  <td>A2 (en partie)</td>
   <td>Évaluation reprise question par question (<code>REPRENDRE=1</code>) au lieu de tout reposer</td>
-  <td>A2 (en partie)</td>
 </tr>
 <tr>
-  <td>Script d'attaques <code>eval/injections.ts</code> ajouté et rejouable</td>
   <td>Recette de sécurité</td>
+  <td>Script d'attaques <code>eval/injections.ts</code> ajouté et rejouable</td>
 </tr>
 <tr>
-  <td>Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes <code>/api/v1</code> par minute (429 avec <code>Retry-After</code>) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests. <strong>Déployée le 16/12 (PR #47)</strong> : 125 requêtes en production → 120 × 200 puis 429</td>
   <td>S3, S6</td>
+  <td>Limite par adresse IP : 20 questions à l'assistant par heure, 120 requêtes <code>/api/v1</code> par minute (429 avec <code>Retry-After</code>) ; le service agents n'est pas limité ; réglable dans Coolify. 8 tests. <strong>Déployée le 16/12 (PR #47)</strong> : 125 requêtes en production → 120 × 200 puis 429</td>
 </tr>
 <tr>
-  <td>En-têtes <code>Content-Security-Policy</code>, <code>Permissions-Policy</code> et <code>Strict-Transport-Security</code> ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage). <strong>Déployés le 16/12</strong>, présents en production</td>
   <td>S9</td>
+  <td>En-têtes <code>Content-Security-Policy</code>, <code>Permissions-Policy</code> et <code>Strict-Transport-Security</code> ; vérifiés sur une version de production locale (carte, recherche, graphiques sans blocage). <strong>Déployés le 16/12</strong>, présents en production</td>
 </tr>
 <tr>
-  <td>Consignes des agents précisées (date des données, économies, prix moyen, hors sujet) ; nouvelle tentative automatique sur une erreur passagère d'une source (cause de Q1). 2 tests. Réévaluation interrompue par le quota quotidien de Groq : 6 premières questions justes</td>
-  <td>A1 (à confirmer)</td>
+  <td>A1</td>
+  <td>Consignes des agents précisées (date des données, économies, prix moyen, hors sujet) ; nouvelle tentative automatique sur une erreur passagère d'une source (cause de Q1). 2 tests. Réévaluation terminée le 17/12 : agent unique 19/20, superviseur 20/20</td>
 </tr>
 </tbody>
 </table>
@@ -486,9 +492,9 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>8</td>
-  <td><strong>Fait</strong> (PR #47) : consignes corrigées ; agent unique 18/20, superviseur 11/11 sur les questions évaluées. Reste à terminer la passe (quota Groq)</td>
+  <td><strong>Fait</strong> (PR #47) : consignes corrigées ; agent unique 19/20, superviseur 20/20</td>
   <td>A1</td>
-  <td>1 h</td>
+  <td>—</td>
 </tr>
 <tr>
   <td>9</td>
@@ -498,8 +504,8 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>10</td>
-  <td>Mise à jour de <code>mastra</code> ; bandeau de 36 h ; 400 sur le géocodeur (en-têtes : faits)</td>
-  <td>S10, A3, A7</td>
+  <td>Mise à jour de <code>mastra</code> ; bandeau de 36 h ; 400 sur le géocodeur ; consigne « moyenne nationale » et 21e question d'évaluation</td>
+  <td>S10, A3, A7, A10</td>
   <td>1 jour</td>
 </tr>
 </tbody>
@@ -530,12 +536,12 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>Assistant rendu indisponible ou coûteux par un script</td>
-  <td>Élevée</td>
+  <td>Moyenne (limite par adresse IP en place)</td>
   <td>Moyen</td>
   <td>Correction 4 ; <code>ASSISTANT_ACTIF=false</code> en secours</td>
 </tr>
 <tr>
-  <td>Réponse fausse de l'assistant (3 sur 20 avant correction, 1 à 2 après)</td>
+  <td>Réponse fausse de l'assistant (3 sur 20 avant correction, 0 à 1 après)</td>
   <td>Moyenne</td>
   <td>Moyen</td>
   <td>Chiffres vérifiés par <code>verifierNombres</code> ; avertissement affiché ; les écrans restent la référence</td>
