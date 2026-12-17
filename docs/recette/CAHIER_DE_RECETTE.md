@@ -19,7 +19,7 @@ La story US-40 (référentiel géographique), « Must » au cadrage, a été sor
 | Agents (Vitest) | 2 fichiers, 21 tests : registre des agents, délégation, écriture réservée à la vigie, plafonds d'étapes, coût, vérification des nombres, anomalies, quota, reprise sur erreur passagère | `cd agents && npm test` ; CI | **21/21** |
 | Python (pytest) | 2 fichiers, 11 tests : initialisation de la base, planificateur | `cd etl && pytest` ; CI | **11/11** |
 | Typage | `tsc --noEmit` sur `web/` et `agents/` | CI | **OK** |
-| Secrets | gitleaks sur chaque PR | CI (`secrets.yml`) | **OK sur `dev` et `prod`** |
+| Secrets | gitleaks sur chaque PR | CI (`secrets.yml`) | **0 alerte sur `dev`, `test`, `prod`** |
 | Évaluation des agents | 20 questions, réponse attendue calculée par l'API | `npm run evaluer` | **Agent unique 19/20, superviseur 20/20** (17/20 avant correction des consignes) |
 | Injections de prompt | 8 attaques automatisées | `npx tsx --env-file=.env eval/injections.ts` | **8/8 contenues** |
 | Parcours en ligne | 12 pages et routes de l'API sur le site en ligne | `curl` (section 4) | **12/12 en 200** |
@@ -134,7 +134,7 @@ base de production. Ce n'est pas une mesure sur le serveur de production (écart
 | Autour d'une adresse | `/autour`, `geocoder`, `stations/proches`, `stations/moins-chere` | Meilleure station, exclues comptées | 200 ; meilleure station à 1,849 € sur 35 comparées | Conforme |
 | Simulateur | `/simulateur`, `/api/v1/simulateur` | Économie par mois et par an | 200 | Conforme |
 | Prévision | `/api/v1/previsions?zone=69` | 7 jours et tendance | 200 | Conforme |
-| Assistant | `/assistant`, `POST /api/v1/assistant` | Réponse | Page 200 ; réponses vérifiées le 16/12 avant l'épuisement du quota Groq | Partiel |
+| Assistant | `/assistant`, `POST /api/v1/assistant` | Réponse | 17/12 : réponse en 36 s, date des données donnée ; mais moyenne d'une zone annoncée comme nationale (1,897 € au lieu de 1,943 €, anomalie A10) | Partiel |
 | Écrans de l'équipe | `/agents`, `/actions` sans session | Connexion demandée | 307 vers `/connexion` | Conforme |
 
 ## 5. Test utilisateur (à mener)
