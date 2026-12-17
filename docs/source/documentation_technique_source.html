@@ -322,8 +322,9 @@ npm test &amp;&amp; npm run typecheck              # dans web/ et dans agents/
 </code></pre>
 <h2>7. Déploiement (Coolify, automatique)</h2>
 <ul>
-<li><strong>Une PR fusionnée dans <code>dev</code> se déploie seule</strong> : Coolify (« Auto Deploy ») construit <code>docker-compose.yml</code>.</li>
-<li>Garde-fous : CI GitHub (<code>tests.yml</code>, <code>secrets.yml</code>) ; chaque Dockerfile relance les tests ; une construction rouge ne remplace pas la version en ligne.</li>
+<li><strong>Une PR fusionnée dans <code>dev</code> se déploie seule en production</strong> : Coolify (« Auto Deploy ») construit <code>docker-compose.yml</code>. Une seule application, sur un nom DuckDNS en HTTPS ; staging (<code>test</code>) et <code>plein-carbu.fr</code> (<code>prod</code>) viendront ensuite (<a href="../architecture/decisions/ADR-013-deploiement-provisoire.md">ADR-013</a>).</li>
+<li>Garde-fous : une PR ne se fusionne que si les contrôles <code>web</code>, <code>agents</code>, <code>python</code> (<code>tests.yml</code>) et <code>gitleaks</code> (<code>secrets.yml</code>) sont au vert (règle <code>protection-dev</code>) ; chaque Dockerfile relance les tests ; une construction rouge ne remplace pas la version en ligne.</li>
+<li>Serveur : seuls les ports 22, 80 et 443 sont ouverts (<code>deploiement/serveur/pare_feu_docker.sh</code>) ; Coolify en HTTPS avec double authentification.</li>
 <li>Service <strong><code>initialisation</code></strong> : à chaque déploiement, avant tout autre service, il applique les migrations 001, 005, 002, 003, 004 (idempotentes) avec <code>DATABASE_URL_ADMIN</code>. Il rend cohérente une base vide ou restaurée (rôles, propriétaires, droits). S'il échoue, rien d'autre ne démarre.</li>
 <li>Variables : générées par <code>deploiement/coolify/generer_variables.sh</code>, jamais dans le dépôt. Détail pas à pas : <a href="../runbook/RUNBOOK_MISE_EN_PLACE.md">runbook § 5.3 et § 6</a>.</li>
 </ul>

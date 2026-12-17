@@ -1,6 +1,6 @@
 # ADR-004 — Bureau d'enregistrement du nom de domaine : OVHcloud, en `.fr`
 
-**Statut :** acceptée (nom fixé : `plein-carbu.fr`) · **Date :** 15/12/2026
+**Statut :** acceptée (nom fixé : `plein-carbu.fr`) · **Date :** 15/12/2026 · **Pas encore acheté :** nom DuckDNS provisoire, voir [ADR-013](ADR-013-deploiement-provisoire.md)
 
 ## Contexte
 

@@ -4,6 +4,10 @@ Mise à jour : 15/12/2026. **Document généré** depuis `feuille_de_route.json`
 `python3 deploiement/github/feuille_de_route.py markdown`. L'avancement réel est sur le **tableau GitHub Projects** ;
 son instantané de chaque semaine est dans [hebdo/](hebdo/).
 
+> **État réel au 17/12/2026.** Le MVP est en ligne, en HTTPS, sur un nom DuckDNS provisoire : une seule application suit `dev`,
+> sans staging ni `plein-carbu.fr` pour l'instant ([ADR-013](../architecture/decisions/ADR-013-deploiement-provisoire.md)). Ce qui est vérifié, story par story,
+> est dans le [cahier de recette](../recette/CAHIER_DE_RECETTE.md) ; les écarts et les risques sont dans le [rapport de recette et de sécurité](../recette/RAPPORT_RECETTE_SECURITE.md).
+
 ## Hypothèses
 
 - Sprints d'une semaine, du lundi au vendredi ; revue et planification le lundi matin.

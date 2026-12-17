@@ -2,6 +2,10 @@
 
 Version 1.0 · 15/12/2026 · Domaine : **plein-carbu.fr**
 
+> **État au 17/12/2026** ([ADR-013](../architecture/decisions/ADR-013-deploiement-provisoire.md)) : `plein-carbu.fr` n'est pas encore acheté. Le site et Coolify
+> sont en HTTPS sur des noms DuckDNS ; une seule application suit `dev` ; les ports d'administration sont fermés par
+> `deploiement/serveur/pare_feu_docker.sh`. Les étapes 1 à 3 (domaine, DNS) et la création de staging restent à faire.
+
 Règles valables pour toutes les étapes :
 
 - Aucun mot de passe, aucune clé, aucune adresse de serveur dans le dépôt. Les valeurs vont dans le gestionnaire de mots de passe de l'équipe et dans les fichiers `*.env` ignorés par Git.
@@ -419,7 +423,7 @@ Modèle commenté : `deploiement/coolify/variables.env.example`.
 1. Coolify → application → **Configuration** → source GitHub (GitHub App Coolify installée sur le dépôt) → branche suivie.
 2. **Advanced** → cocher **Auto Deploy** : chaque push sur la branche suivie (donc chaque PR fusionnée) déploie seul.
 3. Garde-fous, sans rien à faire :
-   - la CI (`.github/workflows/tests.yml` et `secrets.yml`) bloque la PR si un test ou gitleaks échoue ;
+   - la CI (`.github/workflows/tests.yml` et `secrets.yml`) bloque la PR si un test ou gitleaks échoue (contrôles `web`, `agents`, `python`, `gitleaks` obligatoires dans les règles du dépôt) ;
    - chaque Dockerfile relance les tests : une construction rouge ne remplace pas la version en ligne ;
    - `initialisation` en échec : aucun service applicatif ne redémarre sur une base incohérente.
 4. Promotion : PR `dev` → `test` (staging se déploie), puis PR `test` → `prod` (production se déploie). Jamais de push direct.
@@ -427,8 +431,9 @@ Modèle commenté : `deploiement/coolify/variables.env.example`.
 ### 6.5 Vérifications
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://plein-carbu.fr/autour              # 307 vers /connexion
-curl -s -o /dev/null -w "%{http_code}\n" https://plein-carbu.fr/api/v1/stations     # 401
+curl -s -o /dev/null -w "%{http_code}\n" https://plein-carbu.fr/autour              # 200 : écran public (ADR-012)
+curl -s -o /dev/null -w "%{http_code}\n" https://plein-carbu.fr/agents              # 307 vers /connexion (équipe)
+curl -s -o /dev/null -w "%{http_code}\n" https://plein-carbu.fr/api/v1/agents       # 401 sans session
 curl -s -o /dev/null -w "%{http_code}\n" --max-time 5 http://plein-carbu.fr:4111/   # échec : port fermé
 ```
 

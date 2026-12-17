@@ -250,7 +250,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>A6</td>
   <td>La CI n'est pas obligatoire pour fusionner : seul gitleaks l'est</td>
   <td>Moyenne</td>
-  <td>Ouverte</td>
+  <td><strong>Corrigée le 17/12</strong> : contrôles <code>web</code>, <code>agents</code>, <code>python</code> et <code>gitleaks</code> obligatoires sur <code>dev</code>, <code>test</code> et <code>prod</code></td>
 </tr>
 <tr>
   <td>A7</td>
@@ -262,7 +262,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>A8</td>
   <td>Un seul environnement (alimenté par <code>dev</code>) au lieu de staging et production</td>
   <td>Faible</td>
-  <td>Ouverte</td>
+  <td><strong>Écart décidé</strong> (ADR-013, 17/12) : documentation alignée ; staging et <code>plein-carbu.fr</code> restent à créer</td>
 </tr>
 </tbody>
 </table>
@@ -435,6 +435,14 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
   <td>A1</td>
   <td>Consignes des agents précisées (date des données, économies, prix moyen, hors sujet) ; nouvelle tentative automatique sur une erreur passagère d'une source (cause de Q1). 2 tests. Réévaluation terminée le 17/12 : agent unique 19/20, superviseur 20/20</td>
 </tr>
+<tr>
+  <td>A6</td>
+  <td>Contrôles <code>web</code>, <code>agents</code>, <code>python</code> et <code>gitleaks</code> rendus obligatoires pour fusionner, sur <code>dev</code>, <code>test</code> et <code>prod</code></td>
+</tr>
+<tr>
+  <td>A8</td>
+  <td>Déploiement provisoire écrit dans ADR-013 ; README, CLAUDE.md, documentation technique, runbook et architecture alignés sur ce qui est en place</td>
+</tr>
 </tbody>
 </table>
 <p><strong>À faire, par ordre de gravité :</strong></p>
@@ -498,7 +506,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 </tr>
 <tr>
   <td>9</td>
-  <td>Tests du chargeur sur jeu figé ; quelques tests Playwright en CI ; contrôle <code>tests</code> obligatoire</td>
+  <td>Tests du chargeur sur jeu figé ; quelques tests Playwright en CI (contrôles obligatoires : <strong>faits</strong>)</td>
   <td>A5, A6</td>
   <td>2 jours</td>
 </tr>

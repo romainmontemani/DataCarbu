@@ -22,5 +22,5 @@
 ## Conséquences
 
 - Aucun obstacle pour un visiteur ; la page de connexion devient « Espace de l'équipe ».
-- **Coût et quota du modèle** : sans plafond, n'importe qui peut épuiser le quota gratuit de Groq (100 requêtes/jour, soit 15 à 30 questions). Le site reste utilisable ; seul l'assistant répond « quota atteint ». Pour rouvrir un plafond : `QUESTIONS_PAR_JOUR` dans Coolify, sans changer le code.
+- **Coût et quota du modèle** : sans plafond, n'importe qui peut épuiser le quota gratuit de Groq (100 requêtes/jour, soit 15 à 30 questions). Le site reste utilisable ; seul l'assistant répond « quota atteint ». Pour rouvrir un plafond : `QUESTIONS_PAR_JOUR` dans Coolify, sans changer le code. **Complété le 16/12 (PR #47)** : 20 questions par heure et par adresse IP, 120 requêtes `/api/v1` par minute (`LIMITE_ASSISTANT_PAR_HEURE`, `LIMITE_API_PAR_MINUTE`).
 - L'API de lecture devient publique : aucune donnée personnelle n'y figure (prix et stations seulement).

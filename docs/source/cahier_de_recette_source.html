@@ -212,7 +212,7 @@ que par le Dockerfile, pas par la CI.</p>
   <td>CI : <code>npm ci</code>, test, typecheck, build</td>
   <td><code>.github/workflows/tests.yml</code></td>
   <td>4 étapes</td>
-  <td>Pas d'étape <code>build</code> (faite dans le Dockerfile) ; <strong>contrôle <code>tests</code> non obligatoire</strong> (seul gitleaks l'est)</td>
+  <td>Pas d'étape <code>build</code> (faite dans le Dockerfile). Contrôles <code>web</code>, <code>agents</code>, <code>python</code> et <code>gitleaks</code> <strong>obligatoires depuis le 17/12</strong> (règles du dépôt)</td>
   <td>Partiel</td>
 </tr>
 <tr>
@@ -322,7 +322,7 @@ que par le Dockerfile, pas par la CI.</p>
   <td><code>dev</code> → staging, <code>prod</code> → production</td>
   <td>Configuration Coolify</td>
   <td>Deux environnements</td>
-  <td><strong>Un seul</strong>, alimenté par <code>dev</code></td>
+  <td><strong>Un seul</strong>, alimenté par <code>dev</code> : écart provisoire décidé (ADR-013)</td>
   <td>Partiel</td>
 </tr>
 <tr>

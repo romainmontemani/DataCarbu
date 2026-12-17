@@ -138,7 +138,8 @@ npm test && npm run typecheck              # dans web/ et dans agents/
 
 ## 7. Déploiement (Coolify, automatique)
 
-- **Une PR fusionnée dans `dev` se déploie seule** : Coolify (« Auto Deploy ») construit `docker-compose.yml`.
-- Garde-fous : CI GitHub (`tests.yml`, `secrets.yml`) ; chaque Dockerfile relance les tests ; une construction rouge ne remplace pas la version en ligne.
+- **Une PR fusionnée dans `dev` se déploie seule en production** : Coolify (« Auto Deploy ») construit `docker-compose.yml`. Une seule application, sur un nom DuckDNS en HTTPS ; staging (`test`) et `plein-carbu.fr` (`prod`) viendront ensuite ([ADR-013](../architecture/decisions/ADR-013-deploiement-provisoire.md)).
+- Garde-fous : une PR ne se fusionne que si les contrôles `web`, `agents`, `python` (`tests.yml`) et `gitleaks` (`secrets.yml`) sont au vert (règle `protection-dev`) ; chaque Dockerfile relance les tests ; une construction rouge ne remplace pas la version en ligne.
+- Serveur : seuls les ports 22, 80 et 443 sont ouverts (`deploiement/serveur/pare_feu_docker.sh`) ; Coolify en HTTPS avec double authentification.
 - Service **`initialisation`** : à chaque déploiement, avant tout autre service, il applique les migrations 001, 005, 002, 003, 004 (idempotentes) avec `DATABASE_URL_ADMIN`. Il rend cohérente une base vide ou restaurée (rôles, propriétaires, droits). S'il échoue, rien d'autre ne démarre.
 - Variables : générées par `deploiement/coolify/generer_variables.sh`, jamais dans le dépôt. Détail pas à pas : [runbook § 5.3 et § 6](../runbook/RUNBOOK_MISE_EN_PLACE.md).

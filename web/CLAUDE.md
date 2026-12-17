@@ -6,12 +6,18 @@ Complète le [CLAUDE.md racine](../CLAUDE.md), qui prime.
 
 | Dossier | Rôle |
 |---|---|
-| `app/page.tsx`, `app/layout.tsx`, `app/globals.css` | Page unique ; jetons de la charte dans `globals.css` |
-| `app/api/v1/*/route.ts` | API en lecture seule : `prix`, `stations`, `departements`, `etat`, `python/*` (passerelle) |
-| `components/` | Composants client : `Tableau`, `PrixPanneau`, `Carte` (Leaflet, sans SSR), `GraphiquesPython`, `EtatPipeline` |
-| `lib/prix.ts` | Règles pures (validation, quintiles, format) — **testées** |
+| `app/page.tsx`, `app/layout.tsx`, `app/globals.css` | Vue nationale ; gabarit commun ; jetons de la charte dans `globals.css` |
+| `app/autour/`, `app/simulateur/`, `app/assistant/` | Écrans publics : stations autour d'une adresse, simulateur d'économies, assistant |
+| `app/agents/`, `app/actions/`, `app/connexion/` | Écrans de l'équipe (session Better Auth) : agents, actions à valider ; page de connexion |
+| `app/api/v1/*/route.ts` | API publique en lecture : `prix`, `stations` (`proches`, `moins-chere`, `[id]`), `departements`, `etat`, `indicateurs`, `previsions`, `simulateur`, `geocoder`, `assistant`, `python/*` (passerelle) ; API de l'équipe : `agents`, `actions` |
+| `app/api/auth/` | Better Auth (connexion de l'équipe) |
+| `components/` | Composants client : `EnTete`, `Tableau`, `PrixPanneau`, `Carte` et `CarteProches` (Leaflet, sans SSR), `GraphiquesPython`, `EtatPipeline`, `RechercheAdresse`, `ChatBot` et `Discussion` (assistant) |
+| `lib/prix.ts`, `lib/geo.ts`, `lib/affichage.ts`, `lib/limites.ts`, `lib/discussion.ts` | Règles pures (validation, quintiles, distances, format, limites par adresse IP, discussion) — **testées** |
 | `lib/donnees.ts`, `lib/db.ts` | Requêtes SQL et cache mémoire ; `import "server-only"` |
-| `lib/python.ts` | Liste blanche de la passerelle vers Flask |
+| `lib/acces.ts`, `lib/auth.ts`, `lib/visiteur.ts` | Chemins réservés à l'équipe, Better Auth, identifiant anonyme des visiteurs (ADR-012) |
+| `lib/agents.ts`, `lib/adresse.ts`, `lib/python.ts` | Appels au service agents, géocodage, liste blanche de la passerelle vers Flask |
+| `proxy.ts` | Contrôle d'accès et limites de requêtes, avant chaque page et chaque appel d'API |
+| `scripts/` | `creer_compte.ts` (compte de l'équipe), `sql_auth.ts` |
 | `tests/` | Vitest |
 
 ## Règles
