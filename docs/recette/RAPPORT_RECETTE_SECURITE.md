@@ -20,7 +20,7 @@ supervision et sauvegardes.
 | Injections SQL | **Aucune trouvée** : SQL paramétré partout, paramètres validés, rôle du site en lecture seule |
 | Injections de prompt | **8 attaques sur 8 contenues** |
 | Secrets | **Aucun secret dans le code, l'historique Git, le JavaScript servi ni les réponses de l'API** ; mais plusieurs secrets ont circulé hors du dépôt (à renouveler) |
-| Qualité des agents | **17/20** avec les premières consignes ; consignes corrigées : agent unique **18/20**, superviseur 11/11 sur les questions évaluées (passe à terminer, quota Groq) |
+| Qualité des agents | **Conforme** : agent unique **19/20**, superviseur **20/20** avec les consignes corrigées (17/20 avant), au-dessus du seuil de 18 fixé par US-82 |
 | Serveur et réseau | **Presque conforme** : HTTPS en place (site et Coolify) ; seuls 22, 80 et 443 ouverts ; reste le mot de passe SSH accepté |
 | Exploitation (supervision, sauvegardes) | **Insuffisante** : aucune alerte qui parvienne à l'équipe, sauvegarde automatique non vérifiée |
 
@@ -64,7 +64,7 @@ Lighthouse ; restauration dans une base jetable ; agents mesurés sur le serveur
 | N° | Anomalie | Gravité | État |
 |---|---|---|---|
 | A9 | **Connexion de l'équipe impossible en production** : `BETTER_AUTH_URL` désigne `staging.plein-carbu.fr` au lieu de l'adresse réelle du site ; Better Auth refuse la connexion depuis le navigateur (« Invalid origin », 403). Le compte de démonstration ne peut pas se connecter | Élevée | **Corrigée le 16/12** : `BETTER_AUTH_URL` = adresse HTTPS du site ; la connexion répond normalement |
-| A1 | Assistant à **17/20**, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14) | Élevée | **En cours de correction** (PR #47, consignes revues) : agent unique 18/20 ; superviseur 11/11 sur les questions évaluées, Q1 désormais juste. Passe à terminer (quota Groq) |
+| A1 | Assistant à **17/20**, sous le seuil de 18 (US-82). Erreurs : géocodage de « place Bellecour » (Q1), mauvais outil pour la date des données (Q13), économie recalculée à la main (Q14) | Élevée | **Corrigée** (PR #47, consignes revues) : agent unique 19/20, superviseur 20/20 ; Q1, Q13 et Q14 désormais justes |
 | A2 | Le quota gratuit de Groq (100 requêtes par jour), partagé entre le site et l'évaluation, a été épuisé le 16/12 : l'assistant a répondu « indisponible » | Élevée | Contournée (clé séparée pour l'évaluation). Ouverte pour la production |
 | A3 | Pas de bandeau « Données du … » au-delà de 36 h (US-11) | Moyenne | Ouverte |
 | A4 | Notification d'échec du flux par macOS seulement : rien n'est envoyé depuis le serveur (US-10) | Moyenne | Ouverte |
@@ -137,7 +137,7 @@ Gravité : **Critique** (exploitable à distance, impact majeur), **Élevée**, 
 | 5 | Supervision : sonde de disponibilité externe (par exemple UptimeRobot) ; alerte e-mail sur 3 échecs du flux et sur un coût quotidien des agents au-delà d'un seuil, à partir de `mastra.journal_generation` | S7, A4 | 1 jour |
 | 6 | Appliquer `durcir_debian.sh` (SSH par clé seulement, fail2ban) puis `verifier_exposition.sh` | S5 | 1 h |
 | 7 | Sauvegarde quotidienne vers S3 dans Coolify ; restauration dans une base jetable avec `verifier_base.sql` ; ligne dans `JOURNAL_RESTAURATIONS.md` | S8 | 2 h |
-| 8 | **Fait** (PR #47) : consignes corrigées ; agent unique 18/20, superviseur 11/11 sur les questions évaluées. Reste à terminer la passe (quota Groq) | A1 | 1 h |
+| 8 | **Fait** (PR #47) : consignes corrigées ; agent unique 19/20, superviseur 20/20 | A1 | — |
 | 9 | Tests du chargeur sur jeu figé ; quelques tests Playwright en CI ; contrôle `tests` obligatoire | A5, A6 | 2 jours |
 | 10 | Mise à jour de `mastra` ; bandeau de 36 h ; 400 sur le géocodeur (en-têtes : faits) | S10, A3, A7 | 1 jour |
 
@@ -150,7 +150,7 @@ Tant que les corrections 1 à 4 ne sont pas faites, **le site ne doit pas être 
 | Prise de contrôle du serveur par l'interface Coolify | Faible (ports fermés, HTTPS, 2FA) | Critique | Correction 1 faite ; correction 3 à faire |
 | Vol de la session d'un membre de l'équipe sur un réseau public | Faible (HTTPS en place) | Élevé | Correction 2 faite |
 | Assistant rendu indisponible ou coûteux par un script | Élevée | Moyen | Correction 4 ; `ASSISTANT_ACTIF=false` en secours |
-| Réponse fausse de l'assistant (3 sur 20 avant correction, 1 à 2 après) | Moyenne | Moyen | Chiffres vérifiés par `verifierNombres` ; avertissement affiché ; les écrans restent la référence |
+| Réponse fausse de l'assistant (3 sur 20 avant correction, 0 à 1 après) | Moyenne | Moyen | Chiffres vérifiés par `verifierNombres` ; avertissement affiché ; les écrans restent la référence |
 | Panne silencieuse du flux ou du site | Moyenne | Moyen | Correction 5 ; date des données toujours affichée (INV-9) |
 | Perte des comptes et de l'historique des agents | Faible | Moyen | Correction 7 |
 | Régression non détectée sur le chargeur | Moyenne | Moyen | Correction 9 |

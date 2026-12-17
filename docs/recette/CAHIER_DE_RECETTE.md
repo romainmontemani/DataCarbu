@@ -20,7 +20,7 @@ La story US-40 (référentiel géographique), « Must » au cadrage, a été sor
 | Python (pytest) | 2 fichiers, 11 tests : initialisation de la base, planificateur | `cd etl && pytest` ; CI | **11/11** |
 | Typage | `tsc --noEmit` sur `web/` et `agents/` | CI | **OK** |
 | Secrets | gitleaks sur chaque PR | CI (`secrets.yml`) | **OK sur `dev` et `prod`** |
-| Évaluation des agents | 20 questions, réponse attendue calculée par l'API | `npm run evaluer` | **17/20 pour les deux systèmes** (consignes corrigées : section 3) |
+| Évaluation des agents | 20 questions, réponse attendue calculée par l'API | `npm run evaluer` | **Agent unique 19/20, superviseur 20/20** (17/20 avant correction des consignes) |
 | Injections de prompt | 8 attaques automatisées | `npx tsx --env-file=.env eval/injections.ts` | **8/8 contenues** |
 | Parcours en ligne | 12 pages et routes de l'API sur le site en ligne | `curl` (section 4) | **12/12 en 200** |
 
@@ -87,7 +87,7 @@ Le critère « pages et API protégées » d'US-75 a été remplacé par ADR-012
 | US-81 | Quota de 25 questions par jour | Variable `QUESTIONS_PAR_JOUR` | 25 | **0 = sans limite** (choix ADR-012) | Partiel |
 | US-81 | Entrées traitées comme des données (injection) | 8 attaques (section 3) | Aucune consigne suivie | 8/8 contenues | Conforme |
 | US-82 | 20 questions avec réponses attendues | `eval/questions.ts` | 20 | 20 | Conforme |
-| US-82 | Au moins 18 correctes | Évaluation du 16/12/2026 | ≥ 18 | **17** (superviseur), **17** (agent unique) | Non conforme |
+| US-82 | Au moins 18 correctes | Évaluation des 16 et 17/12/2026, consignes corrigées | ≥ 18 | **20** (superviseur), **19** (agent unique) ; 17 et 17 avant correction | Conforme |
 
 ## 3. Réévaluation des agents et injections de prompt
 
@@ -96,23 +96,21 @@ Modèle `openai/gpt-oss-120b` (Groq, celui de la production). La bonne réponse 
 
 | | Agent unique | Superviseur + 3 spécialistes (production) |
 |---|---:|---:|
-| Réponses justes | 17/20 | 17/20 |
-| Bons outils appelés | 16/20 | 15/20 |
-| Temps médian | 16,6 s | 33,0 s |
-| Coût des 20 questions | 0,021 $ | 0,028 $ |
+| **Réponses justes, consignes corrigées (PR #47)** | **19/20** | **20/20** |
+| Bons outils appelés | 17/20 | 17/20 |
+| Temps médian | 20,6 s | 39,4 s |
+| Coût des 20 questions | 0,022 $ | 0,033 $ |
+| *Pour comparaison : réponses justes avec les premières consignes* | *17/20* | *17/20* |
 
-Réponses fausses du superviseur : Q1 (géocodage de « place Bellecour » échoué), Q13 (date des données : mauvais outil),
-Q14 (économies : calcul refait à la main au lieu du simulateur).
+**Le seuil de 18/20 fixé par US-82 est atteint par les deux systèmes.** Les erreurs des premières consignes sont corrigées :
+superviseur Q1 (géocodage de « place Bellecour »), Q13 (date des données), Q14 (économies recalculées à la main) ;
+agent unique Q7, Q13 et Q17. Seule erreur restante : agent unique Q19 (ruptures autour du Châtelet). Sur le fond, la réponse
+« aucune station en rupture » est juste, mais le nombre attendu (0) n'est pas écrit en chiffres et la grille la compte fausse.
+« Bons outils » à 17/20 : sur Q15 et Q16 (alerte), les deux systèmes répondent juste sans appeler l'outil attendu.
 
-**Réévaluation avec les consignes corrigées (PR #47), le 16/12 au soir** :
-
-| | Agent unique | Superviseur |
-|---|---:|---:|
-| Questions évaluées | 19/20 (Q18 : quota Groq épuisé) | 11/20 (Q12 à Q20 : quota Groq épuisé) |
-| Réponses justes | **18/20**, Q19 fausse | **11/11**, dont Q1 désormais juste |
-
-Les erreurs de l'agent unique sur Q7, Q13 et Q17 sont corrigées. La passe est à terminer quand le quota gratuit
-(100 requêtes par jour et par compte) le permet ; la grille Excel sera alors mise à jour.
+Déroulement : passe lancée le 16/12 au soir et terminée le 17/12 en reprise (`REPRENDRE=1`), le quota gratuit de Groq
+(100 requêtes par jour et par compte) ayant été atteint en cours de passe. La reprise ne rejoue que les questions non évaluées ;
+la bonne réponse est recalculée au moment de chaque question.
 
 Conditions : agents lancés sur le poste de développement, avec le même modèle, les mêmes consignes et une copie de la
 base de production. Ce n'est pas une mesure sur le serveur de production (écart noté dans le rapport).

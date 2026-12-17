@@ -71,7 +71,7 @@ La story US-40 (référentiel géographique), « Must » au cadrage, a été sor
   <td>Évaluation des agents</td>
   <td>20 questions, réponse attendue calculée par l'API</td>
   <td><code>npm run evaluer</code></td>
-  <td><strong>17/20 pour les deux systèmes</strong> (consignes corrigées : section 3)</td>
+  <td><strong>Agent unique 19/20, superviseur 20/20</strong> (17/20 avant correction des consignes)</td>
 </tr>
 <tr>
   <td>Injections de prompt</td>
@@ -416,10 +416,10 @@ que par le Dockerfile, pas par la CI.</p>
 <tr>
   <td>US-82</td>
   <td>Au moins 18 correctes</td>
-  <td>Évaluation du 16/12/2026</td>
+  <td>Évaluation des 16 et 17/12/2026, consignes corrigées</td>
   <td>≥ 18</td>
-  <td><strong>17</strong> (superviseur), <strong>17</strong> (agent unique)</td>
-  <td class="fort">Non conforme</td>
+  <td><strong>20</strong> (superviseur), <strong>19</strong> (agent unique) ; 17 et 17 avant correction</td>
+  <td>Conforme</td>
 </tr>
 </tbody>
 </table>
@@ -436,53 +436,40 @@ Modèle <code>openai/gpt-oss-120b</code> (Groq, celui de la production). La bonn
 </thead>
 <tbody>
 <tr>
-  <td>Réponses justes</td>
-  <td style="text-align:right">17/20</td>
-  <td style="text-align:right">17/20</td>
+  <td><strong>Réponses justes, consignes corrigées (PR #47)</strong></td>
+  <td style="text-align:right"><strong>19/20</strong></td>
+  <td style="text-align:right"><strong>20/20</strong></td>
 </tr>
 <tr>
   <td>Bons outils appelés</td>
-  <td style="text-align:right">16/20</td>
-  <td style="text-align:right">15/20</td>
+  <td style="text-align:right">17/20</td>
+  <td style="text-align:right">17/20</td>
 </tr>
 <tr>
   <td>Temps médian</td>
-  <td style="text-align:right">16,6 s</td>
-  <td style="text-align:right">33,0 s</td>
+  <td style="text-align:right">20,6 s</td>
+  <td style="text-align:right">39,4 s</td>
 </tr>
 <tr>
   <td>Coût des 20 questions</td>
-  <td style="text-align:right">0,021 $</td>
-  <td style="text-align:right">0,028 $</td>
+  <td style="text-align:right">0,022 $</td>
+  <td style="text-align:right">0,033 $</td>
+</tr>
+<tr>
+  <td><em>Pour comparaison : réponses justes avec les premières consignes</em></td>
+  <td style="text-align:right"><em>17/20</em></td>
+  <td style="text-align:right"><em>17/20</em></td>
 </tr>
 </tbody>
 </table>
-<p>Réponses fausses du superviseur : Q1 (géocodage de « place Bellecour » échoué), Q13 (date des données : mauvais outil),
-Q14 (économies : calcul refait à la main au lieu du simulateur).</p>
-<p><strong>Réévaluation avec les consignes corrigées (PR #47), le 16/12 au soir</strong> :</p>
-<table>
-<thead>
-<tr>
-  <th></th>
-  <th style="text-align:right">Agent unique</th>
-  <th style="text-align:right">Superviseur</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>Questions évaluées</td>
-  <td style="text-align:right">19/20 (Q18 : quota Groq épuisé)</td>
-  <td style="text-align:right">11/20 (Q12 à Q20 : quota Groq épuisé)</td>
-</tr>
-<tr>
-  <td>Réponses justes</td>
-  <td style="text-align:right"><strong>18/20</strong>, Q19 fausse</td>
-  <td style="text-align:right"><strong>11/11</strong>, dont Q1 désormais juste</td>
-</tr>
-</tbody>
-</table>
-<p>Les erreurs de l'agent unique sur Q7, Q13 et Q17 sont corrigées. La passe est à terminer quand le quota gratuit
-(100 requêtes par jour et par compte) le permet ; la grille Excel sera alors mise à jour.</p>
+<p><strong>Le seuil de 18/20 fixé par US-82 est atteint par les deux systèmes.</strong> Les erreurs des premières consignes sont corrigées :
+superviseur Q1 (géocodage de « place Bellecour »), Q13 (date des données), Q14 (économies recalculées à la main) ;
+agent unique Q7, Q13 et Q17. Seule erreur restante : agent unique Q19 (ruptures autour du Châtelet). Sur le fond, la réponse
+« aucune station en rupture » est juste, mais le nombre attendu (0) n'est pas écrit en chiffres et la grille la compte fausse.
+« Bons outils » à 17/20 : sur Q15 et Q16 (alerte), les deux systèmes répondent juste sans appeler l'outil attendu.</p>
+<p>Déroulement : passe lancée le 16/12 au soir et terminée le 17/12 en reprise (<code>REPRENDRE=1</code>), le quota gratuit de Groq
+(100 requêtes par jour et par compte) ayant été atteint en cours de passe. La reprise ne rejoue que les questions non évaluées ;
+la bonne réponse est recalculée au moment de chaque question.</p>
 <p>Conditions : agents lancés sur le poste de développement, avec le même modèle, les mêmes consignes et une copie de la
 base de production. Ce n'est pas une mesure sur le serveur de production (écart noté dans le rapport).</p>
 <table>
